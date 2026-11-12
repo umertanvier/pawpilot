@@ -68,20 +68,6 @@ test.describe('sign-up form', () => {
     await expect(page.getByText('You must be 18 or older to create an account.')).toBeVisible();
     await expect(page.getByText('Please accept the Terms and Privacy Policy.')).toBeVisible();
   });
-
-  test('when sign-in is not configured on the server, says so instead of failing silently', async ({
-    page,
-  }) => {
-    await page.goto('/sign-up');
-    await page.getByLabel('Your name').fill('Maria Garcia');
-    await page.getByLabel('Email').fill('maria@example.com');
-    await page.getByLabel('Password').fill('Sunny-Biscuit-42');
-    await expect(page.getByText('Strength: Strong')).toBeVisible();
-    await page.getByLabel('I’m 18 or older.').check();
-    await page.getByRole('checkbox', { name: /I agree to the Terms/ }).check();
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByText('Sign-in is not set up yet')).toBeVisible();
-  });
 });
 
 test.describe('signed-out protection', () => {
@@ -95,7 +81,7 @@ test.describe('signed-out protection', () => {
 
   test('API refuses signed-out access', async ({ request }) => {
     const res = await request.get('/api/v1/me');
-    expect([401, 503]).toContain(res.status());
+    expect(res.status()).toBe(401);
   });
 
   test('API blocks cross-site form posts', async ({ request }) => {

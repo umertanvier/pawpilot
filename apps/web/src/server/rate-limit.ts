@@ -24,6 +24,9 @@ export const LIMITS = {
 
 export type LimitName = keyof typeof LIMITS;
 
+/** Testing aid only (e.g. end-to-end suites that sign up many users). Leave unset in real deployments. */
+const MULTIPLIER = Math.max(1, Number(process.env.RATE_LIMIT_MULTIPLIER ?? 1) || 1);
+
 const memory = new Map<string, { count: number; resetAt: number }>();
 let warned = false;
 let redis: Redis | null = null;
@@ -34,7 +37,8 @@ function upstash(name: LimitName): Ratelimit | null {
   redis ??= new Redis({ url: env.upstashUrl, token: env.upstashToken });
   let rl = upstashLimiters.get(name);
   if (!rl) {
-    const { limit, windowSec } = LIMITS[name];
+    const { windowSec } = LIMITS[name];
+    const limit = LIMITS[name].limit * MULTIPLIER;
     rl = new Ratelimit({
       redis,
       limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`),
@@ -56,7 +60,8 @@ export async function checkRateLimit(name: LimitName, key: string): Promise<void
     warned = true;
     console.warn('[rate-limit] Upstash not configured — using per-instance memory limiter.');
   }
-  const { limit, windowSec } = LIMITS[name];
+  const { windowSec } = LIMITS[name];
+  const limit = LIMITS[name].limit * MULTIPLIER;
   const k = `${name}:${key}`;
   const now = Date.now();
   const entry = memory.get(k);

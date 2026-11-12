@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { SAFETY_COPY } from '@pawpilot/shared';
 import { apiFetch } from '@/lib/api-client';
-import { Button } from '../ui/button';
+import Link from 'next/link';
+import { Button, buttonClass } from '../ui/button';
 import { Card, CardHeader } from '../ui/card';
 
 type State = Record<string, unknown>;
@@ -16,7 +17,7 @@ type State = Record<string, unknown>;
 const STEPS: { key: string; title: string; available: boolean }[] = [
   { key: 'account', title: 'Create your account and household', available: true },
   { key: 'how_it_works', title: 'Learn how PawPilot works', available: true },
-  { key: 'add_pet', title: 'Add your first pet', available: false },
+  { key: 'add_pet', title: 'Add your first pet', available: true },
   { key: 'upload_records', title: 'Upload existing records', available: false },
   { key: 'set_reminders', title: 'Set up basic reminders', available: false },
   { key: 'invite_members', title: 'Invite household members', available: false },
@@ -81,8 +82,13 @@ export function OnboardingCard({ state }: { state: State }) {
                   {explainOpen ? 'Close' : 'Show me'}
                 </Button>
               )}
+              {!isDone && s.key === 'add_pet' && (
+                <Link href="/pets/new" className={buttonClass('secondary', 'sm')}>
+                  Add a pet
+                </Link>
+              )}
               {!isDone && !s.available && (
-                <span className="text-sm text-muted">Coming in the next update</span>
+                <span className="text-sm text-muted">Coming in a later update</span>
               )}
               {s.key === 'how_it_works' && explainOpen && !isDone && (
                 <div className="basis-full rounded-lg bg-surface-muted p-4 text-[15px] leading-6 text-ink">

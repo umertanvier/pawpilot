@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  *  2. Optimistically sends signed-out visitors away from app pages.
  * Real authorization always happens again on the server and in the database.
  */
-const APP_PREFIXES = ['/dashboard', '/settings', '/welcome'];
+const APP_PREFIXES = ['/dashboard', '/settings', '/welcome', '/pets', '/contacts'];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

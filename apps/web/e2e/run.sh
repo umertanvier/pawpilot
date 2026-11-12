@@ -1,8 +1,32 @@
 #!/usr/bin/env bash
-# Starts a throwaway database, runs the web E2E suite against the production build, cleans up.
+# End-to-end tests for the website:
+#   1. throwaway Postgres with all migrations,
+#   2. a Supabase Auth/Storage test double (e2e/mock-supabase.mjs),
+#   3. a production build pointed at them,
+#   4. Playwright on desktop and phone-size browsers.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$HERE/../../.."
 DIR="$(mktemp -d)"
-trap 'bash "$HERE/../../../supabase/tests/local-db.sh" stop "$DIR"' EXIT
-export DATABASE_URL="$(bash "$HERE/../../../supabase/tests/local-db.sh" start "$DIR" 54332)"
-cd "$HERE/.." && pnpm exec playwright test "$@"
+MOCK_PID=""
+cleanup() {
+  [ -n "$MOCK_PID" ] && kill "$MOCK_PID" 2>/dev/null || true
+  bash "$ROOT/supabase/tests/local-db.sh" stop "$DIR"
+}
+trap cleanup EXIT
+
+export DATABASE_URL="$(bash "$ROOT/supabase/tests/local-db.sh" start "$DIR" 54332)"
+export MOCK_SUPABASE_PORT=54399
+export NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:$MOCK_SUPABASE_PORT"
+export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="e2e-publishable-key"
+export SUPABASE_SECRET_KEY="e2e-secret-key"
+export RATE_LIMIT_MULTIPLIER=50
+export E2E_MOCK_URL="$NEXT_PUBLIC_SUPABASE_URL"
+
+cd "$HERE/.."
+node e2e/mock-supabase.mjs > "$DIR/mock.log" 2>&1 &
+MOCK_PID=$!
+if [ "${E2E_SKIP_BUILD:-0}" != "1" ]; then
+  NEXT_TELEMETRY_DISABLED=1 pnpm exec next build > "$DIR/build.log" 2>&1 || { tail -40 "$DIR/build.log"; exit 1; }
+fi
+pnpm exec playwright test "$@"

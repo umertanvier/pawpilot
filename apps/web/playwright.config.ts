@@ -1,9 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Web end-to-end tests. Runs the production build. DATABASE_URL may point at a local test
- * database (see e2e/run.sh). Supabase Auth is intentionally NOT configured here, so signed-in
- * journeys are covered by API integration tests until a Supabase dev project is connected.
+ * Web end-to-end tests against the production build. Run via e2e/run.sh, which provides a
+ * throwaway database and a Supabase Auth/Storage test double (e2e/mock-supabase.mjs).
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 
@@ -22,6 +21,13 @@ export default defineConfig({
     url: `http://localhost:${PORT}/api/v1/health`,
     reuseExistingServer: false,
     timeout: 60_000,
-    env: { DATABASE_URL: process.env.DATABASE_URL ?? '', APP_BASE_URL: `http://localhost:${PORT}` },
+    env: {
+      DATABASE_URL: process.env.DATABASE_URL ?? '',
+      APP_BASE_URL: `http://localhost:${PORT}`,
+      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
+      SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? '',
+      RATE_LIMIT_MULTIPLIER: process.env.RATE_LIMIT_MULTIPLIER ?? '1',
+    },
   },
 });

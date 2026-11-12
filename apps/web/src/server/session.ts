@@ -1,5 +1,5 @@
 import 'server-only';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { AppError, type MeResponse } from '@pawpilot/shared';
 import { getAuth, type AuthContext } from './auth';
@@ -23,3 +23,16 @@ export const requirePageUser = cache(async (): Promise<{ auth: AuthContext; me: 
     throw e;
   }
 });
+
+/** Load a pet for a page, turning "not found / not allowed / malformed id" into a 404 page. */
+export async function requirePagePet(id: string) {
+  const { auth, me } = await requirePageUser();
+  const { getPet } = await import('./services/pets');
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  try {
+    return { auth, me, pet: await getPet(auth, id) };
+  } catch (e) {
+    if (e instanceof AppError && e.code === 'NOT_FOUND') notFound();
+    throw e;
+  }
+}

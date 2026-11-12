@@ -1,5 +1,5 @@
 'use client';
-import { Home, LifeBuoy, LogOut, Menu, Settings, X } from 'lucide-react';
+import { Home, LifeBuoy, LogOut, Menu, PawPrint, Settings, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -8,11 +8,12 @@ import { Logo } from '../logo';
 
 /**
  * Navigation shows only modules that are actually built. Later phases add:
- * My Pets, Care Inbox, Health Records, Medications, Calendar, Family & Caregivers,
+ * Care Inbox, Health Records, Medications, Calendar, Family & Caregivers,
  * Pet Wallet, Vet Bill Rescue, Reports.
  */
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', Icon: Home },
+  { href: '/pets', label: 'My Pets', Icon: PawPrint },
   { href: '/settings', label: 'Settings', Icon: Settings },
 ];
 
@@ -82,7 +83,7 @@ export function AppShell({
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
-      <aside className="hidden flex-col gap-8 bg-surface-muted/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh">
+      <aside className="hidden flex-col gap-8 bg-surface-muted/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start">
         <div className="px-2">
           <Logo href="/dashboard" />
         </div>
