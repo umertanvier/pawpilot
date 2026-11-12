@@ -16,7 +16,15 @@ const NAV = [
   { href: '/settings', label: 'Settings', Icon: Settings },
 ];
 
-export function AppShell({ children, userName, householdName }: { children: React.ReactNode; userName: string; householdName: string }) {
+export function AppShell({
+  children,
+  userName,
+  householdName,
+}: {
+  children: React.ReactNode;
+  userName: string;
+  householdName: string;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -49,10 +57,19 @@ export function AppShell({ children, userName, householdName }: { children: Reac
         );
       })}
       <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
-        <Link href="/settings/help" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-ink hover:bg-surface/70">
+        <Link
+          href="/settings/help"
+          onClick={() => setOpen(false)}
+          className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-ink hover:bg-surface/70"
+        >
           <LifeBuoy className="size-5" aria-hidden /> Help and support
         </Link>
-        <button type="button" onClick={signOut} disabled={signingOut} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-[15px] font-medium text-ink hover:bg-surface/70">
+        <button
+          type="button"
+          onClick={signOut}
+          disabled={signingOut}
+          className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-[15px] font-medium text-ink hover:bg-surface/70"
+        >
           <LogOut className="size-5" aria-hidden /> {signingOut ? 'Signing out…' : 'Sign out'}
         </button>
         <p className="px-3 pt-2 text-sm text-muted">
@@ -66,7 +83,9 @@ export function AppShell({ children, userName, householdName }: { children: Reac
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
       <aside className="hidden flex-col gap-8 bg-surface-muted/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh">
-        <div className="px-2"><Logo href="/dashboard" /></div>
+        <div className="px-2">
+          <Logo href="/dashboard" />
+        </div>
         {nav}
       </aside>
 
@@ -84,7 +103,10 @@ export function AppShell({ children, userName, householdName }: { children: Reac
         </button>
       </div>
       {open && (
-        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 top-[69px] z-20 flex flex-col bg-bg px-4 py-4 lg:hidden">
+        <div
+          id="mobile-nav"
+          className="fixed inset-x-0 bottom-0 top-[69px] z-20 flex flex-col bg-bg px-4 py-4 lg:hidden"
+        >
           {nav}
         </div>
       )}

@@ -8,7 +8,11 @@ let sql: Sql | null = null;
 
 export function db(): Sql {
   if (!sql) {
-    sql = postgres(inject('databaseUrl'), { max: 3, prepare: false, onnotice: () => {} }) as unknown as Sql;
+    sql = postgres(inject('databaseUrl'), {
+      max: 3,
+      prepare: false,
+      onnotice: () => {},
+    }) as unknown as Sql;
     setSqlForTests(sql);
   }
   return sql;
@@ -41,24 +45,42 @@ export async function createUser(email: string, confirmed = true): Promise<strin
 let n = 0;
 export const uniqueEmail = (p = 'user') => `${p}${Date.now()}${n++}@example.com`;
 
-type Handler = (req: Request, ctx?: { params?: Promise<Record<string, string>> }) => Promise<Response>;
+type Handler = (
+  req: Request,
+  ctx?: { params?: Promise<Record<string, string>> },
+) => Promise<Response>;
 
 export async function call(
   handler: Handler,
-  opts: { method?: string; user?: string; body?: unknown; origin?: string; bearer?: boolean; params?: Record<string, string>; raw?: string; ip?: string } = {},
+  opts: {
+    method?: string;
+    user?: string;
+    body?: unknown;
+    origin?: string;
+    bearer?: boolean;
+    params?: Record<string, string>;
+    raw?: string;
+    ip?: string;
+  } = {},
 ) {
-  const headers: Record<string, string> = { 'content-type': 'application/json', 'x-forwarded-for': opts.ip ?? '10.0.0.1' };
+  const headers: Record<string, string> = {
+    'content-type': 'application/json',
+    'x-forwarded-for': opts.ip ?? '10.0.0.1',
+  };
   if (opts.user) headers['x-test-user'] = opts.user;
   if (opts.bearer) headers.authorization = 'Bearer test-token';
   if (opts.origin !== undefined) headers.origin = opts.origin;
   else headers.origin = 'http://localhost:3000';
-  const method = opts.method ?? (opts.body !== undefined || opts.raw !== undefined ? 'POST' : 'GET');
+  const method =
+    opts.method ?? (opts.body !== undefined || opts.raw !== undefined ? 'POST' : 'GET');
   const req = new Request('http://localhost:3000/api/v1/test', {
     method,
     headers,
     body: opts.raw ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
   });
   const res = await handler(req, { params: Promise.resolve(opts.params ?? {}) });
+  // Tests read arbitrary response shapes; strict typing here adds noise without safety.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const json = (await res.json().catch(() => null)) as any;
   return { status: res.status, json, headers: res.headers };
 }

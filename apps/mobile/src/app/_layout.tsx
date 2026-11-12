@@ -54,7 +54,19 @@ export default function RootLayout() {
   const p = scheme === 'dark' ? palette.dark : palette.light;
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   return (
-    <ThemeProvider value={{ ...base, colors: { ...base.colors, background: p.bg, card: p.bg, text: p.text, primary: p.primary, border: p.border } }}>
+    <ThemeProvider
+      value={{
+        ...base,
+        colors: {
+          ...base.colors,
+          background: p.bg,
+          card: p.bg,
+          text: p.text,
+          primary: p.primary,
+          border: p.border,
+        },
+      }}
+    >
       <AuthProvider>
         <RootNavigator />
       </AuthProvider>

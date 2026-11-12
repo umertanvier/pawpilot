@@ -150,9 +150,9 @@ Current OpenAI list prices (Nov 2026, standard tier, per 1M tokens) include e.g.
 ```
 # Web / server
 NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=            # publishable key, safe in browser
-SUPABASE_SERVICE_ROLE_KEY=                # SECRET — server only
-SUPABASE_JWT_SECRET=                      # SECRET — server only (if needed)
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=     # publishable key, safe in browser
+SUPABASE_SECRET_KEY=                      # SECRET — server only
+DATABASE_URL=                             # SECRET — Supabase transaction pooler connection string (D-025)
 OPENAI_API_KEY=                           # SECRET
 OPENAI_PROJECT_ID=
 AI_MODEL_CLASSIFY= / AI_MODEL_EXTRACT= / AI_MODEL_ASSISTANT= / AI_MODEL_EMBEDDING=
@@ -165,7 +165,7 @@ PADDLE_API_KEY= / PADDLE_WEBHOOK_SECRET=  # or STRIPE_* (D-006) — SECRET
 SENTRY_DSN= / SENTRY_AUTH_TOKEN=
 APP_BASE_URL=
 # Mobile (Expo public vars — safe in app)
-EXPO_PUBLIC_SUPABASE_URL= / EXPO_PUBLIC_SUPABASE_ANON_KEY=
+EXPO_PUBLIC_SUPABASE_URL= / EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 EXPO_PUBLIC_API_BASE_URL=
 EXPO_PUBLIC_REVENUECAT_IOS_KEY= / EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=
 EXPO_PUBLIC_SENTRY_DSN=

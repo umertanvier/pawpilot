@@ -1,4 +1,10 @@
-import { ActivityIndicator, Platform, Pressable, StyleSheet, type PressableProps } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  StyleSheet,
+  type PressableProps,
+} from 'react-native';
 import { minTouchTarget } from '@pawpilot/design-tokens';
 import { radius, useColors } from '@/theme';
 import { Text } from './text';
@@ -14,8 +20,12 @@ export function Button({
   ...rest
 }: Omit<PressableProps, 'children'> & { title: string; variant?: Variant; loading?: boolean }) {
   const c = useColors();
-  const bg = { primary: c.primary, secondary: c.surface, ghost: 'transparent', danger: c.danger }[variant];
-  const fg = { primary: c.onPrimary, secondary: c.text, ghost: c.primaryStrong, danger: '#FFFFFF' }[variant];
+  const bg = { primary: c.primary, secondary: c.surface, ghost: 'transparent', danger: c.danger }[
+    variant
+  ];
+  const fg = { primary: c.onPrimary, secondary: c.text, ghost: c.primaryStrong, danger: '#FFFFFF' }[
+    variant
+  ];
   const isDisabled = disabled || loading;
   return (
     <Pressable
@@ -35,11 +45,23 @@ export function Button({
       ]}
       {...rest}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <Text weight="semibold" style={{ color: fg }}>{title}</Text>}
+      {loading ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <Text weight="semibold" style={{ color: fg }}>
+          {title}
+        </Text>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.pill, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  base: {
+    borderRadius: radius.pill,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
 });

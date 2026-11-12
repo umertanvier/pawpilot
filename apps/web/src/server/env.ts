@@ -7,7 +7,8 @@ import 'server-only';
  */
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
-  appBaseUrl: process.env.APP_BASE_URL ?? process.env.NEXT_PUBLIC_APP_BASE_URL ?? 'http://localhost:3000',
+  appBaseUrl:
+    process.env.APP_BASE_URL ?? process.env.NEXT_PUBLIC_APP_BASE_URL ?? 'http://localhost:3000',
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   supabasePublishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
   supabaseSecretKey: process.env.SUPABASE_SECRET_KEY ?? '',

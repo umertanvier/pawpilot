@@ -8,7 +8,8 @@ import { PLAN_CODES } from './plans';
 
 export const PASSWORD_MIN_LENGTH = 10;
 
-const trimmed = (max: number) => z.string().trim().max(max, `Please keep this under ${max} characters.`);
+const trimmed = (max: number) =>
+  z.string().trim().max(max, `Please keep this under ${max} characters.`);
 
 export const emailSchema = z
   .string()
@@ -60,7 +61,9 @@ export const resetPasswordSchema = z
   });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
-export const reauthSchema = z.object({ password: z.string().min(1, 'Please enter your password.').max(128) });
+export const reauthSchema = z.object({
+  password: z.string().min(1, 'Please enter your password.').max(128),
+});
 export type ReauthInput = z.infer<typeof reauthSchema>;
 
 export const changePasswordSchema = z
@@ -140,7 +143,13 @@ export const accountDeletionSchema = z.object({
 export type AccountDeletionInput = z.infer<typeof accountDeletionSchema>;
 
 // ── Support ─────────────────────────────────────────────────────────────────
-export const SUPPORT_TYPES = ['contact', 'bug_report', 'feedback', 'account_deletion_help', 'billing'] as const;
+export const SUPPORT_TYPES = [
+  'contact',
+  'bug_report',
+  'feedback',
+  'account_deletion_help',
+  'billing',
+] as const;
 export const supportRequestSchema = z.object({
   type: z.enum(SUPPORT_TYPES),
   email: emailSchema,

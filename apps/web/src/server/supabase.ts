@@ -42,7 +42,8 @@ export function createStatelessClient(): SupabaseClient {
 
 /** Admin client using the SECRET key. Server-only, allow-listed uses (sign-out-all, purge). */
 export function createAdminClient(): SupabaseClient {
-  if (!adminConfigured()) throw new AppError('NOT_CONFIGURED', 'Server admin access is not set up yet.');
+  if (!adminConfigured())
+    throw new AppError('NOT_CONFIGURED', 'Server admin access is not set up yet.');
   return createClient(env.supabaseUrl, env.supabaseSecretKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });

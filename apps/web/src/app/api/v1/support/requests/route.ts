@@ -7,7 +7,10 @@ export const POST = apiRoute(
   { auth: 'optional', body: supportRequestSchema, rateLimit: { name: 'support', by: 'ip' } },
   async ({ auth, body }) =>
     NextResponse.json(
-      { ...(await createSupportRequest(auth, body)), message: 'Thanks — we received your message.' },
+      {
+        ...(await createSupportRequest(auth, body)),
+        message: 'Thanks — we received your message.',
+      },
       { status: 201 },
     ),
 );

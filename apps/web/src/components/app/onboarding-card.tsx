@@ -43,7 +43,16 @@ export function OnboardingCard({ state }: { state: State }) {
       <CardHeader
         title="Getting started"
         description={`${completed} of ${STEPS.length} steps done. You can skip anything and come back later.`}
-        action={<Button variant="ghost" size="sm" onClick={() => update({ dismissed: true })} disabled={busy}>Hide</Button>}
+        action={
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => update({ dismissed: true })}
+            disabled={busy}
+          >
+            Hide
+          </Button>
+        }
       />
       <ol className="flex flex-col divide-y divide-line">
         {STEPS.map((s) => {
@@ -57,24 +66,45 @@ export function OnboardingCard({ state }: { state: State }) {
               ) : (
                 <Clock className="size-5 text-muted" aria-label="Coming soon" />
               )}
-              <span className={`flex-1 text-[15px] ${isDone ? 'text-muted line-through' : 'font-medium text-ink'}`}>{s.title}</span>
+              <span
+                className={`flex-1 text-[15px] ${isDone ? 'text-muted line-through' : 'font-medium text-ink'}`}
+              >
+                {s.title}
+              </span>
               {!isDone && s.key === 'how_it_works' && (
-                <Button size="sm" variant="secondary" onClick={() => setExplainOpen((o) => !o)} aria-expanded={explainOpen}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setExplainOpen((o) => !o)}
+                  aria-expanded={explainOpen}
+                >
                   {explainOpen ? 'Close' : 'Show me'}
                 </Button>
               )}
-              {!isDone && !s.available && <span className="text-sm text-muted">Coming in the next update</span>}
+              {!isDone && !s.available && (
+                <span className="text-sm text-muted">Coming in the next update</span>
+              )}
               {s.key === 'how_it_works' && explainOpen && !isDone && (
                 <div className="basis-full rounded-lg bg-surface-muted p-4 text-[15px] leading-6 text-ink">
                   <ol className="list-decimal space-y-1.5 pl-5">
                     <li>Add each of your pets.</li>
                     <li>Upload vet paperwork — PawPilot reads it and shows you what it found.</li>
-                    <li>Check each detail against the original and confirm. Nothing is saved as a record until you do.</li>
-                    <li>Confirmed details become reminders, a health timeline and spending totals.</li>
+                    <li>
+                      Check each detail against the original and confirm. Nothing is saved as a
+                      record until you do.
+                    </li>
+                    <li>
+                      Confirmed details become reminders, a health timeline and spending totals.
+                    </li>
                     <li>Invite family or a sitter and choose exactly what each person can see.</li>
                   </ol>
                   <p className="mt-3 text-sm text-muted">{SAFETY_COPY.notVetAdvice}</p>
-                  <Button className="mt-3" size="sm" loading={busy} onClick={() => update({ step: 'how_it_works', status: 'done' })}>
+                  <Button
+                    className="mt-3"
+                    size="sm"
+                    loading={busy}
+                    onClick={() => update({ step: 'how_it_works', status: 'done' })}
+                  >
                     Got it
                   </Button>
                 </div>

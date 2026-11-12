@@ -48,15 +48,31 @@ export function SupportForm({ defaultEmail = '' }: { defaultEmail?: string }) {
       }}
     >
       {formError && <Alert tone="danger">{formError.message}</Alert>}
-      <SelectField label="What’s this about?" name="type" defaultValue="contact" error={fieldErrors.type}>
+      <SelectField
+        label="What’s this about?"
+        name="type"
+        defaultValue="contact"
+        error={fieldErrors.type}
+      >
         {SUPPORT_TYPES.map((t) => (
-          <option key={t} value={t}>{typeLabels[t]}</option>
+          <option key={t} value={t}>
+            {typeLabels[t]}
+          </option>
         ))}
       </SelectField>
-      <TextField label="Your email" name="email" type="email" autoComplete="email" defaultValue={defaultEmail} error={fieldErrors.email} />
+      <TextField
+        label="Your email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        defaultValue={defaultEmail}
+        error={fieldErrors.email}
+      />
       <TextField label="Subject" name="subject" error={fieldErrors.subject} />
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="support-message" className="text-sm font-semibold text-ink">Message</label>
+        <label htmlFor="support-message" className="text-sm font-semibold text-ink">
+          Message
+        </label>
         <textarea
           id="support-message"
           name="message"
@@ -65,14 +81,23 @@ export function SupportForm({ defaultEmail = '' }: { defaultEmail?: string }) {
           aria-describedby={fieldErrors.message ? 'support-message-err' : undefined}
           className={`w-full rounded-md border bg-surface px-3.5 py-3 text-base text-ink ${fieldErrors.message ? 'border-danger' : 'border-line'}`}
         />
-        {fieldErrors.message && <p id="support-message-err" role="alert" className="text-sm font-medium text-danger">{fieldErrors.message}</p>}
+        {fieldErrors.message && (
+          <p id="support-message-err" role="alert" className="text-sm font-medium text-danger">
+            {fieldErrors.message}
+          </p>
+        )}
       </div>
       {/* Honeypot: hidden from people, bots fill it in. */}
-      <div aria-hidden className="absolute left-[-9999px]" >
-        <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+      <div aria-hidden className="absolute left-[-9999px]">
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
       </div>
       <div>
-        <Button type="submit" loading={pending}>Send message</Button>
+        <Button type="submit" loading={pending}>
+          Send message
+        </Button>
       </div>
     </form>
   );

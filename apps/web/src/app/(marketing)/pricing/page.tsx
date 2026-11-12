@@ -29,10 +29,13 @@ const price = (cents: number) => (cents === 0 ? '$0' : `$${(cents / 100).toFixed
 export default function PricingPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-8">
-      <h1 className="text-[36px] font-extrabold tracking-tight text-ink sm:text-[44px]">Plans and pricing</h1>
+      <h1 className="text-[36px] font-extrabold tracking-tight text-ink sm:text-[44px]">
+        Plans and pricing
+      </h1>
       <p className="mt-3 max-w-[62ch] text-[17px] text-muted">
-        Start free with one pet. Prices below are planned launch prices in US dollars and may change before launch; the
-        price you see in the App Store, Google Play or at checkout is the one you pay.
+        Start free with one pet. Prices below are planned launch prices in US dollars and may change
+        before launch; the price you see in the App Store, Google Play or at checkout is the one you
+        pay.
       </p>
       <div className="mt-10 grid gap-6 lg:grid-cols-3">
         {PLAN_CODES.map((code) => {
@@ -44,14 +47,22 @@ export default function PricingPage() {
               aria-labelledby={`plan-${code}`}
               className={`flex flex-col rounded-xl p-6 shadow-card ${highlight ? 'bg-ink text-bg' : 'bg-surface text-ink'}`}
             >
-              <h2 id={`plan-${code}`} className="text-xl font-bold">{plan.name}</h2>
+              <h2 id={`plan-${code}`} className="text-xl font-bold">
+                {plan.name}
+              </h2>
               <p className="mt-3">
-                <span className="text-4xl font-extrabold tabular">{price(plan.proposedMonthlyPriceCents)}</span>
+                <span className="text-4xl font-extrabold tabular">
+                  {price(plan.proposedMonthlyPriceCents)}
+                </span>
                 <span className="ml-1 opacity-75">/ month</span>
               </p>
               <ul className="mt-5 space-y-2 text-[15px]">
                 <li>{plan.limits.maxPets === 1 ? '1 pet' : `Up to ${plan.limits.maxPets} pets`}</li>
-                <li>{plan.limits.maxMembers === 1 ? '1 other household member' : `Up to ${plan.limits.maxMembers} other household members`}</li>
+                <li>
+                  {plan.limits.maxMembers === 1
+                    ? '1 other household member'
+                    : `Up to ${plan.limits.maxMembers} other household members`}
+                </li>
                 <li>{formatBytes(plan.limits.storageBytes)} of document storage</li>
                 <li>{plan.limits.aiExtractionsPerMonth} documents read by AI each month</li>
                 <li>{plan.limits.aiMessagesPerMonth} assistant questions each month</li>
@@ -67,7 +78,11 @@ export default function PricingPage() {
                   ))}
               </ul>
               <div className="mt-auto pt-6">
-                <ButtonLink href="/sign-up" variant={highlight ? 'primary' : 'secondary'} className="w-full">
+                <ButtonLink
+                  href="/sign-up"
+                  variant={highlight ? 'primary' : 'secondary'}
+                  className="w-full"
+                >
                   {code === 'free' ? 'Create your free account' : 'Start free, upgrade later'}
                 </ButtonLink>
               </div>
@@ -76,7 +91,8 @@ export default function PricingPage() {
         })}
       </div>
       <p className="mt-6 text-sm text-muted">
-        Paid plans aren’t available to buy yet. Everyone starts on Free; upgrades open when subscriptions launch.
+        Paid plans aren’t available to buy yet. Everyone starts on Free; upgrades open when
+        subscriptions launch.
       </p>
     </div>
   );

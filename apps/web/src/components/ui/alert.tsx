@@ -9,10 +9,21 @@ const tones: Record<Tone, { cls: string; Icon: typeof Info }> = {
   danger: { cls: 'bg-danger-bg text-danger', Icon: XCircle },
 };
 
-export function Alert({ tone = 'info', title, children }: { tone?: Tone; title?: string; children?: ReactNode }) {
+export function Alert({
+  tone = 'info',
+  title,
+  children,
+}: {
+  tone?: Tone;
+  title?: string;
+  children?: ReactNode;
+}) {
   const { cls, Icon } = tones[tone];
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex gap-3 rounded-md px-4 py-3 ${cls}`}>
+    <div
+      role={tone === 'danger' ? 'alert' : 'status'}
+      className={`flex gap-3 rounded-md px-4 py-3 ${cls}`}
+    >
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
       <div className="text-[15px] leading-6">
         {title && <p className="font-semibold">{title}</p>}

@@ -7,6 +7,9 @@ for (const p of pages) {
     await page.goto(p);
     await page.waitForLoadState('networkidle');
     const name = p === '/' ? 'home' : p.slice(1);
-    await page.screenshot({ path: `test-results/screens/${info.project.name}-${name}.png`, fullPage: true });
+    await page.screenshot({
+      path: `test-results/screens/${info.project.name}-${name}.png`,
+      fullPage: true,
+    });
   });
 }

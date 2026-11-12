@@ -1,5 +1,13 @@
 import { router } from 'expo-router';
-import { CreditCard, HelpCircle, Lock, LogOut, ShieldCheck, Trash2, User } from 'lucide-react-native';
+import {
+  CreditCard,
+  HelpCircle,
+  Lock,
+  LogOut,
+  ShieldCheck,
+  Trash2,
+  User,
+} from 'lucide-react-native';
 import { View } from 'react-native';
 import { Card } from '@/components/ui/card';
 import { ListRow } from '@/components/ui/list-row';
@@ -16,15 +24,57 @@ export default function Settings() {
     <Screen>
       <Text variant="h1">Settings</Text>
       <Card style={{ gap: 0, paddingVertical: 6 }}>
-        <ListRow icon={<User size={20} color={ic} />} tile={c.tilePeach} title="Profile" subtitle="Name, phone, time zone and units" onPress={() => router.push('/profile')} />
-        <ListRow icon={<Lock size={20} color={ic} />} tile={c.tileSky} title="Sign-in and security" subtitle="Password and signed-in devices" onPress={() => router.push('/security')} />
-        <ListRow icon={<ShieldCheck size={20} color={ic} />} tile={c.tileLavender} title="Privacy" subtitle="AI document reading and emails" onPress={() => router.push('/privacy')} />
-        <ListRow icon={<CreditCard size={20} color={ic} />} tile={c.tileMint} title="Plan" subtitle="Your plan and what it includes" onPress={() => router.push('/plan')} />
-        <ListRow icon={<HelpCircle size={20} color={ic} />} tile={c.tilePeach} title="Help and support" subtitle="Contact us or report a problem" onPress={() => router.push('/help')} />
-        <ListRow icon={<Trash2 size={20} color={ic} />} tile={c.tileSky} title="Delete account" subtitle="Permanently remove your account" onPress={() => router.push('/delete-account')} />
+        <ListRow
+          icon={<User size={20} color={ic} />}
+          tile={c.tilePeach}
+          title="Profile"
+          subtitle="Name, phone, time zone and units"
+          onPress={() => router.push('/profile')}
+        />
+        <ListRow
+          icon={<Lock size={20} color={ic} />}
+          tile={c.tileSky}
+          title="Sign-in and security"
+          subtitle="Password and signed-in devices"
+          onPress={() => router.push('/security')}
+        />
+        <ListRow
+          icon={<ShieldCheck size={20} color={ic} />}
+          tile={c.tileLavender}
+          title="Privacy"
+          subtitle="AI document reading and emails"
+          onPress={() => router.push('/privacy')}
+        />
+        <ListRow
+          icon={<CreditCard size={20} color={ic} />}
+          tile={c.tileMint}
+          title="Plan"
+          subtitle="Your plan and what it includes"
+          onPress={() => router.push('/plan')}
+        />
+        <ListRow
+          icon={<HelpCircle size={20} color={ic} />}
+          tile={c.tilePeach}
+          title="Help and support"
+          subtitle="Contact us or report a problem"
+          onPress={() => router.push('/help')}
+        />
+        <ListRow
+          icon={<Trash2 size={20} color={ic} />}
+          tile={c.tileSky}
+          title="Delete account"
+          subtitle="Permanently remove your account"
+          onPress={() => router.push('/delete-account')}
+        />
       </Card>
       <Card style={{ gap: 0, paddingVertical: 6 }}>
-        <ListRow icon={<LogOut size={20} color={ic} />} tile={c.surfaceMuted} title="Sign out" subtitle={me?.email} onPress={signOut} />
+        <ListRow
+          icon={<LogOut size={20} color={ic} />}
+          tile={c.surfaceMuted}
+          title="Sign out"
+          subtitle={me?.email}
+          onPress={signOut}
+        />
       </Card>
       <View style={{ height: 8 }} />
     </Screen>

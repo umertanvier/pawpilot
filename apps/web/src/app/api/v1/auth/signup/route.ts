@@ -14,4 +14,3 @@ export const POST = apiRoute(
     return { ok: true, message: CHECK_EMAIL_MESSAGE };
   },
 );
-

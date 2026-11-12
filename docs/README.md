@@ -13,4 +13,5 @@ Read in this order:
 9. **API_SPEC.md** — every API endpoint and background job.
 10. **FEATURE_CHECKLIST.md** — every requirement with phase, traceability and status.
 
-Status: drafted 2026-11-12, awaiting owner review. No application code has been written (Phase 1 starts only after approval).
+Status: Phase 0 approved; Phase 1 (Foundation) built — see milestones/PHASE_1_REPORT.md.
+11. **milestones/PHASE_1_REPORT.md** — Phase 1 progress report.

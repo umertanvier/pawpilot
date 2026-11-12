@@ -16,8 +16,12 @@ export async function markReauthenticated(ctx: AuthContext): Promise<void> {
 }
 
 export async function requireRecentReauth(ctx: AuthContext): Promise<void> {
-  const [row] = await withUser(ctx, (tx) =>
-    tx<{ last_reauth_at: Date | null }[]>`select last_reauth_at from public.profiles where id = ${ctx.userId}`,
+  const [row] = await withUser(
+    ctx,
+    (tx) =>
+      tx<
+        { last_reauth_at: Date | null }[]
+      >`select last_reauth_at from public.profiles where id = ${ctx.userId}`,
   );
   const at = row?.last_reauth_at ? new Date(row.last_reauth_at).getTime() : 0;
   if (Date.now() - at > REAUTH_WINDOW_MS) throw new AppError('REAUTH_REQUIRED');
@@ -31,7 +35,10 @@ export interface DeletionResult {
  * Request account deletion: re-auth required → household decisions validated →
  * account deactivated immediately → purge after a 7-day cancellable grace period.
  */
-export async function requestAccountDeletion(ctx: AuthContext, input: AccountDeletionInput): Promise<DeletionResult> {
+export async function requestAccountDeletion(
+  ctx: AuthContext,
+  input: AccountDeletionInput,
+): Promise<DeletionResult> {
   await requireRecentReauth(ctx);
 
   return withService(async (tx) => {
@@ -45,14 +52,18 @@ export async function requestAccountDeletion(ctx: AuthContext, input: AccountDel
       if (h.other_members === 0) continue;
       const decision = input.householdActions.find((a) => a.householdId === h.id);
       if (!decision) {
-        throw new AppError('VALIDATION_FAILED',
+        throw new AppError(
+          'VALIDATION_FAILED',
           `“${h.name}” has other members. Choose whether to delete it or transfer it to someone else first.`,
-          { details: { householdId: h.id } });
+          { details: { householdId: h.id } },
+        );
       }
       if (decision.action === 'transfer') {
         // Ownership transfer UI arrives with household management (Phase 5).
-        throw new AppError('VALIDATION_FAILED',
-          'Transferring a household is not available yet. Please choose to delete it, or remove other members first.');
+        throw new AppError(
+          'VALIDATION_FAILED',
+          'Transferring a household is not available yet. Please choose to delete it, or remove other members first.',
+        );
       }
     }
 
@@ -76,7 +87,8 @@ export async function cancelAccountDeletion(ctx: AuthContext): Promise<void> {
     const rows = await tx`update public.account_deletion_requests set cancelled_at = now()
                           where user_id = ${ctx.userId} and cancelled_at is null and completed_at is null
                           returning id`;
-    if (rows.length === 0) throw new AppError('NOT_FOUND', 'There is no pending deletion to cancel.');
+    if (rows.length === 0)
+      throw new AppError('NOT_FOUND', 'There is no pending deletion to cancel.');
     await tx`update public.profiles set deactivated_at = null where id = ${ctx.userId}`;
     await tx`update public.households set deletion_scheduled_at = null where owner_id = ${ctx.userId}`;
     await tx`insert into public.audit_logs (household_id, actor_id, actor_label, action, entity_type, entity_id)

@@ -27,8 +27,12 @@ export default async function SubscriptionPage() {
         ))}
       </dl>
       <p className="mt-6 text-[15px] text-muted">
-        Upgrades, renewals and restoring purchases arrive when subscriptions launch. Compare plans on the{' '}
-        <Link href="/pricing" className="font-semibold text-primary-strong underline">pricing page</Link>.
+        Upgrades, renewals and restoring purchases arrive when subscriptions launch. Compare plans
+        on the{' '}
+        <Link href="/pricing" className="font-semibold text-primary-strong underline">
+          pricing page
+        </Link>
+        .
       </p>
     </SettingsPage>
   );

@@ -19,7 +19,10 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 
 export function Logo({ href = '/' }: { href?: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2.5 rounded-md text-lg font-bold tracking-tight text-ink">
+    <Link
+      href={href}
+      className="inline-flex items-center gap-2.5 rounded-md text-lg font-bold tracking-tight text-ink"
+    >
       <LogoMark />
       <span>PawPilot</span>
     </Link>

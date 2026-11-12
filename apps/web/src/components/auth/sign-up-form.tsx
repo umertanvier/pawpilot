@@ -40,12 +40,26 @@ export function SignUpForm() {
             ageConfirmed: f.get('ageConfirmed') === 'on',
             termsAccepted: f.get('termsAccepted') === 'on',
           });
-          if (ok) router.push(`/check-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+          if (ok)
+            router.push(`/check-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
         }}
       >
         {formError && <Alert tone="danger">{formError.message}</Alert>}
-        <TextField label="Your name" name="fullName" autoComplete="name" required error={fieldErrors.fullName} />
-        <TextField label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
+        <TextField
+          label="Your name"
+          name="fullName"
+          autoComplete="name"
+          required
+          error={fieldErrors.fullName}
+        />
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          error={fieldErrors.email}
+        />
         <TextField
           label="Password"
           name="password"
@@ -55,23 +69,43 @@ export function SignUpForm() {
           value={pw}
           onChange={(e) => setPw(e.target.value)}
           error={fieldErrors.password}
-          hint={pw ? `Strength: ${PASSWORD_STRENGTH_LABEL[strength]}` : 'At least 10 characters. A short phrase works well.'}
+          hint={
+            pw
+              ? `Strength: ${PASSWORD_STRENGTH_LABEL[strength]}`
+              : 'At least 10 characters. A short phrase works well.'
+          }
         />
-        <CheckboxField name="ageConfirmed" label="I’m 18 or older." error={fieldErrors.ageConfirmed} />
+        <CheckboxField
+          name="ageConfirmed"
+          label="I’m 18 or older."
+          error={fieldErrors.ageConfirmed}
+        />
         <CheckboxField
           name="termsAccepted"
           error={fieldErrors.termsAccepted}
           label={
             <>
-              I agree to the <Link className="font-semibold text-primary-strong underline" href="/terms">Terms</Link> and{' '}
-              <Link className="font-semibold text-primary-strong underline" href="/privacy">Privacy Policy</Link>.
+              I agree to the{' '}
+              <Link className="font-semibold text-primary-strong underline" href="/terms">
+                Terms
+              </Link>{' '}
+              and{' '}
+              <Link className="font-semibold text-primary-strong underline" href="/privacy">
+                Privacy Policy
+              </Link>
+              .
             </>
           }
         />
-        <Button type="submit" loading={pending} className="w-full">Create account</Button>
+        <Button type="submit" loading={pending} className="w-full">
+          Create account
+        </Button>
       </form>
       <p className="text-center text-[15px] text-muted">
-        Already have an account? <Link href="/sign-in" className="font-semibold text-primary-strong hover:underline">Sign in</Link>
+        Already have an account?{' '}
+        <Link href="/sign-in" className="font-semibold text-primary-strong hover:underline">
+          Sign in
+        </Link>
       </p>
     </div>
   );

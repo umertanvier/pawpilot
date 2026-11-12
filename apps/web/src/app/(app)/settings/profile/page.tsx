@@ -8,7 +8,10 @@ export const metadata: Metadata = { title: 'Profile' };
 export default async function ProfilePage() {
   const { me } = await requirePageUser();
   return (
-    <SettingsPage title="Profile" description="How you appear to your household, and your local settings.">
+    <SettingsPage
+      title="Profile"
+      description="How you appear to your household, and your local settings."
+    >
       <ProfileForm me={me} />
     </SettingsPage>
   );

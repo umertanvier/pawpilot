@@ -30,7 +30,16 @@ type ButtonProps = ComponentProps<'button'> & {
   icon?: ReactNode;
 };
 
-export function Button({ variant = 'primary', size = 'md', loading, icon, className = '', children, disabled, ...rest }: ButtonProps) {
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  loading,
+  icon,
+  className = '',
+  children,
+  disabled,
+  ...rest
+}: ButtonProps) {
   return (
     <button
       className={buttonClass(variant, size, className)}

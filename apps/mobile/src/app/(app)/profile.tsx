@@ -31,29 +31,79 @@ export default function Profile() {
       <Card>
         {saved ? <Alert tone="success" message="Your profile was saved." /> : null}
         {f.formError ? <Alert tone="danger" message={f.formError} /> : null}
-        <TextField label="Full name" value={f.values.fullName} onChangeText={(t) => f.set('fullName', t)} error={f.errors.fullName} autoComplete="name" />
-        <TextField label="What should we call you? (optional)" value={f.values.displayName} onChangeText={(t) => f.set('displayName', t)} error={f.errors.displayName} />
-        <TextField label="Phone (optional)" value={f.values.phone} onChangeText={(t) => f.set('phone', t)} error={f.errors.phone} keyboardType="phone-pad" autoComplete="tel"
-          hint="Only shown on emergency cards you choose to share." />
+        <TextField
+          label="Full name"
+          value={f.values.fullName}
+          onChangeText={(t) => f.set('fullName', t)}
+          error={f.errors.fullName}
+          autoComplete="name"
+        />
+        <TextField
+          label="What should we call you? (optional)"
+          value={f.values.displayName}
+          onChangeText={(t) => f.set('displayName', t)}
+          error={f.errors.displayName}
+        />
+        <TextField
+          label="Phone (optional)"
+          value={f.values.phone}
+          onChangeText={(t) => f.set('phone', t)}
+          error={f.errors.phone}
+          keyboardType="phone-pad"
+          autoComplete="tel"
+          hint="Only shown on emergency cards you choose to share."
+        />
         <TimezonePicker value={f.values.timezone} onChange={(tz) => f.set('timezone', tz)} />
         <View style={{ gap: 6 }}>
-          <Text variant="bodySm" weight="semibold">Weight unit</Text>
+          <Text variant="bodySm" weight="semibold">
+            Weight unit
+          </Text>
           <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
             {(['lb', 'kg'] as const).map((u) => (
-              <Pressable key={u} accessibilityRole="radio" accessibilityState={{ checked: f.values.weightUnit === u }} onPress={() => f.set('weightUnit', u)}
-                style={{ flex: 1, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: f.values.weightUnit === u ? c.primary : c.border, backgroundColor: f.values.weightUnit === u ? c.tilePeach : c.surface, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable
+                key={u}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: f.values.weightUnit === u }}
+                onPress={() => f.set('weightUnit', u)}
+                style={{
+                  flex: 1,
+                  minHeight: 48,
+                  borderRadius: radius.md,
+                  borderWidth: 1,
+                  borderColor: f.values.weightUnit === u ? c.primary : c.border,
+                  backgroundColor: f.values.weightUnit === u ? c.tilePeach : c.surface,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
                 <Text weight="semibold">{u === 'lb' ? 'Pounds (lb)' : 'Kilograms (kg)'}</Text>
               </Pressable>
             ))}
           </View>
         </View>
-        <TextField label="ZIP code (optional)" value={f.values.zipCode} onChangeText={(t) => f.set('zipCode', t)} error={f.errors.zipCode} keyboardType="number-pad" maxLength={5}
-          hint="Used only to find nearby financial assistance programs." />
-        <Button title="Save profile" loading={f.pending} onPress={async () => {
-          setSaved(false);
-          const ok = await f.submit(profileInput, (input) => api('/me', { method: 'PATCH', body: input }));
-          if (ok) { setSaved(true); await refreshMe(); }
-        }} />
+        <TextField
+          label="ZIP code (optional)"
+          value={f.values.zipCode}
+          onChangeText={(t) => f.set('zipCode', t)}
+          error={f.errors.zipCode}
+          keyboardType="number-pad"
+          maxLength={5}
+          hint="Used only to find nearby financial assistance programs."
+        />
+        <Button
+          title="Save profile"
+          loading={f.pending}
+          onPress={async () => {
+            setSaved(false);
+            const ok = await f.submit(profileInput, (input) =>
+              api('/me', { method: 'PATCH', body: input }),
+            );
+            if (ok) {
+              setSaved(true);
+              await refreshMe();
+            }
+          }}
+        />
       </Card>
     </Screen>
   );
@@ -61,10 +111,12 @@ export default function Profile() {
 
 /** Empty optional fields mean "remove it". */
 const blank = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? null : v);
-const profileInput = z.preprocess(
-  (v) => {
-    const o = v as Record<string, unknown>;
-    return { ...o, displayName: blank(o.displayName), phone: blank(o.phone), zipCode: blank(o.zipCode) };
-  },
-  updateProfileSchema,
-);
+const profileInput = z.preprocess((v) => {
+  const o = v as Record<string, unknown>;
+  return {
+    ...o,
+    displayName: blank(o.displayName),
+    phone: blank(o.phone),
+    zipCode: blank(o.zipCode),
+  };
+}, updateProfileSchema);

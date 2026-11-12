@@ -11,7 +11,8 @@ export const requirePageUser = cache(async (): Promise<{ auth: AuthContext; me: 
   try {
     auth = await getAuth(null);
   } catch (e) {
-    if (e instanceof AppError && e.code === 'NOT_CONFIGURED') redirect('/sign-in?error=not_configured');
+    if (e instanceof AppError && e.code === 'NOT_CONFIGURED')
+      redirect('/sign-in?error=not_configured');
     throw e;
   }
   if (!auth) redirect('/sign-in');

@@ -27,33 +27,79 @@ export function OnboardingList({ state }: { state: Record<string, unknown> }) {
   if (state.dismissed) return null;
   const done = (k: string) => state[k] === 'done' || state[k] === 'skipped';
   const update = async (body: Record<string, unknown>) => {
-    setBusy(true); await api('/me/onboarding', { method: 'PATCH', body }).catch(() => {}); await refreshMe(); setBusy(false);
+    setBusy(true);
+    await api('/me/onboarding', { method: 'PATCH', body }).catch(() => {});
+    await refreshMe();
+    setBusy(false);
   };
   return (
     <Card>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text variant="h3">Getting started</Text>
-        <Button title="Hide" variant="ghost" onPress={() => update({ dismissed: true })} disabled={busy} style={{ paddingHorizontal: 8 }} />
+        <Button
+          title="Hide"
+          variant="ghost"
+          onPress={() => update({ dismissed: true })}
+          disabled={busy}
+          style={{ paddingHorizontal: 8 }}
+        />
       </View>
-      <Text tone="muted" variant="bodySm">{STEPS.filter((s) => done(s.key)).length} of {STEPS.length} steps done. You can come back to any step later.</Text>
+      <Text tone="muted" variant="bodySm">
+        {STEPS.filter((s) => done(s.key)).length} of {STEPS.length} steps done. You can come back to
+        any step later.
+      </Text>
       {STEPS.map((s) => {
         const d = done(s.key);
         const Icon = d ? CheckCircle2 : s.available ? Circle : Clock;
         return (
           <View key={s.key} style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 }} accessible accessibilityLabel={`${s.title}: ${d ? 'done' : s.available ? 'to do' : 'coming soon'}`}>
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 }}
+              accessible
+              accessibilityLabel={`${s.title}: ${d ? 'done' : s.available ? 'to do' : 'coming soon'}`}
+            >
               <Icon size={20} color={d ? c.success : c.textMuted} />
-              <Text style={{ flex: 1, textDecorationLine: d ? 'line-through' : 'none' }} tone={d ? 'muted' : 'default'}>{s.title}</Text>
-              {!d && !s.available ? <Text variant="caption" tone="muted">Coming soon</Text> : null}
+              <Text
+                style={{ flex: 1, textDecorationLine: d ? 'line-through' : 'none' }}
+                tone={d ? 'muted' : 'default'}
+              >
+                {s.title}
+              </Text>
+              {!d && !s.available ? (
+                <Text variant="caption" tone="muted">
+                  Coming soon
+                </Text>
+              ) : null}
             </View>
             {!d && s.key === 'how_it_works' ? (
               open ? (
-                <View style={{ backgroundColor: c.surfaceMuted, borderRadius: radius.md, padding: 14, gap: 6 }}>
-                  {['Add each of your pets.', 'Upload vet paperwork — PawPilot reads it and shows what it found.', 'Check each detail against the original and confirm. Nothing becomes a record until you do.', 'Confirmed details become reminders, a health timeline and spending totals.', 'Invite family or a sitter and choose what each person sees.'].map((t, i) => (
-                    <Text key={t} variant="bodySm">{i + 1}. {t}</Text>
+                <View
+                  style={{
+                    backgroundColor: c.surfaceMuted,
+                    borderRadius: radius.md,
+                    padding: 14,
+                    gap: 6,
+                  }}
+                >
+                  {[
+                    'Add each of your pets.',
+                    'Upload vet paperwork — PawPilot reads it and shows what it found.',
+                    'Check each detail against the original and confirm. Nothing becomes a record until you do.',
+                    'Confirmed details become reminders, a health timeline and spending totals.',
+                    'Invite family or a sitter and choose what each person sees.',
+                  ].map((t, i) => (
+                    <Text key={t} variant="bodySm">
+                      {i + 1}. {t}
+                    </Text>
                   ))}
-                  <Text variant="caption" tone="muted">{SAFETY_COPY.notVetAdvice}</Text>
-                  <Button title="Got it" loading={busy} onPress={() => update({ step: 'how_it_works', status: 'done' })} />
+                  <Text variant="caption" tone="muted">
+                    {SAFETY_COPY.notVetAdvice}
+                  </Text>
+                  <Button
+                    title="Got it"
+                    loading={busy}
+                    onPress={() => update({ step: 'how_it_works', status: 'done' })}
+                  />
                 </View>
               ) : (
                 <Button title="Show me" variant="secondary" onPress={() => setOpen(true)} />

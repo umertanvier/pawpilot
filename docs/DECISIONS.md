@@ -36,3 +36,19 @@
 | **D-022** | Where should code live? A GitHub repository under your account (private). Session currently has no GitHub connected, and your computer wasn't reachable | Create a free GitHub account and private repo `pawpilot`; connect it in Claude settings | Before Phase 1 |
 | **D-023** | Product name & domain: "PawPilot" should be checked for trademark conflicts (USPTO search) and existing apps with the same name; buy a domain | I can do an initial search; a trademark attorney confirms | Before Phase 11 (ideally before branding work in Phase 1) |
 | **D-024** | Malware scanning of uploads | Phase 10 decision (ClamAV on small server vs. scanning API) | Phase 10 |
+
+## C. Decisions made during Phase 1 (2026-11-12)
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D-013 | **Applied default:** web and mobile are built together in each phase | Owner said "start building" without choosing; recommended default | Applied — reversible |
+| D-015 | **Applied default:** reference-image look (cream, caramel, rounded cards, pastel tiles); no Shop/Services/Bookings, no "Good Health" badges, dogs & cats only, lb default | Recommended default | Applied — reversible |
+| D-018 | **Applied default:** account holders 18+ (checkbox at sign-up), invitees 13+ (enforced when invitations ship) | Recommended default | Applied — reversible |
+| D-025 | **The API reads/writes Postgres directly through Supabase's connection pooler**, inside a transaction that switches to the `authenticated` role with the caller's verified claims — so Row Level Security applies to server code. Supabase JS is still used for Auth (and later Storage). New secret env var: `DATABASE_URL` | Real multi-statement transactions (the spec requires them), and the whole API can be tested against a plain local Postgres. Same mechanism Supabase's own REST layer uses | Applied |
+| D-026 | Next.js 16 "Cache Components" is **off**; signed-in pages render per request | Every app page reads the session; the extra complexity buys nothing yet | Applied |
+| D-027 | Mobile styling uses React Native StyleSheet + the shared design tokens (not NativeWind). Web and mobile component libraries live inside each app (`apps/web/src/components/ui`, `apps/mobile/src/components/ui`) instead of separate packages | NativeWind v4 needs Tailwind 3 while the website uses Tailwind 4; one token source keeps them consistent. Fewer packages = simpler builds | Applied (amends D-002/D-004) |
+| D-028 | Fonts are self-hosted from npm (Plus Jakarta Sans via @fontsource / @expo-google-fonts), not loaded from Google at runtime | Privacy (no third-party font requests) and reliable builds | Applied |
+| D-029 | Mobile sessions are stored encrypted: AES-256-GCM key in iOS Keychain/Android Keystore (SecureStore), ciphertext in the app's private SQLite store | Sessions are too large for SecureStore alone; this keeps them unreadable without the device-protected key | Applied |
+| D-030 | All storage buckets have **no direct client access**; every file read/write will go through server-issued signed URLs | Simplest, strictest model; matches SECURITY_PLAN | Applied |
+| D-031 | Caramel primary darkened to `#9E6236` and success green to `#2A7453` | The automated contrast test found the original shades just under WCAG AA (4.34:1 and 4.41:1) | Applied |
+| D-032 | One owned household per account | A household carries the subscription; prevents stacking multiple free households | Applied — revisit if owners need two homes |

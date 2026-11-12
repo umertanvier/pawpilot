@@ -26,7 +26,11 @@ export function ResendVerification({ email }: { email: string }) {
       >
         {state === 'sent' ? 'Link sent again' : 'Send the link again'}
       </Button>
-      {state === 'error' && <p role="alert" className="mt-2 text-sm text-danger">{msg}</p>}
+      {state === 'error' && (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {msg}
+        </p>
+      )}
     </div>
   );
 }

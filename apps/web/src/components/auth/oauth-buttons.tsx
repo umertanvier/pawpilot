@@ -17,7 +17,9 @@ export function OAuthButtons({ next }: { next: string }) {
     setBusy(provider);
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
     });
     if (error) {
       setBusy(null);
@@ -29,12 +31,20 @@ export function OAuthButtons({ next }: { next: string }) {
     <div className="flex flex-col gap-3">
       {error && <Alert tone="danger">{error}</Alert>}
       {providers.map((p) => (
-        <Button key={p} type="button" variant="secondary" loading={busy === p} onClick={() => go(p)} className="w-full">
+        <Button
+          key={p}
+          type="button"
+          variant="secondary"
+          loading={busy === p}
+          onClick={() => go(p)}
+          className="w-full"
+        >
           Continue with {p === 'apple' ? 'Apple' : 'Google'}
         </Button>
       ))}
       <div className="my-1 flex items-center gap-3 text-sm text-muted">
-        <span className="h-px flex-1 bg-line" /> or use email <span className="h-px flex-1 bg-line" />
+        <span className="h-px flex-1 bg-line" /> or use email{' '}
+        <span className="h-px flex-1 bg-line" />
       </div>
     </div>
   );

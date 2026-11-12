@@ -11,7 +11,11 @@ const notices: Record<string, string> = {
   signed_out: 'You’ve been signed out.',
 };
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const sp = await searchParams;
   return (
     <>

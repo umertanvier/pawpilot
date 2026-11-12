@@ -4,7 +4,9 @@ import { AppError } from '@pawpilot/shared';
 import { apiRoute } from '@/server/api';
 import { renameHousehold } from '@/server/services/households';
 
-const body = createHouseholdSchema.partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update.');
+const body = createHouseholdSchema
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to update.');
 
 export const PATCH = apiRoute(
   { auth: 'required', body, rateLimit: { name: 'general', by: 'user' } },

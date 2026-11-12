@@ -11,7 +11,9 @@ export const POST = apiRoute(
   async ({ auth, body }) => {
     await requireRecentReauth(auth!);
     await updatePasswordWithSession(body.newPassword);
-    await withUser(auth!, (tx) => audit(tx, null, 'account.password_changed', 'profile', auth!.userId));
+    await withUser(auth!, (tx) =>
+      audit(tx, null, 'account.password_changed', 'profile', auth!.userId),
+    );
     return { ok: true };
   },
 );

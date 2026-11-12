@@ -68,7 +68,7 @@ The most important security idea: **the database itself enforces who can see wha
 | Testing | **Vitest** (unit/integration), **pgTAP** via `supabase test db` (RLS & SQL), **Playwright** (web E2E), **Maestro** (mobile E2E), **MSW** (mock external APIs in tests only) | See IMPLEMENTATION_PLAN §Testing |
 | CI/CD | **GitHub Actions** | Lint, typecheck, tests, migrations check, preview deploys |
 
-**No changes to the recommended stack.** Additions (Turborepo, Tailwind/NativeWind, TanStack Query, Zod, Resend, Upstash, Sentry, Vercel, pdf tools) fill gaps the master command left open. See `DECISIONS.md` D-001…D-005.
+**No changes to the recommended stack.** (Phase 1 refinements: D-025 direct pooled Postgres access with RLS for the API, D-026 Cache Components off, D-027 mobile StyleSheet + tokens, D-028 self-hosted fonts.) Additions (Turborepo, Tailwind/NativeWind, TanStack Query, Zod, Resend, Upstash, Sentry, Vercel, pdf tools) fill gaps the master command left open. See `DECISIONS.md` D-001…D-005.
 
 ---
 

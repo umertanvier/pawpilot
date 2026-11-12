@@ -29,9 +29,17 @@ async function loadMe(tx: Tx, ctx: AuthContext): Promise<MeResponse> {
     select id, email::text, full_name, display_name, phone, avatar_path, timezone, weight_unit,
            zip_code, onboarding_state, privacy_prefs
     from public.profiles where id = ${ctx.userId}`;
-  if (!p) throw new AppError('UNAUTHENTICATED', 'Your account could not be found. Please sign in again.');
+  if (!p)
+    throw new AppError('UNAUTHENTICATED', 'Your account could not be found. Please sign in again.');
 
-  const households = await tx<{ id: string; name: string; role: MeResponse['households'][number]['role']; plan: MeResponse['households'][number]['plan'] }[]>`
+  const households = await tx<
+    {
+      id: string;
+      name: string;
+      role: MeResponse['households'][number]['role'];
+      plan: MeResponse['households'][number]['plan'];
+    }[]
+  >`
     select h.id, h.name, m.role, public.pp_household_plan(h.id) as plan
     from public.household_members m
     join public.households h on h.id = m.household_id
@@ -69,7 +77,10 @@ export async function getMe(ctx: AuthContext): Promise<MeResponse> {
   return withUser(ctx, (tx) => loadMe(tx, ctx));
 }
 
-export async function updateProfile(ctx: AuthContext, input: UpdateProfileInput): Promise<MeResponse> {
+export async function updateProfile(
+  ctx: AuthContext,
+  input: UpdateProfileInput,
+): Promise<MeResponse> {
   return withUser(ctx, async (tx) => {
     const cols: Record<string, unknown> = {};
     if (input.fullName !== undefined) cols.full_name = input.fullName;
@@ -81,26 +92,37 @@ export async function updateProfile(ctx: AuthContext, input: UpdateProfileInput)
     const keys = Object.keys(cols);
     if (keys.length) {
       await tx`update public.profiles set ${tx(cols, keys)} where id = ${ctx.userId}`;
-      await audit(tx, null, 'account.profile_updated', 'profile', ctx.userId, null, { changed_fields: keys });
+      await audit(tx, null, 'account.profile_updated', 'profile', ctx.userId, null, {
+        changed_fields: keys,
+      });
     }
     return loadMe(tx, ctx);
   });
 }
 
-export async function updatePrivacy(ctx: AuthContext, input: PrivacyPrefsInput): Promise<MeResponse> {
+export async function updatePrivacy(
+  ctx: AuthContext,
+  input: PrivacyPrefsInput,
+): Promise<MeResponse> {
   return withUser(ctx, async (tx) => {
     const patch: Record<string, unknown> = {};
     if (input.aiProcessingConsent !== undefined)
       patch.ai_processing_consent_at = input.aiProcessingConsent ? new Date().toISOString() : null;
-    if (input.marketingEmailOptIn !== undefined) patch.marketing_email_opt_in = input.marketingEmailOptIn;
+    if (input.marketingEmailOptIn !== undefined)
+      patch.marketing_email_opt_in = input.marketingEmailOptIn;
     if (input.analyticsOptIn !== undefined) patch.analytics_opt_in = input.analyticsOptIn;
     await tx`update public.profiles set privacy_prefs = privacy_prefs || ${tx.json(patch as never)} where id = ${ctx.userId}`;
-    await audit(tx, null, 'account.privacy_updated', 'profile', ctx.userId, null, { changed_fields: Object.keys(patch) });
+    await audit(tx, null, 'account.privacy_updated', 'profile', ctx.userId, null, {
+      changed_fields: Object.keys(patch),
+    });
     return loadMe(tx, ctx);
   });
 }
 
-export async function updateOnboarding(ctx: AuthContext, input: OnboardingUpdateInput): Promise<MeResponse> {
+export async function updateOnboarding(
+  ctx: AuthContext,
+  input: OnboardingUpdateInput,
+): Promise<MeResponse> {
   return withUser(ctx, async (tx) => {
     const patch: Record<string, unknown> = {};
     if (input.step && input.status) patch[input.step] = input.status;

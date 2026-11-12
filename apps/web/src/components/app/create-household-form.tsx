@@ -8,7 +8,13 @@ import { Button } from '../ui/button';
 import { TextField } from '../ui/field';
 import { TimezoneSelect } from './timezone-select';
 
-export function CreateHouseholdForm({ defaultName, defaultTimezone }: { defaultName: string; defaultTimezone: string }) {
+export function CreateHouseholdForm({
+  defaultName,
+  defaultTimezone,
+}: {
+  defaultName: string;
+  defaultTimezone: string;
+}) {
   const router = useRouter();
   const { submit, pending, fieldErrors, formError } = useSubmit(createHouseholdSchema, (input) =>
     apiFetch('/households', { body: input }),
@@ -27,10 +33,18 @@ export function CreateHouseholdForm({ defaultName, defaultTimezone }: { defaultN
       }}
     >
       {formError && <Alert tone="danger">{formError.message}</Alert>}
-      <TextField label="Household name" name="name" defaultValue={defaultName} maxLength={80} error={fieldErrors.name}
-        hint="You can change this later. Example: “The Garcia home”." />
+      <TextField
+        label="Household name"
+        name="name"
+        defaultValue={defaultName}
+        maxLength={80}
+        error={fieldErrors.name}
+        hint="You can change this later. Example: “The Garcia home”."
+      />
       <TimezoneSelect defaultValue={defaultTimezone} error={fieldErrors.timezone} />
-      <Button type="submit" loading={pending} size="lg">Create household</Button>
+      <Button type="submit" loading={pending} size="lg">
+        Create household
+      </Button>
     </form>
   );
 }

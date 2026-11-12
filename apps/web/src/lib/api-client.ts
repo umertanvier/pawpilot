@@ -13,7 +13,10 @@ export class ApiClientError extends Error {
 }
 
 /** Calls our own /api/v1 (same origin, session cookie). Throws ApiClientError with plain-English messages. */
-export async function apiFetch<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function apiFetch<T = unknown>(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api/v1${path}`, {
@@ -23,12 +26,20 @@ export async function apiFetch<T = unknown>(path: string, init: { method?: strin
       credentials: 'same-origin',
     });
   } catch {
-    throw new ApiClientError('UPSTREAM_UNAVAILABLE', 'You appear to be offline. Check your connection and try again.');
+    throw new ApiClientError(
+      'UPSTREAM_UNAVAILABLE',
+      'You appear to be offline. Check your connection and try again.',
+    );
   }
   const json = await res.json().catch(() => null);
   if (!res.ok) {
     if (isApiErrorBody(json)) {
-      throw new ApiClientError(json.error.code, json.error.message, json.error.fields ?? {}, res.status);
+      throw new ApiClientError(
+        json.error.code,
+        json.error.message,
+        json.error.fields ?? {},
+        res.status,
+      );
     }
     throw new ApiClientError('INTERNAL', DEFAULT_ERROR_MESSAGES.INTERNAL, {}, res.status);
   }

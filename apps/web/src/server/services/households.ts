@@ -4,9 +4,14 @@ import type { AuthContext } from '../auth';
 import { withUser } from '../db';
 import { audit } from './audit';
 
-export async function createHousehold(ctx: AuthContext, input: CreateHouseholdInput): Promise<{ id: string }> {
+export async function createHousehold(
+  ctx: AuthContext,
+  input: CreateHouseholdInput,
+): Promise<{ id: string }> {
   return withUser(ctx, async (tx) => {
-    const [row] = await tx<{ id: string }[]>`select public.create_household(${input.name}, ${input.timezone}) as id`;
+    const [row] = await tx<
+      { id: string }[]
+    >`select public.create_household(${input.name}, ${input.timezone}) as id`;
     // Onboarding step 1 ("create account") is complete once the household exists.
     await tx`update public.profiles
              set onboarding_state = onboarding_state || '{"account":"done"}'::jsonb

@@ -18,15 +18,28 @@ export async function signInWithApple(): Promise<'ok' | 'cancelled'> {
   const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
   try {
     const cred = await AppleAuthentication.signInAsync({
-      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
       nonce: hashedNonce,
     });
     if (!cred.identityToken) throw new Error('No identity token');
-    const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: cred.identityToken, nonce: rawNonce });
+    const { error } = await supabase.auth.signInWithIdToken({
+      provider: 'apple',
+      token: cred.identityToken,
+      nonce: rawNonce,
+    });
     if (error) throw error;
     return 'ok';
   } catch (e) {
-    if (typeof e === 'object' && e && 'code' in e && (e as { code: string }).code === 'ERR_REQUEST_CANCELED') return 'cancelled';
+    if (
+      typeof e === 'object' &&
+      e &&
+      'code' in e &&
+      (e as { code: string }).code === 'ERR_REQUEST_CANCELED'
+    )
+      return 'cancelled';
     throw e;
   }
 }
@@ -35,7 +48,10 @@ export async function signInWithApple(): Promise<'ok' | 'cancelled'> {
 export async function signInWithGoogle(): Promise<'ok' | 'cancelled'> {
   if (!supabase) throw new Error('not configured');
   const redirectTo = Linking.createURL('auth/callback');
-  const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo, skipBrowserRedirect: true },
+  });
   if (error || !data.url) throw error ?? new Error('No URL');
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
   if (result.type !== 'success') return 'cancelled';

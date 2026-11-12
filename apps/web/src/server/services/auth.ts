@@ -32,7 +32,10 @@ export async function signUp(input: SignUpInput, timezone: string | undefined): 
     // Weak/leaked password is the only error worth surfacing; everything else stays generic.
     if (/password/i.test(error.message) && error.status === 422) {
       throw new AppError('VALIDATION_FAILED', undefined, {
-        fields: { password: 'Please choose a stronger password. This one is too common or was found in a data breach.' },
+        fields: {
+          password:
+            'Please choose a stronger password. This one is too common or was found in a data breach.',
+        },
       });
     }
     if (error.status === 429) throw new AppError('RATE_LIMITED');
@@ -42,7 +45,10 @@ export async function signUp(input: SignUpInput, timezone: string | undefined): 
 
 export async function signInWithPassword(input: SignInInput): Promise<void> {
   const supabase = await createCookieClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: input.email, password: input.password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email: input.email,
+    password: input.password,
+  });
   if (error) {
     if (error.code === 'email_not_confirmed') throw new AppError('EMAIL_NOT_VERIFIED');
     if (error.status === 429) throw new AppError('RATE_LIMITED');
@@ -78,9 +84,13 @@ export async function updatePasswordWithSession(password: string): Promise<void>
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     if (error.code === 'same_password')
-      throw new AppError('VALIDATION_FAILED', undefined, { fields: { password: 'Please choose a different password from your current one.' } });
+      throw new AppError('VALIDATION_FAILED', undefined, {
+        fields: { password: 'Please choose a different password from your current one.' },
+      });
     if (error.code === 'weak_password')
-      throw new AppError('VALIDATION_FAILED', undefined, { fields: { password: 'Please choose a stronger password.' } });
+      throw new AppError('VALIDATION_FAILED', undefined, {
+        fields: { password: 'Please choose a stronger password.' },
+      });
     if (error.code === 'reauthentication_needed') throw new AppError('REAUTH_REQUIRED');
     throw new AppError('UNAUTHENTICATED', 'Your reset link has expired. Please request a new one.');
   }
@@ -111,14 +121,22 @@ export async function reauthWithPassword(ctx: AuthContext, password: string): Pr
 /** For accounts without a password (Google/Apple sign-in): email a 6-digit code. */
 export async function sendReauthCode(ctx: AuthContext): Promise<void> {
   const supabase = createStatelessClient();
-  const { error } = await supabase.auth.signInWithOtp({ email: ctx.email, options: { shouldCreateUser: false } });
+  const { error } = await supabase.auth.signInWithOtp({
+    email: ctx.email,
+    options: { shouldCreateUser: false },
+  });
   if (error && error.status === 429) throw new AppError('RATE_LIMITED');
 }
 
 export async function reauthWithCode(ctx: AuthContext, code: string): Promise<void> {
   const supabase = createStatelessClient();
-  const { data, error } = await supabase.auth.verifyOtp({ email: ctx.email, token: code, type: 'email' });
-  if (error || data.user?.id !== ctx.userId) throw new AppError('UNAUTHENTICATED', 'That code is not correct or has expired.');
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: ctx.email,
+    token: code,
+    type: 'email',
+  });
+  if (error || data.user?.id !== ctx.userId)
+    throw new AppError('UNAUTHENTICATED', 'That code is not correct or has expired.');
   await supabase.auth.signOut({ scope: 'local' });
   await markReauthenticated(ctx);
 }

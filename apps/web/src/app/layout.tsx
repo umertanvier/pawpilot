@@ -7,7 +7,10 @@ const baseUrl = process.env.NEXT_PUBLIC_APP_BASE_URL ?? 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
-  title: { default: 'PawPilot — Your pet’s entire care life, under control', template: '%s · PawPilot' },
+  title: {
+    default: 'PawPilot — Your pet’s entire care life, under control',
+    template: '%s · PawPilot',
+  },
   description:
     'Upload your pet’s paperwork once. PawPilot organizes records, reminders, family care, expenses and vet bills for dogs and cats.',
   applicationName: 'PawPilot',

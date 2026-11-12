@@ -1,6 +1,14 @@
 import type { Session } from '@supabase/supabase-js';
 import type { MeResponse } from '@pawpilot/shared';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { api, ApiError } from './api';
 import { supabase } from './supabase';
 

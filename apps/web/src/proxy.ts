@@ -16,7 +16,8 @@ export async function proxy(request: NextRequest) {
   const isAppPage = APP_PREFIXES.some((p) => request.nextUrl.pathname.startsWith(p));
 
   if (!url || !key) {
-    if (isAppPage) return NextResponse.redirect(new URL('/sign-in?error=not_configured', request.url));
+    if (isAppPage)
+      return NextResponse.redirect(new URL('/sign-in?error=not_configured', request.url));
     return response;
   }
 
@@ -41,5 +42,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|api/v1/health).*)'],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|api/v1/health).*)',
+  ],
 };

@@ -7,7 +7,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Logo />
       </header>
       <main id="main" className="flex flex-1 items-start justify-center px-4 pb-16 pt-4 sm:pt-10">
-        <div className="w-full max-w-[440px] rounded-xl bg-surface p-6 shadow-card sm:p-8">{children}</div>
+        <div className="w-full max-w-[440px] rounded-xl bg-surface p-6 shadow-card sm:p-8">
+          {children}
+        </div>
       </main>
     </div>
   );

@@ -16,7 +16,13 @@ export function SocialButtons() {
   const run = async (fn: () => Promise<unknown>) => {
     setError(null);
     setBusy(true);
-    try { await fn(); } catch { setError('We couldn’t finish signing you in. Please try again.'); } finally { setBusy(false); }
+    try {
+      await fn();
+    } catch {
+      setError('We couldn’t finish signing you in. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <View style={{ gap: 12 }}>
@@ -30,10 +36,19 @@ export function SocialButtons() {
           onPress={() => run(signInWithApple)}
         />
       )}
-      {socialProviders.google && <Button title="Continue with Google" variant="secondary" loading={busy} onPress={() => run(signInWithGoogle)} />}
+      {socialProviders.google && (
+        <Button
+          title="Continue with Google"
+          variant="secondary"
+          loading={busy}
+          onPress={() => run(signInWithGoogle)}
+        />
+      )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
-        <Text variant="bodySm" tone="muted">or use email</Text>
+        <Text variant="bodySm" tone="muted">
+          or use email
+        </Text>
         <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
       </View>
     </View>

@@ -20,7 +20,8 @@ let client: Sql | null = null;
 
 export function getSql(): Sql {
   if (client) return client;
-  if (!databaseConfigured()) throw new AppError('NOT_CONFIGURED', 'The database is not connected yet.');
+  if (!databaseConfigured())
+    throw new AppError('NOT_CONFIGURED', 'The database is not connected yet.');
   client = postgres(env.databaseUrl, {
     max: 5,
     idle_timeout: 20,
@@ -72,11 +73,16 @@ export function mapDbError(err: unknown): AppError | null {
     case 'EMAIL_NOT_VERIFIED':
       return new AppError('EMAIL_NOT_VERIFIED');
     case 'ALREADY_OWNS_HOUSEHOLD':
-      return new AppError('CONFLICT', 'You already have a household. You can rename it in Settings.');
+      return new AppError(
+        'CONFLICT',
+        'You already have a household. You can rename it in Settings.',
+      );
     case 'ACCOUNT_DEACTIVATED':
       return new AppError('FORBIDDEN', 'This account is scheduled for deletion.');
     case 'INVALID_TIMEZONE':
-      return new AppError('VALIDATION_FAILED', undefined, { fields: { timezone: 'Please choose a valid time zone.' } });
+      return new AppError('VALIDATION_FAILED', undefined, {
+        fields: { timezone: 'Please choose a valid time zone.' },
+      });
   }
   switch (e.code) {
     case '42501': // RLS / privilege denial — don't reveal whether the record exists

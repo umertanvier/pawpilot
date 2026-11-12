@@ -9,10 +9,35 @@ export function Text({
   weight,
   style,
   ...rest
-}: TextProps & { variant?: Variant; tone?: 'default' | 'muted' | 'primary' | 'danger' | 'success' | 'onPrimary'; weight?: keyof typeof fonts }) {
+}: TextProps & {
+  variant?: Variant;
+  tone?: 'default' | 'muted' | 'primary' | 'danger' | 'success' | 'onPrimary';
+  weight?: keyof typeof fonts;
+}) {
   const c = useColors();
   const [size, lh] = typeScale[variant];
-  const color = { default: c.text, muted: c.textMuted, primary: c.primaryStrong, danger: c.danger, success: c.success, onPrimary: c.onPrimary }[tone];
-  const fontFamily = fonts[weight ?? (variant === 'display' || variant === 'h1' ? 'extrabold' : variant.startsWith('h') ? 'bold' : 'regular')];
-  return <RNText maxFontSizeMultiplier={2} style={[{ fontSize: size, lineHeight: lh, color, fontFamily }, style]} {...rest} />;
+  const color = {
+    default: c.text,
+    muted: c.textMuted,
+    primary: c.primaryStrong,
+    danger: c.danger,
+    success: c.success,
+    onPrimary: c.onPrimary,
+  }[tone];
+  const fontFamily =
+    fonts[
+      weight ??
+        (variant === 'display' || variant === 'h1'
+          ? 'extrabold'
+          : variant.startsWith('h')
+            ? 'bold'
+            : 'regular')
+    ];
+  return (
+    <RNText
+      maxFontSizeMultiplier={2}
+      style={[{ fontSize: size, lineHeight: lh, color, fontFamily }, style]}
+      {...rest}
+    />
+  );
 }

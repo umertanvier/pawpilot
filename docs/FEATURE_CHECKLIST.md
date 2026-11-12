@@ -1,6 +1,6 @@
 # PawPilot — Feature Checklist & Traceability Matrix
 
-> **Status:** Phase 0 · **Date:** 2026-11-12 · Maintained every milestone.
+> **Status:** updated after Phase 1 · **Date:** 2026-11-12 · Maintained every milestone.
 > This file lists **every feature and sub-feature in the master command**, each with an ID, the build phase, where it is implemented (traceability), and its status.
 
 **Status values:** `Not started` · `In progress` · `Implemented` · `Tested` · `Verified complete` · `Blocked`
@@ -12,9 +12,11 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 ## Summary
 
+**After Phase 1 (2026-11-12):** 68 rows Tested · 86 Implemented (built; some wait on live Supabase or devices) · 20 In progress · 10 Blocked on owner decisions/accounts · 882 Not started (later phases) · 5 other (approval/report rows). Nothing is marked "Verified complete" yet: that needs a run against a real Supabase project and real phones.
+
 | Area | Checklist rows | Status |
 |---|---|---|
-| Phase 0 planning deliverables (P0) | 22 | Implemented — awaiting owner approval |
+| Phase 0 planning deliverables (P0) | 22 | Implemented — approved |
 | Product identity, platforms, stack rules (G, PL, ST) | 100 | Not started (1 blocked on GitHub, 1 on D-006) |
 | Feature modules M01–M26 | 784 | Not started (8 Finder items blocked on D-010) |
 | Subscriptions, data model, security, UX, pipeline, API, performance, accessibility (SUB, DB, SEC, UX, PIPE, API, PERF, A11Y) | 190 | Not started (design-only items marked Designed/Implemented; SUB-08 blocked on D-007) |
@@ -72,67 +74,67 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Trace | Status |
 |---|---|---|---|---|
-| PL-W01 | Website in Next.js | 1 | apps/web | Not started |
-| PL-W02 | Responsive desktop | 1+ | T: E viewport matrix | Not started |
-| PL-W03 | Responsive tablet | 1+ | T: E | Not started |
-| PL-W04 | Responsive mobile browser | 1+ | T: E | Not started |
-| PL-W05 | Professional landing page | 1, 11 | UI P | Not started |
-| PL-W06 | Registration and login on web | 1 | API §2 | Not started |
-| PL-W07 | User dashboard on web | 2 | API §5 | Not started |
+| PL-W01 | Website in Next.js | 1 | apps/web | Tested |
+| PL-W02 | Responsive desktop | 1+ | T: E viewport matrix | Tested |
+| PL-W03 | Responsive tablet | 1+ | T: E | Tested |
+| PL-W04 | Responsive mobile browser | 1+ | T: E | Tested |
+| PL-W05 | Professional landing page | 1, 11 | UI P | Tested |
+| PL-W06 | Registration and login on web | 1 | API §2 | Implemented — needs live Supabase to test |
+| PL-W07 | User dashboard on web | 2 | API §5 | Implemented |
 | PL-W08 | All application modules available on web | 2–8 | — | Not started |
-| PL-W09 | Account & subscription management on web | 1, 8 | API §2, §19 | Not started |
-| PL-W10 | SEO-friendly public pages (SSR, metadata, sitemap, robots, structured data) | 1, 11 | UI P | Not started |
-| PL-W11 | Privacy policy, terms, support, contact pages | 1 (stubs flagged as drafts), 11 (final) | UI P | Not started |
-| PL-W12 | Accessible layouts | all | T: axe in E | Not started |
-| PL-W13 | Loading, empty, success, error states on all screens | all | design system §9.5 | Not started |
+| PL-W09 | Account & subscription management on web | 1, 8 | API §2, §19 | In progress |
+| PL-W10 | SEO-friendly public pages (SSR, metadata, sitemap, robots, structured data) | 1, 11 | UI P | Tested |
+| PL-W11 | Privacy policy, terms, support, contact pages | 1 (stubs flagged as drafts), 11 (final) | UI P | Implemented (drafts, clearly marked) |
+| PL-W12 | Accessible layouts | all | T: axe in E | Tested |
+| PL-W13 | Loading, empty, success, error states on all screens | all | design system §9.5 | In progress |
 | PL-W14 | Website is a fully functional product (not marketing only) | 2–8 | — | Not started |
-| PL-I01 | iOS app with React Native + Expo | 1 | apps/mobile | Not started |
-| PL-I02 | Native-feeling navigation & interactions | 1, 9 | Expo Router native stack/tabs | Not started |
+| PL-I01 | iOS app with React Native + Expo | 1 | apps/mobile | Implemented (bundle compiles; not yet run on a device) |
+| PL-I02 | Native-feeling navigation & interactions | 1, 9 | Expo Router native stack/tabs | Implemented |
 | PL-I03 | Camera access (iOS) | 3, 9 | expo-camera / document scanner | Not started |
 | PL-I04 | Photo library access (iOS) | 2, 9 | expo-image-picker | Not started |
 | PL-I05 | Document & PDF uploads (iOS) | 3, 9 | expo-document-picker | Not started |
 | PL-I06 | Push notifications (iOS) | 4, 9 | expo-notifications, APNs | Not started |
-| PL-I07 | Secure authentication (iOS) | 1 | SecureStore | Not started |
+| PL-I07 | Secure authentication (iOS) | 1 | SecureStore | Implemented |
 | PL-I08 | Deep links / universal links (iOS) | 5, 9 | associated domains | Not started |
 | PL-I09 | Subscription integration (iOS) | 8 | RevenueCat | Not started |
 | PL-I10 | Offline access to selected emergency info (iOS) | 7, 9 | encrypted cache | Not started |
 | PL-I11 | App lifecycle & permissions handling (iOS) | 9 | — | Not started |
-| PL-I12 | App Store-ready structure (icons, splash, privacy manifest, usage strings) | 9, 11 | app.config | Not started |
-| PL-A01 | Android app with React Native + Expo | 1 | apps/mobile | Not started |
-| PL-A02 | Android-compatible navigation & interface (back button, Material conventions) | 1, 9 | — | Not started |
+| PL-I12 | App Store-ready structure (icons, splash, privacy manifest, usage strings) | 9, 11 | app.config | In progress |
+| PL-A01 | Android app with React Native + Expo | 1 | apps/mobile | Implemented (bundle compiles; not yet run on a device) |
+| PL-A02 | Android-compatible navigation & interface (back button, Material conventions) | 1, 9 | — | Implemented |
 | PL-A03 | Camera & photo library (Android) | 3, 9 | — | Not started |
 | PL-A04 | Document & PDF uploads (Android) | 3, 9 | — | Not started |
 | PL-A05 | Push notifications (Android, FCM, channels) | 4, 9 | — | Not started |
-| PL-A06 | Secure authentication (Android Keystore) | 1 | — | Not started |
+| PL-A06 | Secure authentication (Android Keystore) | 1 | — | Implemented |
 | PL-A07 | Deep links / App Links (Android) | 5, 9 | assetlinks.json | Not started |
 | PL-A08 | Subscription integration (Android) | 8 | RevenueCat / Play Billing | Not started |
 | PL-A09 | Offline emergency info (Android) | 7, 9 | — | Not started |
-| PL-A10 | Google Play-ready structure (target SDK, data safety, icons) | 9, 11 | — | Not started |
-| PL-S01 | One account across all three platforms | 1 | Supabase Auth | Not started |
+| PL-A10 | Google Play-ready structure (target SDK, data safety, icons) | 9, 11 | — | In progress |
+| PL-S01 | One account across all three platforms | 1 | Supabase Auth | Implemented — needs live Supabase to test |
 | PL-S02 | Same pets, documents, records, reminders, expenses, caregivers, settings everywhere | 2+ | single backend | Not started |
 | PL-S03 | Changes sync across devices | 2+ | TanStack Query refetch + Realtime | Not started |
-| PL-S04 | Secure session handling across platforms | 1 | ARCH §4 | Not started |
-| PL-S05 | Consistent business logic (shared packages) | 1+ | packages/shared | Not started |
-| PL-S06 | Platform-specific UX where appropriate | all | — | Not started |
-| PL-S07 | No WebView wrapping of the website | 1 | — | Not started |
+| PL-S04 | Secure session handling across platforms | 1 | ARCH §4 | Implemented |
+| PL-S05 | Consistent business logic (shared packages) | 1+ | packages/shared | Tested |
+| PL-S06 | Platform-specific UX where appropriate | all | — | Implemented |
+| PL-S07 | No WebView wrapping of the website | 1 | — | Implemented |
 
 ## ST — Technology & architecture rules (§4)
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| ST-01 | Next.js website | 1 | Not started |
-| ST-02 | React Native for iOS/Android | 1 | Not started |
-| ST-03 | Expo + Expo Router | 1 | Not started |
-| ST-04 | TypeScript (strict) | 1 | Not started |
-| ST-05 | Reusable design system (tokens + web & native component libs) | 1 | Not started |
-| ST-06 | Shared validation schemas & types | 1 | Not started |
-| ST-07 | Supabase | 1 | Not started |
-| ST-08 | PostgreSQL | 1 | Not started |
-| ST-09 | Supabase Authentication | 1 | Not started |
-| ST-10 | Supabase Storage | 1 | Not started |
-| ST-11 | Row Level Security | 1 | Not started |
-| ST-12 | Database migrations | 1 | Not started |
-| ST-13 | Server-side functions/API routes for privileged ops | 1 | Not started |
+| ST-01 | Next.js website | 1 | Tested |
+| ST-02 | React Native for iOS/Android | 1 | Implemented |
+| ST-03 | Expo + Expo Router | 1 | Implemented |
+| ST-04 | TypeScript (strict) | 1 | Tested |
+| ST-05 | Reusable design system (tokens + web & native component libs) | 1 | Implemented |
+| ST-06 | Shared validation schemas & types | 1 | Tested |
+| ST-07 | Supabase | 1 | Implemented |
+| ST-08 | PostgreSQL | 1 | Tested |
+| ST-09 | Supabase Authentication | 1 | Implemented — needs live Supabase to test |
+| ST-10 | Supabase Storage | 1 | Implemented |
+| ST-11 | Row Level Security | 1 | Tested |
+| ST-12 | Database migrations | 1 | Tested |
+| ST-13 | Server-side functions/API routes for privileged ops | 1 | Tested |
 | ST-14 | OpenAI API for extraction & assistant | 3 | Not started |
 | ST-15 | All AI calls server-side | 3 | Not started |
 | ST-16 | Structured outputs + schema validation | 3 | Not started |
@@ -148,24 +150,24 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | ST-26 | Separate web billing integration if supported for business jurisdiction | 8 | **Blocked — needs decision D-006** |
 | ST-27 | Server-side subscription verification | 8 | Not started |
 | ST-28 | Entitlement sync across platforms | 8 | Not started |
-| ST-29 | Git & GitHub | 1 | Blocked — owner to create/connect GitHub (local git repo started) |
-| ST-30 | Environment variables | 1 | Not started |
-| ST-31 | `.env.example` | 1 | Not started |
-| ST-32 | EAS Build for iOS/Android | 1, 9 | Not started |
-| ST-33 | Automated tests | 1+ | Not started |
-| ST-34 | CI/CD where practical (GitHub Actions) | 1 | Not started |
-| ST-35 | Production and development environments | 1, 11 | Not started |
-| ST-36 | Separation: UI components | 1 | Not started |
-| ST-37 | Separation: business logic (services) | 1 | Not started |
-| ST-38 | Separation: database operations (repositories) | 1 | Not started |
-| ST-39 | Separation: API routes | 1 | Not started |
-| ST-40 | Separation: authentication | 1 | Not started |
-| ST-41 | Separation: authorization | 1 | Not started |
+| ST-29 | Git & GitHub | 1 | In progress — local git repo; GitHub not yet connected |
+| ST-30 | Environment variables | 1 | Implemented |
+| ST-31 | `.env.example` | 1 | Implemented |
+| ST-32 | EAS Build for iOS/Android | 1, 9 | Implemented (eas.json); builds need Expo account |
+| ST-33 | Automated tests | 1+ | Tested |
+| ST-34 | CI/CD where practical (GitHub Actions) | 1 | Implemented (not yet run on GitHub) |
+| ST-35 | Production and development environments | 1, 11 | In progress |
+| ST-36 | Separation: UI components | 1 | Implemented |
+| ST-37 | Separation: business logic (services) | 1 | Implemented |
+| ST-38 | Separation: database operations (repositories) | 1 | Implemented |
+| ST-39 | Separation: API routes | 1 | Implemented |
+| ST-40 | Separation: authentication | 1 | Implemented |
+| ST-41 | Separation: authorization | 1 | Tested |
 | ST-42 | Separation: AI processing | 3 | Not started |
 | ST-43 | Separation: file processing | 3 | Not started |
 | ST-44 | Separation: notifications | 4 | Not started |
 | ST-45 | Separation: subscription verification | 8 | Not started |
-| ST-46 | Avoid unnecessary complexity without compromising security/maintainability | all | Not started |
+| ST-46 | Avoid unnecessary complexity without compromising security/maintainability | all | Implemented |
 
 ---
 
@@ -173,36 +175,36 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Trace | Status |
 |---|---|---|---|---|
-| M01-01 | Email registration | 1 | API §2 · UI W/M · T: I,E | Not started |
-| M01-02 | Email verification | 1 | Supabase Auth + Resend · T: I,E | Not started |
-| M01-03 | Login | 1 | T: I,E,ME | Not started |
-| M01-04 | Logout | 1 | T: E,ME | Not started |
-| M01-05 | Forgot password | 1 | API §2 · T: E | Not started |
-| M01-06 | Password reset | 1 | T: E | Not started |
-| M01-07 | Secure session management | 1 | ARCH §4 · T: I | Not started |
-| M01-08 | Session expiration and refresh | 1 | T: I (expired token), ME (resume) | Not started |
-| M01-09 | Optional Google sign-in | 1 | Supabase OAuth | Not started |
-| M01-10 | Optional Apple sign-in | 1 | expo-apple-authentication | Not started |
-| M01-11 | User profile | 1 | DB profiles · API GET /me | Not started |
-| M01-12 | Profile editing | 1 | PATCH /me | Not started |
-| M01-13 | Account security settings (password, sessions, sign out everywhere, MFA later) | 1, 10 | API §2 | Not started |
+| M01-01 | Email registration | 1 | API §2 · UI W/M · T: I,E | Implemented — needs live Supabase to test |
+| M01-02 | Email verification | 1 | Supabase Auth + Resend · T: I,E | Implemented — needs live Supabase to test |
+| M01-03 | Login | 1 | T: I,E,ME | Implemented — needs live Supabase to test |
+| M01-04 | Logout | 1 | T: E,ME | Implemented — needs live Supabase to test |
+| M01-05 | Forgot password | 1 | API §2 · T: E | Implemented — needs live Supabase to test |
+| M01-06 | Password reset | 1 | T: E | Implemented — needs live Supabase to test |
+| M01-07 | Secure session management | 1 | ARCH §4 · T: I | Implemented |
+| M01-08 | Session expiration and refresh | 1 | T: I (expired token), ME (resume) | Implemented — needs live Supabase to test |
+| M01-09 | Optional Google sign-in | 1 | Supabase OAuth | Implemented — needs Google OAuth credentials |
+| M01-10 | Optional Apple sign-in | 1 | expo-apple-authentication | Implemented — needs Apple Developer account |
+| M01-11 | User profile | 1 | DB profiles · API GET /me | Tested |
+| M01-12 | Profile editing | 1 | PATCH /me | Tested |
+| M01-13 | Account security settings (password, sessions, sign out everywhere, MFA later) | 1, 10 | API §2 | In progress (password, email, sign-out-everywhere done; MFA in Phase 10) |
 | M01-14 | Notification preferences | 4 | DB user_notification_preferences | Not started |
-| M01-15 | Privacy preferences (AI consent, marketing, analytics) | 1 | profiles.privacy_prefs | Not started |
+| M01-15 | Privacy preferences (AI consent, marketing, analytics) | 1 | profiles.privacy_prefs | Tested |
 | M01-16 | Subscription information in account | 8 | API §19 | Not started |
 | M01-17 | Data export | 7 | POST /me/export · T: I | Not started |
-| M01-18 | Account deletion (in-app, both stores) | 1 (flow), 10 (purge tests) | DATABASE_DESIGN §6 · T: I,R | Not started |
-| M01-19 | Re-authentication for sensitive actions | 1 | POST /auth/reauth · T: I | Not started |
-| M01-20 | Appropriate (generic, plain-English) error messages | 1 | error catalog | Not started |
-| M01-21 | Rate limiting on auth-sensitive endpoints | 1 | SECURITY §2 · T: I | Not started |
-| M01-22 | Protection against unauthorized account access | 1 | leaked-password check, verification, limits | Not started |
-| M01-23 | Simple guided onboarding | 2 | UI W/M | Not started |
-| M01-24 | Onboarding step: create account | 1 | | Not started |
+| M01-18 | Account deletion (in-app, both stores) | 1 (flow), 10 (purge tests) | DATABASE_DESIGN §6 · T: I,R | In progress (request/cancel/deactivate tested; purge function tested; daily purge job not built) |
+| M01-19 | Re-authentication for sensitive actions | 1 | POST /auth/reauth · T: I | Tested (enforcement); re-auth check itself needs live Supabase |
+| M01-20 | Appropriate (generic, plain-English) error messages | 1 | error catalog | Tested |
+| M01-21 | Rate limiting on auth-sensitive endpoints | 1 | SECURITY §2 · T: I | Tested |
+| M01-22 | Protection against unauthorized account access | 1 | leaked-password check, verification, limits | Tested |
+| M01-23 | Simple guided onboarding | 2 | UI W/M | Implemented |
+| M01-24 | Onboarding step: create account | 1 | | Tested |
 | M01-25 | Onboarding step: add first pet | 2 | | Not started |
 | M01-26 | Onboarding step: upload existing pet records | 3 | | Not started |
 | M01-27 | Onboarding step: configure basic reminders | 4 | | Not started |
 | M01-28 | Onboarding step: invite household members | 5 | | Not started |
-| M01-29 | Onboarding step: explain how PawPilot works | 2 | | Not started |
-| M01-30 | Skip nonessential steps & complete later (persistent onboarding card) | 2 | profiles.onboarding_state | Not started |
+| M01-29 | Onboarding step: explain how PawPilot works | 2 | | Tested |
+| M01-30 | Skip nonessential steps & complete later (persistent onboarding card) | 2 | profiles.onboarding_state | Tested |
 
 ## M02 — Multiple pet profiles
 
@@ -247,14 +249,14 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M02-37 | Edit pet | 2 | | Not started |
 | M02-38 | Archive pet | 2 | | Not started |
 | M02-39 | Delete pet | 2 | | Not started |
-| M02-40 | No cross-household pet exposure | 2 | T: R, I (IDOR) | Not started |
+| M02-40 | No cross-household pet exposure | 2 | T: R, I (IDOR) | Tested (DB level) |
 
 ## M03 — Main dashboard
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M03-01 | Polished overview dashboard | 2 | Not started |
-| M03-02 | Welcome section | 2 | Not started |
+| M03-01 | Polished overview dashboard | 2 | In progress |
+| M03-02 | Welcome section | 2 | Implemented |
 | M03-03 | Pet selector | 2 | Not started |
 | M03-04 | Multi-pet overview | 2 | Not started |
 | M03-05 | Today's care tasks | 5 | Not started |
@@ -280,8 +282,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-25 | Quick action: Invite caregiver | 5 | Not started |
 | M03-26 | Quick action: Open Pet Wallet | 6 | Not started |
 | M03-27 | Quick action: Open Vet Bill Rescue | 6 | Not started |
-| M03-28 | Adapts to user's actual data | 2+ | Not started |
-| M03-29 | No meaningless empty charts or fake info | 2+ | Not started |
+| M03-28 | Adapts to user's actual data | 2+ | Implemented |
+| M03-29 | No meaningless empty charts or fake info | 2+ | Implemented |
 
 ## M04 — AI Pet Care Inbox
 
@@ -497,7 +499,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M09-01 | Household creation | 1–2 | Not started |
+| M09-01 | Household creation | 1–2 | Tested |
 | M09-02 | Member invitations | 5 | Not started |
 | M09-03 | Invitation acceptance | 5 | Not started |
 | M09-04 | Invitation expiration | 5 | Not started |
@@ -506,7 +508,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M09-07 | Pet-specific access | 5 | Not started |
 | M09-08 | Member removal | 5 | Not started |
 | M09-09 | Caregiver activity | 5 | Not started |
-| M09-10 | Role: Owner | 1 | Not started |
+| M09-10 | Role: Owner | 1 | Tested |
 | M09-11 | Role: Family member | 5 | Not started |
 | M09-12 | Role: Caregiver | 5 | Not started |
 | M09-13 | Role: Pet sitter | 5 | Not started |
@@ -840,7 +842,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M22-01 | Household & pet-care activity history | 1 (table), 5 (UI) | Not started |
+| M22-01 | Household & pet-care activity history | 1 (table), 5 (UI) | In progress (audit log tested; activity UI in Phase 5) |
 | M22-02 | Track document uploads | 3 | Not started |
 | M22-03 | Track document edits | 3 | Not started |
 | M22-04 | Track record creation | 4 | Not started |
@@ -855,13 +857,13 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M22-13 | Track sitter access expiration | 5 | Not started |
 | M22-14 | Track access revocation | 5 | Not started |
 | M22-15 | Track sharing events | 7 | Not started |
-| M22-16 | Track important account changes | 1 | Not started |
-| M22-17 | Entry: actor | 1 | Not started |
-| M22-18 | Entry: action | 1 | Not started |
-| M22-19 | Entry: affected record | 1 | Not started |
-| M22-20 | Entry: timestamp | 1 | Not started |
-| M22-21 | Entry: relevant details | 1 | Not started |
-| M22-22 | No passwords/tokens/unnecessary sensitive data in audit logs | 1 | Not started |
+| M22-16 | Track important account changes | 1 | Tested |
+| M22-17 | Entry: actor | 1 | Tested |
+| M22-18 | Entry: action | 1 | Tested |
+| M22-19 | Entry: affected record | 1 | Tested |
+| M22-20 | Entry: timestamp | 1 | Tested |
+| M22-21 | Entry: relevant details | 1 | Tested |
+| M22-22 | No passwords/tokens/unnecessary sensitive data in audit logs | 1 | Tested |
 
 ## M23 — Lost Pet Information Pack
 
@@ -1025,12 +1027,12 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M26-01 | Account: name | 1 | Not started |
-| M26-02 | Account: email | 1 | Not started |
-| M26-03 | Account: profile photo | 1 | Not started |
-| M26-04 | Account: password | 1 | Not started |
-| M26-05 | Account: security | 1 | Not started |
-| M26-06 | Account: active sessions where practical | 1/10 | Not started |
+| M26-01 | Account: name | 1 | Tested |
+| M26-02 | Account: email | 1 | Implemented |
+| M26-03 | Account: profile photo | 1 | Not started (photo upload arrives with storage in Phase 2) |
+| M26-04 | Account: password | 1 | Implemented — needs live Supabase to test |
+| M26-05 | Account: security | 1 | Implemented |
+| M26-06 | Account: active sessions where practical | 1/10 | In progress (sign out everywhere done; device list not offered by Supabase API) |
 | M26-07 | Household: members | 5 | Not started |
 | M26-08 | Household: roles | 5 | Not started |
 | M26-09 | Household: pet access | 5 | Not started |
@@ -1041,33 +1043,33 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M26-14 | Notifications: quiet hours | 4 | Not started |
 | M26-15 | Notifications: timezone | 4 | Not started |
 | M26-16 | Notifications: reminder settings | 4 | Not started |
-| M26-17 | Subscription: current plan | 8 | Not started |
+| M26-17 | Subscription: current plan | 8 | Implemented (read-only plan view) |
 | M26-18 | Subscription: billing info where available | 8 | Not started |
-| M26-19 | Subscription: entitlements | 8 | Not started |
+| M26-19 | Subscription: entitlements | 8 | Implemented (read-only) |
 | M26-20 | Subscription: renewal details | 8 | Not started |
 | M26-21 | Subscription: upgrade | 8 | Not started |
 | M26-22 | Subscription: downgrade | 8 | Not started |
 | M26-23 | Subscription: cancellation | 8 | Not started |
 | M26-24 | Subscription: restore purchases on mobile | 8 | Not started |
 | M26-25 | Data & privacy: export data | 7 | Not started |
-| M26-26 | Data & privacy: delete account | 1 | Not started |
-| M26-27 | Data & privacy: privacy controls | 1 | Not started |
+| M26-26 | Data & privacy: delete account | 1 | Tested |
+| M26-27 | Data & privacy: privacy controls | 1 | Tested |
 | M26-28 | Data & privacy: shared link management | 7 | Not started |
-| M26-29 | Data & privacy: connected services where applicable (Google/Apple sign-in, calendar feeds) | 1/4 | Not started |
+| M26-29 | Data & privacy: connected services where applicable (Google/Apple sign-in, calendar feeds) | 1/4 | In progress (Google/Apple sign-in shown when configured) |
 | M26-30 | Help: help center | 7/11 | Not started |
-| M26-31 | Help: contact support | 1 | Not started |
+| M26-31 | Help: contact support | 1 | Tested |
 | M26-32 | Help: FAQs | 11 | Not started |
-| M26-33 | Help: report a problem | 1 | Not started |
-| M26-34 | Help: feedback | 1 | Not started |
-| M26-35 | Help: privacy policy | 1/11 | Not started |
-| M26-36 | Help: terms of service | 1/11 | Not started |
+| M26-33 | Help: report a problem | 1 | Tested |
+| M26-34 | Help: feedback | 1 | Tested |
+| M26-35 | Help: privacy policy | 1/11 | Implemented (draft) |
+| M26-36 | Help: terms of service | 1/11 | Implemented (draft) |
 
 ## SUB — Subscription & pricing architecture (§20)
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
 | SUB-01 | Flexible subscription system | 8 | Not started |
-| SUB-02 | Free: one pet | 8 (limits enforced from Phase 2 via config) | Not started |
+| SUB-02 | Free: one pet | 8 (limits enforced from Phase 2 via config) | Tested (DB-enforced) |
 | SUB-03 | Free: basic pet profile | 2 | Not started |
 | SUB-04 | Free: basic manual health records | 4 | Not started |
 | SUB-05 | Free: basic reminders | 4 | Not started |
@@ -1091,8 +1093,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-23 | Family: higher AI allowance | 8 | Not started |
 | SUB-24 | Family: advanced reports | 7 | Not started |
 | SUB-25 | Family: more document storage | 8 | Not started |
-| SUB-26 | All limits in central configuration | 1 | Not started |
-| SUB-27 | No hard-coded limits across app | 1+ | Not started |
+| SUB-26 | All limits in central configuration | 1 | Tested |
+| SUB-27 | No hard-coded limits across app | 1+ | Tested |
 | SUB-28 | Monthly billing | 8 | Not started |
 | SUB-29 | Annual billing when configured | 8 | Not started |
 | SUB-30 | Trial support if enabled | 8 | Not started |
@@ -1103,7 +1105,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-35 | Restore purchases | 8 | Not started |
 | SUB-36 | Payment failure handling | 8 | Not started |
 | SUB-37 | Expiration handling | 8 | Not started |
-| SUB-38 | Server-side verification | 8 | Not started |
+| SUB-38 | Server-side verification | 8 | In progress (plan resolved server-side; store verification Phase 8) |
 | SUB-39 | Cross-platform entitlement sync | 8 | Not started |
 | SUB-40 | Don't bypass Apple/Google billing requirements | 8 | Not started |
 | SUB-41 | Verify store policies & payment-provider eligibility before implementation | 8 | Not started (initial research in LAUNCH_RISKS) |
@@ -1125,22 +1127,22 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | DB-01 … DB-49 | Tables 1–49 (`profiles` … `user_notification_preferences`) — each designed in DATABASE_DESIGN.md (tagged [R1]–[R49]) | 1–8 (each in its feature phase) | Designed; migrations Not started |
 | DB-50 | Normalized, maintainable PostgreSQL design | 0 | Implemented (design) |
 | DB-51 | Per table: PKs, FKs, types, required/nullable, unique, indexes, relationships, timestamps, deletion behavior, tenant ownership | 0 | Implemented (design) |
-| DB-52 | Use database migrations | 1 | Not started |
-| DB-53 | No frontend filtering as security boundary | 1 | Not started |
-| DB-54 | Proper timestamps & timezone handling | 1 | Not started |
+| DB-52 | Use database migrations | 1 | Tested |
+| DB-53 | No frontend filtering as security boundary | 1 | Tested |
+| DB-54 | Proper timestamps & timezone handling | 1 | Tested |
 | DB-55 | Soft deletion only where justified | 1 | Implemented (design) |
-| DB-56 | Defined account deletion & data removal | 0/1 | Implemented (design) |
+| DB-56 | Defined account deletion & data removal | 0/1 | In progress (purge function tested; scheduled job pending) |
 
 Per-table migration tracker (status updated per phase):
 
 | # | Table | Phase | Status | | # | Table | Phase | Status |
 |---|---|---|---|---|---|---|---|---|
-| 1 | profiles | 1 | Not started | | 26 | expense_categories | 6 | Not started |
-| 2 | households | 1 | Not started | | 27 | insurance_policies | 6 | Not started |
-| 3 | household_members | 1 | Not started | | 28 | insurance_claims | 6 | Not started |
+| 1 | profiles | 1 | Tested | | 26 | expense_categories | 6 | Not started |
+| 2 | households | 1 | Tested | | 27 | insurance_policies | 6 | Not started |
+| 3 | household_members | 1 | Tested | | 28 | insurance_claims | 6 | Not started |
 | 4 | household_invitations | 5 | Not started | | 29 | claim_documents | 6 | Not started |
-| 5 | pets | 2 | Not started | | 30 | vet_estimates | 6 | Not started |
-| 6 | pet_permissions | 1 | Not started | | 31 | vet_estimate_items | 6 | Not started |
+| 5 | pets | 2 | Tested (core columns; contacts link in Phase 2) | | 30 | vet_estimates | 6 | Not started |
+| 6 | pet_permissions | 1 | Tested | | 31 | vet_estimate_items | 6 | Not started |
 | 7 | pet_documents | 3 | Not started | | 32 | vet_bill_analyses | 6 | Not started |
 | 8 | document_extractions | 3 | Not started | | 33 | estimate_comparisons | 6 | Not started |
 | 9 | extraction_review_events | 3 | Not started | | 34 | financial_assistance_programs | 6 | Not started |
@@ -1153,11 +1155,11 @@ Per-table migration tracker (status updated per phase):
 | 16 | appointments | 4 | Not started | | 41 | cost_forecasts | 6 | Not started |
 | 17 | calendar_events | 4 | Not started | | 42 | life_stage_checklists | 7 | Not started |
 | 18 | reminders | 4 | Not started | | 43 | checklist_items | 7 | Not started |
-| 19 | notifications | 4 | Not started | | 44 | audit_logs | 1 | Not started |
-| 20 | care_tasks | 5 | Not started | | 45 | subscriptions | 1 | Not started |
-| 21 | task_assignments | 5 | Not started | | 46 | subscription_entitlements | 1 | Not started |
+| 19 | notifications | 4 | Not started | | 44 | audit_logs | 1 | Tested |
+| 20 | care_tasks | 5 | Not started | | 45 | subscriptions | 1 | Tested |
+| 21 | task_assignments | 5 | Not started | | 46 | subscription_entitlements | 1 | Implemented |
 | 22 | task_completions | 5 | Not started | | 47 | ai_usage_logs | 3 | Not started |
-| 23 | sitter_access | 5 | Not started | | 48 | support_requests | 1 | Not started |
+| 23 | sitter_access | 5 | Tested (table + time-window rules) | | 48 | support_requests | 1 | Tested |
 | 24 | sitter_instructions | 5 | Not started | | 49 | user_notification_preferences | 4 | Not started |
 | 25 | expenses | 6 | Not started | | + | supporting tables (contacts, weight_measurements, document_chunks, reminder_occurrences, …) | per feature | Not started |
 
@@ -1166,38 +1168,38 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| SEC-01…28 | See SECURITY_PLAN §12 | 1–10 | Not started |
+| SEC-01…28 | See SECURITY_PLAN §12 | 1–10 | In progress — Tested in Phase 1: #1 RLS, #2 household access, #3 pet access, #4 roles, #5 private buckets, #7 server-side authz, #9 input validation, #12 rate limiting, #14/#15 sitter expiry & revocation (DB), #18 audit logging, #22 IDOR, #25 no secrets in client bundles. Implemented: #26 gitleaks config, #27 log scrubbing, #28 env handling. Others: later phases |
 | SEC-29 | Uploaded documents treated as untrusted input, never instructions | 3 | Not started |
 | SEC-30 | AI cannot execute commands/access systems from document content | 3 | Not started |
 | SEC-31 | Never expose private documents via public URLs | 3 | Not started |
-| SEC-32 | Changing an ID never retrieves another household's data | 1+ | Not started |
+| SEC-32 | Changing an ID never retrieves another household's data | 1+ | Tested (Phase 1 tables) |
 | SEC-33 | Privacy-conscious design for US obligations; no compliance claims without review | 11 | Not started |
 
 ## UX — UI/UX design (§23)
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| UX-01 | Premium consumer feel; not a generic admin dashboard | 1+ | Not started |
+| UX-01 | Premium consumer feel; not a generic admin dashboard | 1+ | In progress |
 | UX-02 | Principles: clean, modern, warm, trustworthy, friendly, premium, easy, accessible, consistent | 1+ | Not started |
-| UX-03 | Cohesive visual design system | 1 | Not started |
-| UX-04 | Color palette | 1 | Designed (ARCH §9.1) |
-| UX-05 | Typography | 1 | Designed |
-| UX-06 | Font sizes | 1 | Designed |
-| UX-07 | Spacing | 1 | Designed |
-| UX-08 | Border radius | 1 | Designed |
-| UX-09 | Shadows | 1 | Designed |
-| UX-10 | Icons | 1 | Designed |
-| UX-11 | Buttons | 1 | Not started |
-| UX-12 | Form elements | 1 | Not started |
-| UX-13 | Cards | 1 | Not started |
+| UX-03 | Cohesive visual design system | 1 | Implemented |
+| UX-04 | Color palette | 1 | Tested |
+| UX-05 | Typography | 1 | Implemented |
+| UX-06 | Font sizes | 1 | Implemented |
+| UX-07 | Spacing | 1 | Implemented |
+| UX-08 | Border radius | 1 | Implemented |
+| UX-09 | Shadows | 1 | Implemented |
+| UX-10 | Icons | 1 | Implemented |
+| UX-11 | Buttons | 1 | Implemented |
+| UX-12 | Form elements | 1 | Implemented |
+| UX-13 | Cards | 1 | Implemented |
 | UX-14 | Tables | 1 | Not started |
-| UX-15 | Navigation | 1 | Not started |
-| UX-16 | Modals | 1 | Not started |
-| UX-17 | Toasts | 1 | Not started |
-| UX-18 | Loading states | 1 | Not started |
-| UX-19 | Empty states | 1 | Not started |
-| UX-20 | Error states | 1 | Not started |
-| UX-21 | Confirmation dialogs | 1 | Not started |
+| UX-15 | Navigation | 1 | Implemented |
+| UX-16 | Modals | 1 | Implemented |
+| UX-17 | Toasts | 1 | Not started (inline success alerts used for now) |
+| UX-18 | Loading states | 1 | Implemented |
+| UX-19 | Empty states | 1 | Implemented |
+| UX-20 | Error states | 1 | Implemented |
+| UX-21 | Confirmation dialogs | 1 | Implemented |
 | UX-22 | Pet photography/illustrations only where valuable | 1+ | Not started |
 | UX-23 | Avoid clutter | all | Not started |
 | UX-24 | Clear navigation & logical hierarchy | 2 | Not started |
@@ -1211,15 +1213,15 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | UX-32 | Web nav: Pet Wallet | 6 | Not started |
 | UX-33 | Web nav: Vet Bill Rescue | 6 | Not started |
 | UX-34 | Web nav: Reports | 7 | Not started |
-| UX-35 | Web nav: Settings | 1 | Not started |
-| UX-36 | Mobile navigation adapted (bottom tabs), not a copied sidebar | 2 | Not started |
-| UX-37 | Every important action has a working interaction | all | Not started |
-| UX-38 | No buttons that do nothing (nav items hidden until their phase ships) | all | Not started |
-| UX-39 | No placeholder charts / fake activity in production | all | Not started |
-| UX-40 | Skeleton loading | all | Not started |
-| UX-41 | Error handling | all | Not started |
-| UX-42 | Empty states | all | Not started |
-| UX-43 | Success feedback | all | Not started |
+| UX-35 | Web nav: Settings | 1 | Implemented |
+| UX-36 | Mobile navigation adapted (bottom tabs), not a copied sidebar | 2 | Implemented |
+| UX-37 | Every important action has a working interaction | all | In progress |
+| UX-38 | No buttons that do nothing (nav items hidden until their phase ships) | all | Tested |
+| UX-39 | No placeholder charts / fake activity in production | all | Implemented |
+| UX-40 | Skeleton loading | all | Implemented |
+| UX-41 | Error handling | all | Implemented |
+| UX-42 | Empty states | all | Implemented |
+| UX-43 | Success feedback | all | Implemented |
 
 ## PIPE — Document & AI pipeline (§24)
 
@@ -1267,67 +1269,67 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| API-01 | Secure API/server function for every major operation | 1+ | Not started |
-| API-02 | Authentication checks | 1 | Not started |
-| API-03 | Authorization checks | 1 | Not started |
-| API-04 | Input schemas | 1 | Not started |
-| API-05 | Output schemas | 1 | Not started |
-| API-06 | Consistent error handling | 1 | Not started |
+| API-01 | Secure API/server function for every major operation | 1+ | In progress |
+| API-02 | Authentication checks | 1 | Tested |
+| API-03 | Authorization checks | 1 | Tested |
+| API-04 | Input schemas | 1 | Tested |
+| API-05 | Output schemas | 1 | Implemented |
+| API-06 | Consistent error handling | 1 | Tested |
 | API-07 | Pagination | 1 | Not started |
 | API-08 | Filtering | 1 | Not started |
 | API-09 | Sorting | 1 | Not started |
-| API-10 | Rate limits | 1 | Not started |
-| API-11 | Transactions where needed | 1 | Not started |
-| API-12 | Audit logging | 1 | Not started |
+| API-10 | Rate limits | 1 | Tested |
+| API-11 | Transactions where needed | 1 | Tested |
+| API-12 | Audit logging | 1 | Tested |
 | API-13 | Secure file access | 3 | Not started |
 | API-14 | AI request validation | 3 | Not started |
-| API-15 | Subscription checks | 1 (scaffold), 8 | Not started |
+| API-15 | Subscription checks | 1 (scaffold), 8 | In progress |
 | API-16 | Usage limits | 3 | Not started |
-| API-17 | Privileged DB ops server-side only | 1 | Not started |
-| API-18 | No service-role/privileged keys to client | 1 | Not started |
+| API-17 | Privileged DB ops server-side only | 1 | Tested |
+| API-18 | No service-role/privileged keys to client | 1 | Tested |
 
 ## PERF — Performance & reliability (§26)
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| PERF-01 | Database indexes | 1+ | Not started |
-| PERF-02 | Efficient queries | 1+ | Not started |
+| PERF-01 | Database indexes | 1+ | Implemented |
+| PERF-02 | Efficient queries | 1+ | Implemented |
 | PERF-03 | Pagination | 1+ | Not started |
 | PERF-04 | Lazy loading where useful | 2+ | Not started |
 | PERF-05 | Image optimization | 2 | Not started |
 | PERF-06 | File upload progress | 3 | Not started |
 | PERF-07 | Caching where appropriate | 2+ | Not started |
 | PERF-08 | Retry handling | 3 | Not started |
-| PERF-09 | Graceful API failure states | 1+ | Not started |
+| PERF-09 | Graceful API failure states | 1+ | Tested |
 | PERF-10 | Background document processing | 3 | Not started |
 | PERF-11 | Notification deduplication | 4 | Not started |
-| PERF-12 | Monitoring & error reporting (Sentry) | 1 | Not started |
+| PERF-12 | Monitoring & error reporting (Sentry) | 1 | Not started — needs Sentry account (moved to Phase 2) |
 | PERF-13 | Database backup strategy | 11 | Not started |
-| PERF-14 | Environment separation | 1 | Not started |
+| PERF-14 | Environment separation | 1 | Implemented |
 | PERF-15 | No sacrifice of correctness/privacy for performance | all | Not started |
 
 ## A11Y — Accessibility & usability (§27)
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| A11Y-01 | Readable text | 1 | Not started |
-| A11Y-02 | Appropriate contrast (token contrast tests) | 1 | Not started |
-| A11Y-03 | Keyboard navigation on website | 1+ | Not started |
-| A11Y-04 | Screen-reader labels | 1+ | Not started |
-| A11Y-05 | Accessible controls | 1+ | Not started |
-| A11Y-06 | Clear validation messages | 1+ | Not started |
-| A11Y-07 | Touch-friendly mobile controls | 1+ | Not started |
-| A11Y-08 | Large enough interactive areas (44×44 pt) | 1+ | Not started |
+| A11Y-01 | Readable text | 1 | Tested |
+| A11Y-02 | Appropriate contrast (token contrast tests) | 1 | Tested |
+| A11Y-03 | Keyboard navigation on website | 1+ | Tested |
+| A11Y-04 | Screen-reader labels | 1+ | Tested |
+| A11Y-05 | Accessible controls | 1+ | Tested |
+| A11Y-06 | Clear validation messages | 1+ | Tested |
+| A11Y-07 | Touch-friendly mobile controls | 1+ | Implemented |
+| A11Y-08 | Large enough interactive areas (44×44 pt) | 1+ | Implemented |
 | A11Y-09 | Consistent navigation | 2 | Not started |
-| A11Y-10 | Understandable language | all | Not started |
-| A11Y-11 | Plain English customer-facing language | all | Not started |
-| A11Y-12 | Avoid technical terminology in UI | all | Not started |
+| A11Y-10 | Understandable language | all | Implemented |
+| A11Y-11 | Plain English customer-facing language | all | Implemented |
+| A11Y-12 | Avoid technical terminology in UI | all | Implemented |
 
 ## TEST — Testing requirements (§28)
 
 | ID | Test | Phase | Status |
 |---|---|---|---|
-| T-AUTH-01…07 | Register · Verify email · Login · Logout · Password reset · Session expiration · Unauthorized access | 1 | Not started |
+| T-AUTH-01…07 | Register · Verify email · Login · Logout · Password reset · Session expiration · Unauthorized access | 1 | Unauthorized access: Tested. Others: Blocked — need a Supabase dev project (form validation & error paths tested) |
 | T-PET-01…05 | Create · Edit · Delete/archive · Multiple pets · Pet permissions | 2 | Not started |
 | T-DOC-01…10 | Upload PDF · Upload image · Invalid file · Large file · Extraction success · Extraction failure · Human correction · Human confirmation · Duplicate detection · Private file access | 3 | Not started |
 | T-AI-01…07 | Correct pet context · Source references · Missing info · Uncertain extraction · Prompt injection · Unauthorized data access · Medical safety boundaries | 3 | Not started |
@@ -1337,16 +1339,16 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | T-FIN-01…08 | Add expense · Update expense · Category totals · Insurance info · Claim pack generation · Vet estimate extraction · Estimate comparison · Assistance application tracking | 6 | Not started |
 | T-EXP-01…07 | Vet Visit Prep PDF · Passport PDF · Emergency card · Handover report · Lost Pet pack · Share-link expiration · Share-link revocation | 5–7 | Not started |
 | T-SUB-01…09 | Free plan · Upgrade · Downgrade · Cancellation · Expiration · Restore purchase · Failed payment · Usage limit · Server-side entitlement validation | 8 | Not started |
-| T-SEC-01…08 | Can't access another user's pet · another household's documents · sitter restricted info · expired invite · expired share link · revoked share link · frontend manipulation bypass · subscription limit bypass | 1–10 | Not started |
-| T-GEN-01 | Automated tests wherever practical; manual tests documented | all | Not started |
-| T-GEN-02 | Feature not complete just because page renders | all | Not started |
+| T-SEC-01…08 | Can't access another user's pet · another household's documents · sitter restricted info · expired invite · expired share link · revoked share link · frontend manipulation bypass · subscription limit bypass | 1–10 | #1, #3, #7, #8 Tested (pets, sitters, plan limit in DB, CSRF/IDOR); others in their phases |
+| T-GEN-01 | Automated tests wherever practical; manual tests documented | all | In progress |
+| T-GEN-02 | Feature not complete just because page renders | all | Implemented |
 
 ## PH — Phase gates (§29)
 
 | ID | Gate | Status |
 |---|---|---|
-| PH-00 | Phase 0 plan approved by owner | **Awaiting owner review** |
-| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Not started |
+| PH-00 | Phase 0 plan approved by owner | Approved by owner ("start building") |
+| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1 milestone report delivered — awaiting owner review |
 | PH-12 | Verify store & payment policies before launch | Not started |
 | PH-13 | Fix all critical & high-priority issues (Phase 10) | Not started |
 | PH-14 | Phase 11 launch prep items (prod DB, env vars, web deploy, domain, builds, icons, splash, screenshots, store descriptions, privacy policy, terms, support info, App Store prep, Google Play prep, monitoring, backups, incident response) | Not started |

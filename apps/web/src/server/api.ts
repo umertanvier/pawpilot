@@ -38,7 +38,9 @@ export function apiRoute<B = undefined>(
     const requestId = `req_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
     try {
       const isMutation = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
-      const hasBearer = (req.headers.get('authorization') ?? '').toLowerCase().startsWith('bearer ');
+      const hasBearer = (req.headers.get('authorization') ?? '')
+        .toLowerCase()
+        .startsWith('bearer ');
       if (isMutation && !hasBearer) assertSameOrigin(req);
 
       let auth: AuthContext | null = null;
@@ -79,12 +81,16 @@ export function apiRoute<B = undefined>(
 export function errorResponse(err: unknown, requestId: string): Response {
   let appErr: AppError;
   if (err instanceof AppError) appErr = err;
-  else if (err instanceof ZodError) appErr = new AppError('VALIDATION_FAILED', undefined, { fields: fieldErrors(err) });
+  else if (err instanceof ZodError)
+    appErr = new AppError('VALIDATION_FAILED', undefined, { fields: fieldErrors(err) });
   else appErr = mapDbError(err) ?? new AppError('INTERNAL');
 
   if (appErr.code === 'INTERNAL') {
     // Log the error type only — never request bodies or secrets.
-    console.error(`[api] ${requestId} internal error:`, err instanceof Error ? err.name + ': ' + err.message : 'unknown');
+    console.error(
+      `[api] ${requestId} internal error:`,
+      err instanceof Error ? err.name + ': ' + err.message : 'unknown',
+    );
   }
   const headers: Record<string, string> = { 'x-request-id': requestId };
   const retry = appErr.details?.retryAfterSec;
@@ -96,7 +102,8 @@ async function readJson(req: Request): Promise<unknown> {
   const len = Number(req.headers.get('content-length') ?? '0');
   if (len > MAX_JSON_BYTES) throw new AppError('PAYLOAD_TOO_LARGE', 'That request is too large.');
   const text = await req.text();
-  if (text.length > MAX_JSON_BYTES) throw new AppError('PAYLOAD_TOO_LARGE', 'That request is too large.');
+  if (text.length > MAX_JSON_BYTES)
+    throw new AppError('PAYLOAD_TOO_LARGE', 'That request is too large.');
   if (!text) return {};
   try {
     return JSON.parse(text);
@@ -115,5 +122,6 @@ function assertSameOrigin(req: Request) {
     allowed.add(`https://${host}`);
     allowed.add(`http://${host}`);
   }
-  if (!allowed.has(origin)) throw new AppError('FORBIDDEN', 'This request came from another website and was blocked.');
+  if (!allowed.has(origin))
+    throw new AppError('FORBIDDEN', 'This request came from another website and was blocked.');
 }

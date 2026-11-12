@@ -10,10 +10,16 @@ export function useForm<V extends Record<string, unknown>>(initial: V) {
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const set = useCallback(<K extends keyof V>(key: K, value: V[K]) => setValues((v) => ({ ...v, [key]: value })), []);
+  const set = useCallback(
+    <K extends keyof V>(key: K, value: V[K]) => setValues((v) => ({ ...v, [key]: value })),
+    [],
+  );
 
   const submit = useCallback(
-    async <I, O>(schema: ZodType<I> | null, action: (input: I) => Promise<O>): Promise<O | undefined> => {
+    async <I, O>(
+      schema: ZodType<I> | null,
+      action: (input: I) => Promise<O>,
+    ): Promise<O | undefined> => {
       setErrors({});
       setFormError(null);
       let input: I;

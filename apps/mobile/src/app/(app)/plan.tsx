@@ -21,16 +21,25 @@ export default function Plan() {
   ];
   return (
     <Screen edges="none">
-      <Text variant="h2">{h.name} is on the {p.name} plan</Text>
+      <Text variant="h2">
+        {h.name} is on the {p.name} plan
+      </Text>
       <Card>
         {rows.map(([k, v]) => (
-          <View key={k} style={{ backgroundColor: c.surfaceMuted, borderRadius: radius.md, padding: 12 }}>
-            <Text variant="bodySm" tone="muted">{k}</Text>
+          <View
+            key={k}
+            style={{ backgroundColor: c.surfaceMuted, borderRadius: radius.md, padding: 12 }}
+          >
+            <Text variant="bodySm" tone="muted">
+              {k}
+            </Text>
             <Text variant="h3">{v}</Text>
           </View>
         ))}
       </Card>
-      <Text tone="muted">Upgrades, renewals and restoring purchases arrive when subscriptions launch.</Text>
+      <Text tone="muted">
+        Upgrades, renewals and restoring purchases arrive when subscriptions launch.
+      </Text>
     </Screen>
   );
 }

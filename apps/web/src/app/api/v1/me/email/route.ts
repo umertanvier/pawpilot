@@ -11,7 +11,9 @@ export const POST = apiRoute(
   async ({ auth, body }) => {
     await requireRecentReauth(auth!);
     await requestEmailChange(body.newEmail);
-    await withUser(auth!, (tx) => audit(tx, null, 'account.email_change_requested', 'profile', auth!.userId));
+    await withUser(auth!, (tx) =>
+      audit(tx, null, 'account.email_change_requested', 'profile', auth!.userId),
+    );
     return { ok: true, message: 'Check both your current and new inbox to confirm the change.' };
   },
 );

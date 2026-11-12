@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, unit + integration tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - name: Install PostgreSQL 16 + pgTAP (throwaway test database)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16 postgresql-16-pgtap postgresql-16-pgvector libtap-parser-sourcehandler-pgtap-perl
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - name: Unit + API integration tests
+        run: pnpm test
+      - name: Database security tests (RLS, pgTAP)
+        run: pnpm test:db
+
+  supabase-migrations:
+    name: Migrations + RLS tests on the real Supabase stack
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Start Supabase database (applies all migrations)
+        run: supabase db start
+      - name: Run pgTAP tests against Supabase Postgres
+        env: { PGPASSWORD: postgres }
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client libtap-parser-sourcehandler-pgtap-perl
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c "create extension if not exists pgtap with schema extensions;"
+          cd supabase/tests && PGOPTIONS='-c search_path=public,extensions' pg_prove -h 127.0.0.1 -p 54322 -U postgres -d postgres --ext .sql -r database
+
+  web-e2e:
+    name: Web end-to-end (Playwright)
+    runs-on: ubuntu-24.04
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-16 postgresql-16-pgtap
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @pawpilot/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @pawpilot/web build
+      - run: bash apps/web/e2e/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: playwright-results, path: apps/web/test-results, retention-days: 7 }
+
+  mobile-bundle:
+    name: Mobile bundles compile (iOS + Android)
+    runs-on: ubuntu-24.04
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @pawpilot/mobile export:check
+
+  secrets-scan:
+    name: Secret scanning
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }

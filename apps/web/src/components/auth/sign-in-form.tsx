@@ -52,17 +52,43 @@ export function SignInForm({ next, notice }: { next: string; notice?: string }) 
             )}
           </Alert>
         )}
-        {resent && <Alert tone="success">If that account needs verifying, a new link is on its way.</Alert>}
-        <TextField label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email}
-          onChange={(e) => setEmail(e.target.value)} />
-        <TextField label="Password" name="password" type="password" autoComplete="current-password" required error={fieldErrors.password} />
+        {resent && (
+          <Alert tone="success">If that account needs verifying, a new link is on its way.</Alert>
+        )}
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          error={fieldErrors.email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <TextField
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          error={fieldErrors.password}
+        />
         <div className="-mt-2 text-right">
-          <Link href="/forgot-password" className="text-sm font-semibold text-primary-strong hover:underline">Forgot your password?</Link>
+          <Link
+            href="/forgot-password"
+            className="text-sm font-semibold text-primary-strong hover:underline"
+          >
+            Forgot your password?
+          </Link>
         </div>
-        <Button type="submit" loading={pending} className="w-full">Sign in</Button>
+        <Button type="submit" loading={pending} className="w-full">
+          Sign in
+        </Button>
       </form>
       <p className="text-center text-[15px] text-muted">
-        New to PawPilot? <Link href="/sign-up" className="font-semibold text-primary-strong hover:underline">Create an account</Link>
+        New to PawPilot?{' '}
+        <Link href="/sign-up" className="font-semibold text-primary-strong hover:underline">
+          Create an account
+        </Link>
       </p>
     </div>
   );

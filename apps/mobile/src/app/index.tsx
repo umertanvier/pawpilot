@@ -17,12 +17,17 @@ export default function Index() {
     return (
       <Screen>
         <Text variant="h1">PawPilot</Text>
-        <Alert tone="warning" title="Not set up yet" message="This build doesn’t have its server settings. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, then restart." />
+        <Alert
+          tone="warning"
+          title="Not set up yet"
+          message="This build doesn’t have its server settings. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, then restart."
+        />
       </Screen>
     );
   }
   if (status === 'signedOut') return <Redirect href="/sign-in" />;
-  if (status === 'signedIn' && me) return <Redirect href={me.households.length ? '/(app)/(tabs)' : '/welcome'} />;
+  if (status === 'signedIn' && me)
+    return <Redirect href={me.households.length ? '/(app)/(tabs)' : '/welcome'} />;
   if (status === 'signedIn' && meError) {
     return (
       <Screen>
@@ -33,7 +38,10 @@ export default function Index() {
     );
   }
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg }} accessibilityLabel="Loading">
+    <View
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg }}
+      accessibilityLabel="Loading"
+    >
       <ActivityIndicator color={c.primary} size="large" />
     </View>
   );

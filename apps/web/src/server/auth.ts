@@ -13,12 +13,19 @@ export interface AuthContext {
 
 type Verifier = (req: Request | null) => Promise<AuthContext | null>;
 
-function fromClaims(claims: Record<string, unknown> | undefined, via: AuthContext['via']): AuthContext | null {
+function fromClaims(
+  claims: Record<string, unknown> | undefined,
+  via: AuthContext['via'],
+): AuthContext | null {
   if (!claims || typeof claims.sub !== 'string') return null;
   if (claims.role !== 'authenticated') return null;
   const amr = Array.isArray(claims.amr) ? claims.amr : [];
   const times = amr
-    .map((a) => (typeof a === 'object' && a && 'timestamp' in a ? Number((a as { timestamp: number }).timestamp) : NaN))
+    .map((a) =>
+      typeof a === 'object' && a && 'timestamp' in a
+        ? Number((a as { timestamp: number }).timestamp)
+        : NaN,
+    )
     .filter((n) => Number.isFinite(n));
   return {
     userId: claims.sub,

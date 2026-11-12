@@ -42,12 +42,32 @@ export function PaperworkVisual() {
         {/* What it becomes */}
         <ul className="space-y-3">
           {[
-            { Icon: CalendarClock, tile: 'bg-peach', title: 'Rabies booster due', meta: 'Date taken from the certificate' },
-            { Icon: Pill, tile: 'bg-lavender', title: 'Apoquel 16 mg, twice daily', meta: 'Dose kept exactly as written' },
-            { Icon: Receipt, tile: 'bg-mint', title: '$184.20 added to Pet Wallet', meta: 'Vet visit · Biscuit' },
+            {
+              Icon: CalendarClock,
+              tile: 'bg-peach',
+              title: 'Rabies booster due',
+              meta: 'Date taken from the certificate',
+            },
+            {
+              Icon: Pill,
+              tile: 'bg-lavender',
+              title: 'Apoquel 16 mg, twice daily',
+              meta: 'Dose kept exactly as written',
+            },
+            {
+              Icon: Receipt,
+              tile: 'bg-mint',
+              title: '$184.20 added to Pet Wallet',
+              meta: 'Vet visit · Biscuit',
+            },
           ].map(({ Icon, tile, title, meta }) => (
-            <li key={title} className="flex items-center gap-3 rounded-lg bg-surface p-3 shadow-card">
-              <span className={`grid size-10 shrink-0 place-items-center rounded-md ${tile} text-primary-strong`}>
+            <li
+              key={title}
+              className="flex items-center gap-3 rounded-lg bg-surface p-3 shadow-card"
+            >
+              <span
+                className={`grid size-10 shrink-0 place-items-center rounded-md ${tile} text-primary-strong`}
+              >
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="min-w-0">
@@ -56,10 +76,15 @@ export function PaperworkVisual() {
               </span>
             </li>
           ))}
-          <li className="pl-1 text-xs font-medium text-success">You confirm each item before it’s saved.</li>
+          <li className="pl-1 text-xs font-medium text-success">
+            You confirm each item before it’s saved.
+          </li>
         </ul>
       </div>
-      <figcaption id="hero-fig-caption" className="mt-4 text-center text-xs text-muted sm:text-left">
+      <figcaption
+        id="hero-fig-caption"
+        className="mt-4 text-center text-xs text-muted sm:text-left"
+      >
         Example: one invoice, organized after you review it.
       </figcaption>
     </figure>

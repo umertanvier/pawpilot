@@ -18,16 +18,36 @@ export default function ForgotPassword() {
       <Card>
         <Text variant="h1">Reset your password</Text>
         {done ? (
-          <Alert tone="success" title="Check your email" message="If there’s an account for that address, we’ve sent a link to reset your password. Open it to choose a new password." />
+          <Alert
+            tone="success"
+            title="Check your email"
+            message="If there’s an account for that address, we’ve sent a link to reset your password. Open it to choose a new password."
+          />
         ) : (
           <>
             <Text tone="muted">Enter your account email and we’ll send you a link.</Text>
             {f.formError ? <Alert tone="danger" message={f.formError} /> : null}
-            <TextField label="Email" value={f.values.email} onChangeText={(t) => f.set('email', t)} error={f.errors.email}
-              keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-            <Button title="Email me a reset link" loading={f.pending} onPress={async () => {
-              if (await f.submit(forgotPasswordSchema, (i) => api('/auth/password/forgot', { body: i }))) setDone(true);
-            }} />
+            <TextField
+              label="Email"
+              value={f.values.email}
+              onChangeText={(t) => f.set('email', t)}
+              error={f.errors.email}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+            />
+            <Button
+              title="Email me a reset link"
+              loading={f.pending}
+              onPress={async () => {
+                if (
+                  await f.submit(forgotPasswordSchema, (i) =>
+                    api('/auth/password/forgot', { body: i }),
+                  )
+                )
+                  setDone(true);
+              }}
+            />
           </>
         )}
         <Button title="Back to sign in" variant="ghost" onPress={() => router.back()} />

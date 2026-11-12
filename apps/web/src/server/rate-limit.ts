@@ -34,7 +34,11 @@ function upstash(name: LimitName): Ratelimit | null {
   let rl = upstashLimiters.get(name);
   if (!rl) {
     const { limit, windowSec } = LIMITS[name];
-    rl = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`), prefix: `pp:rl:${name}` });
+    rl = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`),
+      prefix: `pp:rl:${name}`,
+    });
     upstashLimiters.set(name, rl);
   }
   return rl;
@@ -64,7 +68,9 @@ export async function checkRateLimit(name: LimitName, key: string): Promise<void
 }
 
 function rateLimited(retryAfterSec: number) {
-  return new AppError('RATE_LIMITED', undefined, { details: { retryAfterSec: Math.max(1, retryAfterSec) } });
+  return new AppError('RATE_LIMITED', undefined, {
+    details: { retryAfterSec: Math.max(1, retryAfterSec) },
+  });
 }
 
 /** Tests only. */

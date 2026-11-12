@@ -9,7 +9,9 @@ export const POST = apiRoute(
   { auth: 'required', body: resetPasswordSchema, rateLimit: { name: 'reauth', by: 'user' } },
   async ({ auth, body }) => {
     await updatePasswordWithSession(body.password);
-    await withUser(auth!, (tx) => audit(tx, null, 'account.password_reset', 'profile', auth!.userId));
+    await withUser(auth!, (tx) =>
+      audit(tx, null, 'account.password_reset', 'profile', auth!.userId),
+    );
     return { ok: true };
   },
 );
