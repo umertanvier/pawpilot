@@ -1,0 +1,39 @@
+-- Test helpers (created inside each test transaction; rolled back afterwards).
+create schema if not exists tests;
+
+create or replace function tests.create_user(p_email text, p_confirmed boolean default true, p_name text default null)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare v_id uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data)
+  values (v_id, p_email, case when p_confirmed then now() end,
+          jsonb_build_object('full_name', coalesce(p_name, split_part(p_email, '@', 1))));
+  return v_id;
+end $$;
+
+-- Become a signed-in user (RLS applies).
+create or replace function tests.login_as(p_user uuid)
+returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+
+-- Become an anonymous visitor.
+create or replace function tests.login_anon()
+returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform set_config('role', 'anon', true);
+end $$;
+
+-- Back to the test superuser (no RLS).
+create or replace function tests.logout()
+returns void language plpgsql as $$
+begin
+  perform set_config('role', 'postgres', true);
+  perform set_config('request.jwt.claims', '', true);
+end $$;
+
+grant usage on schema tests to anon, authenticated;
+grant execute on all functions in schema tests to anon, authenticated;

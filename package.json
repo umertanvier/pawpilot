@@ -1,0 +1,31 @@
+{
+  "name": "pawpilot",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PawPilot — Your pet's entire care life, under control.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:web": "pnpm --filter @pawpilot/web dev",
+    "dev:mobile": "pnpm --filter @pawpilot/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:db": "bash supabase/tests/run-local.sh",
+    "test:e2e": "pnpm --filter @pawpilot/web test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "turbo": "2.11.11",
+    "typescript": "~6.0.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.3.0",
+      "react-dom": "19.3.0"
+    }
+  }
+}

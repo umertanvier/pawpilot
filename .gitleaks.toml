@@ -1,0 +1,6 @@
+title = "PawPilot gitleaks config"
+[extend]
+useDefault = true
+[allowlist]
+description = "Example env file and docs contain names only"
+paths = ['''\.env\.example$''', '''docs/.*\.md$''']

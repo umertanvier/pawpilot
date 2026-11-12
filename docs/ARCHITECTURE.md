@@ -203,14 +203,14 @@ owner review UI ─► per-field confirm/correct/reject (extraction_review_event
 | `bg` | `#FBF7F2` (warm cream) | `#1A1612` | App background |
 | `surface` | `#FFFFFF` | `#24201B` | Cards |
 | `surface-muted` | `#F4EDE4` | `#2E2822` | Chips, inputs |
-| `primary` | `#A86B3C` (caramel) | `#D39A6A` | Buttons, active tab, links |
+| `primary` | `#9E6236` (caramel) | `#D39A6A` | Buttons, active tab, links |
 | `primary-strong` | `#8A5428` | `#E4B48A` | Pressed/hover, text on cream (AA) |
 | `on-primary` | `#FFFFFF` | `#1A1612` | Text on primary |
 | `text` | `#2B2118` | `#F5EEE6` | Body text |
 | `text-muted` | `#6E6257` | `#B9AC9F` | Secondary text (≥ 4.5:1 on bg) |
 | `border` | `#E8DED2` | `#3A332C` | Dividers |
 | `tile-mint` / `tile-sky` / `tile-peach` / `tile-lavender` | `#E6F4EE` / `#E7F0FB` / `#FCEEDD` / `#EEEAFB` | dark variants at 18% | Category icon tiles |
-| `success` | `#2F7D5B` | `#5FC79A` | Confirmed, completed |
+| `success` | `#2A7453` | `#5FC79A` | Confirmed, completed |
 | `warning` | `#B26A00` | `#F2B45A` | Needs review, due soon |
 | `danger` | `#B3261E` | `#F2867E` | Overdue, destructive, emergency |
 | `info` | `#2D6CB5` | `#7FB1EE` | AI-extracted badge |
