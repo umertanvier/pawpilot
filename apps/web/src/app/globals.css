@@ -1,26 +1,61 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Colors come from @pawpilot/design-tokens (injected as --pp-* variables in the root layout). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--pp-bg);
+  --color-surface: var(--pp-surface);
+  --color-surface-muted: var(--pp-surface-muted);
+  --color-primary: var(--pp-primary);
+  --color-primary-strong: var(--pp-primary-strong);
+  --color-on-primary: var(--pp-on-primary);
+  --color-ink: var(--pp-text);
+  --color-muted: var(--pp-text-muted);
+  --color-line: var(--pp-border);
+  --color-focus: var(--pp-focus);
+  --color-mint: var(--pp-tile-mint);
+  --color-sky: var(--pp-tile-sky);
+  --color-peach: var(--pp-tile-peach);
+  --color-lavender: var(--pp-tile-lavender);
+  --color-success: var(--pp-success);
+  --color-success-bg: var(--pp-success-bg);
+  --color-warning: var(--pp-warning);
+  --color-warning-bg: var(--pp-warning-bg);
+  --color-danger: var(--pp-danger);
+  --color-danger-bg: var(--pp-danger-bg);
+  --color-info: var(--pp-info);
+  --color-info-bg: var(--pp-info-bg);
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-card: 0 1px 2px rgba(43, 33, 24, 0.04), 0 4px 16px rgba(43, 33, 24, 0.06);
+  --shadow-raised: 0 8px 32px rgba(43, 33, 24, 0.14);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--pp-bg);
+  color: var(--pp-text);
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 3px solid var(--pp-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

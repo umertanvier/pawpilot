@@ -1,0 +1,97 @@
+'use client';
+import { Home, LifeBuoy, LogOut, Menu, Settings, X } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { apiFetch } from '@/lib/api-client';
+import { Logo } from '../logo';
+
+/**
+ * Navigation shows only modules that are actually built. Later phases add:
+ * My Pets, Care Inbox, Health Records, Medications, Calendar, Family & Caregivers,
+ * Pet Wallet, Vet Bill Rescue, Reports.
+ */
+const NAV = [
+  { href: '/dashboard', label: 'Dashboard', Icon: Home },
+  { href: '/settings', label: 'Settings', Icon: Settings },
+];
+
+export function AppShell({ children, userName, householdName }: { children: React.ReactNode; userName: string; householdName: string }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function signOut() {
+    setSigningOut(true);
+    await apiFetch('/auth/signout', { body: {} }).catch(() => {});
+    router.replace('/sign-in?error=signed_out');
+    router.refresh();
+  }
+
+  const nav = (
+    <nav aria-label="App" className="flex flex-1 flex-col gap-1">
+      {NAV.map(({ href, label, Icon }) => {
+        const active = pathname === href || pathname.startsWith(href + '/');
+        return (
+          <Link
+            key={href}
+            href={href}
+            onClick={() => setOpen(false)}
+            aria-current={active ? 'page' : undefined}
+            className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors ${
+              active ? 'bg-surface text-primary-strong shadow-card' : 'text-ink hover:bg-surface/70'
+            }`}
+          >
+            <Icon className="size-5" aria-hidden />
+            {label}
+          </Link>
+        );
+      })}
+      <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
+        <Link href="/settings/help" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-ink hover:bg-surface/70">
+          <LifeBuoy className="size-5" aria-hidden /> Help and support
+        </Link>
+        <button type="button" onClick={signOut} disabled={signingOut} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-[15px] font-medium text-ink hover:bg-surface/70">
+          <LogOut className="size-5" aria-hidden /> {signingOut ? 'Signing out…' : 'Sign out'}
+        </button>
+        <p className="px-3 pt-2 text-sm text-muted">
+          <span className="block font-semibold text-ink">{userName}</span>
+          {householdName}
+        </p>
+      </div>
+    </nav>
+  );
+
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
+      <aside className="hidden flex-col gap-8 bg-surface-muted/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh">
+        <div className="px-2"><Logo href="/dashboard" /></div>
+        {nav}
+      </aside>
+
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">
+        <Logo href="/dashboard" />
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          onClick={() => setOpen((o) => !o)}
+          className="grid size-11 place-items-center rounded-lg text-ink hover:bg-surface"
+        >
+          {open ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
+          <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+        </button>
+      </div>
+      {open && (
+        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 top-[69px] z-20 flex flex-col bg-bg px-4 py-4 lg:hidden">
+          {nav}
+        </div>
+      )}
+
+      <main id="main" className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+        {children}
+      </main>
+    </div>
+  );
+}

@@ -12,18 +12,24 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
+    "@pawpilot/design-tokens": "workspace:*",
+    "@pawpilot/shared": "workspace:*",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.0",
+    "@upstash/ratelimit": "2.2.0",
+    "@upstash/redis": "1.41.0",
+    "lucide-react": "1.72.0",
     "next": "16.4.6",
+    "postgres": "3.4.9",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "@pawpilot/shared": "workspace:*",
-    "@pawpilot/design-tokens": "workspace:*",
-    "@supabase/supabase-js": "2.119.0",
-    "@supabase/ssr": "0.12.7",
-    "@upstash/ratelimit": "latest",
-    "@upstash/redis": "latest",
-    "lucide-react": "latest"
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
@@ -32,8 +38,6 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "~6.0.3",
-    "vitest": "5.1.0",
-    "@playwright/test": "1.65.0",
-    "@axe-core/playwright": "latest"
+    "vitest": "5.1.0"
   }
 }
