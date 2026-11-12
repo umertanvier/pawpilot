@@ -1,6 +1,6 @@
 # PawPilot — Feature Checklist & Traceability Matrix
 
-> **Status:** updated after Phase 2 · **Date:** 2026-11-12 · Maintained every milestone.
+> **Status:** updated after Phase 3 · **Date:** 2026-11-12 · Maintained every milestone.
 > This file lists **every feature and sub-feature in the master command**, each with an ID, the build phase, where it is implemented (traceability), and its status.
 
 **Status values:** `Not started` · `In progress` · `Implemented` · `Tested` · `Verified complete` · `Blocked`
@@ -15,6 +15,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 **After Phase 1 (2026-11-12):** 68 rows Tested · 86 Implemented (built; some wait on live Supabase or devices) · 20 In progress · 10 Blocked on owner decisions/accounts · 882 Not started (later phases) · 5 other (approval/report rows). Nothing is marked "Verified complete" yet: that needs a run against a real Supabase project and real phones.
 
 **After Phase 2 (2026-11-12):** 34 more rows moved forward — M02 pet profiles (37 of 40 rows now Tested/Implemented; the rest are per-pet sections that belong to Phases 3–6), M03 dashboard pet overview and Add-pet quick action, M26-03 profile photo, PERF-05 image optimization, and the `pets`, `contacts` and `weight_measurements` tables. PERF-12 (Sentry) is now marked Blocked until you create a Sentry account. Still nothing "Verified complete": that needs real Supabase and real phones.
+
+**After Phase 3 (2026-11-12):** Care Inbox (M04), Paperwork Assistant (M05), the document & AI pipeline (PIPE), pagination/filtering/sorting, file access, AI limits, and 9 more database tables moved to Tested or Implemented. Everything AI-related was tested against a stand-in for OpenAI; how accurately the real model reads real vet paperwork is **not measured yet** (needs your OpenAI key with a spending cap, plus a few anonymized sample documents).
 
 | Area | Checklist rows | Status |
 |---|---|---|
@@ -238,7 +240,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M02-24 | Custom notes | 2 | | Implemented (web + mobile; covered by API tests) |
 | M02-25 | Per-pet dashboard | 2 | GET /pets/:id/dashboard | Implemented — the pet profile page/screen is the per-pet hub (GET /pets/:id); its sections fill in as Phases 3–6 ship |
 | M02-26 | Per-pet medical history | 4 | | Not started |
-| M02-27 | Per-pet document collection | 3 | | Not started |
+| M02-27 | Per-pet document collection | 3 | | Implemented (web + mobile) (documents card on the pet profile) |
 | M02-28 | Per-pet medication list | 4 | | Not started |
 | M02-29 | Per-pet vaccination history | 4 | | Not started |
 | M02-30 | Per-pet preventive-care schedule | 4 | | Not started |
@@ -267,16 +269,16 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-08 | Upcoming vaccinations | 4 | Not started |
 | M03-09 | Preventive-care reminders | 4 | Not started |
 | M03-10 | Missed or overdue tasks | 4–5 | Not started |
-| M03-11 | Recent uploaded documents | 3 | Not started |
+| M03-11 | Recent uploaded documents | 3 | Tested (API + end-to-end, AI stand-in) |
 | M03-12 | Recent veterinary visits | 4 | Not started |
 | M03-13 | Family/caregiver activity | 5 | Not started |
 | M03-14 | Assigned tasks | 5 | Not started |
 | M03-15 | Monthly pet expenses | 6 | Not started |
-| M03-16 | Important alerts | 3–8 | Not started |
+| M03-16 | Important alerts | 3–8 | In progress — “documents ready to review” alert live; more alerts in Phases 4–8 |
 | M03-17 | Emergency information shortcut | 7 | Not started |
 | M03-18 | Quick actions container | 2 | Implemented (shows only actions that work today) |
 | M03-19 | Quick action: Add pet | 2 | Tested |
-| M03-20 | Quick action: Upload document | 3 | Not started |
+| M03-20 | Quick action: Upload document | 3 | Tested (API + end-to-end, AI stand-in) |
 | M03-21 | Quick action: Add medication | 4 | Not started |
 | M03-22 | Quick action: Add appointment | 4 | Not started |
 | M03-23 | Quick action: Add expense | 6 | Not started |
@@ -291,113 +293,113 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Trace | Status |
 |---|---|---|---|---|
-| M04-01 | Centralized inbox for all pet paperwork | 3 | API §6 · UI W/M | Not started |
-| M04-02 | Supports vet invoices | 3 | doc type schema | Not started |
-| M04-03 | Supports vet estimates | 3 | | Not started |
-| M04-04 | Supports vaccination certificates | 3 | | Not started |
-| M04-05 | Supports prescriptions | 3 | | Not started |
-| M04-06 | Supports discharge summaries | 3 | | Not started |
-| M04-07 | Supports laboratory reports | 3 | | Not started |
-| M04-08 | Supports blood test reports | 3 | | Not started |
-| M04-09 | Supports imaging-related documents | 3 | | Not started |
-| M04-10 | Supports treatment plans | 3 | | Not started |
-| M04-11 | Supports medication instructions | 3 | | Not started |
-| M04-12 | Supports preventive-care records | 3 | | Not started |
-| M04-13 | Supports pet insurance documents | 3 | | Not started |
-| M04-14 | Supports insurance claim documents | 3 | | Not started |
-| M04-15 | Supports vet visit summaries | 3 | | Not started |
-| M04-16 | Supports other pet-related PDFs and images | 3 | | Not started |
-| M04-17 | Upload PDF | 3 | T: I,E | Not started |
-| M04-18 | Upload JPG | 3 | | Not started |
-| M04-19 | Upload JPEG | 3 | | Not started |
-| M04-20 | Upload PNG | 3 | | Not started |
-| M04-21 | Validate file size | 3 | T: I | Not started |
-| M04-22 | Validate file type (magic bytes) | 3 | T: I | Not started |
-| M04-23 | Handle upload errors (retry, clear messages) | 3 | | Not started |
-| M04-24 | Extract document type | 3 | AI · T: AI | Not started |
-| M04-25 | Extract associated pet | 3 | | Not started |
-| M04-26 | Extract veterinary clinic | 3 | | Not started |
-| M04-27 | Extract provider name | 3 | | Not started |
-| M04-28 | Extract document date | 3 | | Not started |
-| M04-29 | Extract visit date | 3 | | Not started |
-| M04-30 | Extract medication names | 3 | | Not started |
-| M04-31 | Extract dosage exactly as written | 3 | verbatim check | Not started |
-| M04-32 | Extract frequency exactly as written | 3 | | Not started |
-| M04-33 | Extract start/end dates when stated | 3 | | Not started |
-| M04-34 | Extract vaccine name | 3 | | Not started |
-| M04-35 | Extract vaccination date | 3 | | Not started |
-| M04-36 | Extract explicitly stated next due date (never inferred) | 3 | | Not started |
-| M04-37 | Extract treatment information | 3 | | Not started |
-| M04-38 | Extract invoice items | 3 | | Not started |
-| M04-39 | Extract itemized costs | 3 | | Not started |
-| M04-40 | Extract taxes | 3 | | Not started |
-| M04-41 | Extract fees | 3 | | Not started |
-| M04-42 | Extract total amount | 3 | | Not started |
-| M04-43 | Extract insurance information | 3 | | Not started |
-| M04-44 | Extract explicit follow-up instructions | 3 | | Not started |
-| M04-45 | Review: show original document | 3 | DocumentViewer | Not started |
-| M04-46 | Review: show extracted fields | 3 | | Not started |
-| M04-47 | Review: show confidence/uncertainty | 3 | | Not started |
-| M04-48 | Review: highlight info needing review | 3 | | Not started |
-| M04-49 | Review: owner corrects extracted info | 3 | | Not started |
-| M04-50 | Review: owner confirms or rejects fields | 3 | | Not started |
-| M04-51 | Only confirmed info creates verified records/reminders | 3 | confirm_extraction RPC · T: I | Not started |
-| M04-52 | Preserve source document link | 3 | source_document_id | Not started |
-| M04-53 | Record confirmation and subsequent edits | 3 | extraction_review_events | Not started |
-| M04-54 | Never silently convert uncertain AI extraction into confirmed info | 3 | T: I | Not started |
-| M04-55 | Document search | 3 | | Not started |
-| M04-56 | Filters | 3 | | Not started |
-| M04-57 | Pet filter | 3 | | Not started |
-| M04-58 | Document-type filter | 3 | | Not started |
-| M04-59 | Date filter | 3 | | Not started |
-| M04-60 | Sorting | 3 | | Not started |
-| M04-61 | Preview | 3 | | Not started |
-| M04-62 | Download | 3 | | Not started |
-| M04-63 | Rename | 3 | | Not started |
-| M04-64 | Categorize | 3 | | Not started |
-| M04-65 | Archive | 3 | | Not started |
-| M04-66 | Delete | 3 | | Not started |
-| M04-67 | Upload history | 3 | | Not started |
-| M04-68 | Duplicate warnings | 3 | | Not started |
-| M04-69 | Duplicate detection via file fingerprints & metadata | 3 | sha256, phash, text hash · T: I | Not started |
-| M04-70 | Duplicate: show warning | 3 | | Not started |
-| M04-71 | Duplicate: identify potential match | 3 | | Not started |
-| M04-72 | Duplicate: let user compare | 3 | | Not started |
-| M04-73 | Duplicate: keep both or remove one | 3 | | Not started |
-| M04-74 | Never auto-delete documents | 3 | T: I | Not started |
+| M04-01 | Centralized inbox for all pet paperwork | 3 | API §6 · UI W/M | Tested (API + end-to-end, AI stand-in) |
+| M04-02 | Supports vet invoices | 3 | doc type schema | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-03 | Supports vet estimates | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-04 | Supports vaccination certificates | 3 | | Tested (vaccination certificate end to end, AI stand-in); live accuracy to be measured |
+| M04-05 | Supports prescriptions | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-06 | Supports discharge summaries | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-07 | Supports laboratory reports | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-08 | Supports blood test reports | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-09 | Supports imaging-related documents | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-10 | Supports treatment plans | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-11 | Supports medication instructions | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-12 | Supports preventive-care records | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-13 | Supports pet insurance documents | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-14 | Supports insurance claim documents | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-15 | Supports vet visit summaries | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-16 | Supports other pet-related PDFs and images | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-17 | Upload PDF | 3 | T: I,E | Tested (API + end-to-end, AI stand-in) |
+| M04-18 | Upload JPG | 3 | | Tested (API tests, AI stand-in) |
+| M04-19 | Upload JPEG | 3 | | Tested (API tests, AI stand-in) |
+| M04-20 | Upload PNG | 3 | | Implemented (web + mobile) (same checks as JPG) |
+| M04-21 | Validate file size | 3 | T: I | Tested (API tests, AI stand-in) |
+| M04-22 | Validate file type (magic bytes) | 3 | T: I | Tested (API tests, AI stand-in) |
+| M04-23 | Handle upload errors (retry, clear messages) | 3 | | Tested (API tests, AI stand-in) — resumable pieces, retries, plain-English errors |
+| M04-24 | Extract document type | 3 | AI · T: AI | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-25 | Extract associated pet | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-26 | Extract veterinary clinic | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-27 | Extract provider name | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-28 | Extract document date | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-29 | Extract visit date | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-30 | Extract medication names | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-31 | Extract dosage exactly as written | 3 | verbatim check | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-32 | Extract frequency exactly as written | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-33 | Extract start/end dates when stated | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-34 | Extract vaccine name | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-35 | Extract vaccination date | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-36 | Extract explicitly stated next due date (never inferred) | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-37 | Extract treatment information | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-38 | Extract invoice items | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-39 | Extract itemized costs | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-40 | Extract taxes | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-41 | Extract fees | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-42 | Extract total amount | 3 | | Tested (API tests, AI stand-in); live accuracy to be measured |
+| M04-43 | Extract insurance information | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-44 | Extract explicit follow-up instructions | 3 | | Implemented — schema + checks built; accuracy with the real AI model still to be measured |
+| M04-45 | Review: show original document | 3 | DocumentViewer | Tested (API + end-to-end, AI stand-in) |
+| M04-46 | Review: show extracted fields | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-47 | Review: show confidence/uncertainty | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-48 | Review: highlight info needing review | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-49 | Review: owner corrects extracted info | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-50 | Review: owner confirms or rejects fields | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-51 | Only confirmed info creates verified records/reminders | 3 | confirm_extraction RPC · T: I | Tested (API + end-to-end, AI stand-in) |
+| M04-52 | Preserve source document link | 3 | source_document_id | Tested (API tests, AI stand-in) (weights keep their source document) |
+| M04-53 | Record confirmation and subsequent edits | 3 | extraction_review_events | Tested (API + end-to-end, AI stand-in) |
+| M04-54 | Never silently convert uncertain AI extraction into confirmed info | 3 | T: I | Tested (API + end-to-end, AI stand-in) |
+| M04-55 | Document search | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-56 | Filters | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-57 | Pet filter | 3 | | Implemented (web + mobile) (one-pet households in tests) |
+| M04-58 | Document-type filter | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-59 | Date filter | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-60 | Sorting | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-61 | Preview | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-62 | Download | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-63 | Rename | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-64 | Categorize | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-65 | Archive | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-66 | Delete | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-67 | Upload history | 3 | | Tested (API tests, AI stand-in) + web/mobile screens |
+| M04-68 | Duplicate warnings | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-69 | Duplicate detection via file fingerprints & metadata | 3 | sha256, phash, text hash · T: I | Tested (API + end-to-end, AI stand-in) |
+| M04-70 | Duplicate: show warning | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-71 | Duplicate: identify potential match | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-72 | Duplicate: let user compare | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-73 | Duplicate: keep both or remove one | 3 | | Tested (API + end-to-end, AI stand-in) |
+| M04-74 | Never auto-delete documents | 3 | T: I | Tested — documents are only removed when the person chooses |
 
 ## M05 — AI Pet Paperwork Assistant
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M05-01 | Assistant answers from user's authorized docs & records | 3 | Not started |
-| M05-02 | Example: explain invoice in simple English | 3 | Not started |
-| M05-03 | Example: summarize last vet visit | 3 | Not started |
-| M05-04 | Example: medication listed in prescription | 3 | Not started |
-| M05-05 | Example: follow-up instructions in discharge summary | 3 | Not started |
-| M05-06 | Example: vaccination history | 3 (+4 structured records) | Not started |
-| M05-07 | Example: compare two records | 3 | Not started |
-| M05-08 | Example: questions for my vet | 3 | Not started |
-| M05-09 | Example: last recorded weight | 3 (+4) | Not started |
-| M05-10 | Example: summarize documents uploaded this month | 3 | Not started |
-| M05-11 | Example: find documents mentioning a medication | 3 | Not started |
-| M05-12 | Plain-English answers | 3 | Not started |
-| M05-13 | In-app document citations/links | 3 | Not started |
-| M05-14 | Pet-specific context | 3 | Not started |
-| M05-15 | Respects household permissions | 3 | Not started |
-| M05-16 | Searches only authorized documents | 3 | Not started |
-| M05-17 | Explains uncertainty | 3 | Not started |
-| M05-18 | Distinguishes extracted facts vs owner-entered info | 3 | Not started |
-| M05-19 | Does not invent missing information | 3 | Not started |
-| M05-20 | Doesn't claim to have read a failed document | 3 | Not started |
-| M05-21 | Doesn't expose another member's restricted data | 3 | Not started |
-| M05-22 | Must not diagnose diseases | 3 | Not started |
-| M05-23 | Must not prescribe medication | 3 | Not started |
-| M05-24 | Must not recommend changing dosage | 3 | Not started |
-| M05-25 | Must not override a veterinarian | 3 | Not started |
-| M05-26 | Must not declare a treatment unnecessary | 3 | Not started |
-| M05-27 | Must not make unsupported medical claims | 3 | Not started |
-| M05-28 | Emergencies → contact vet/emergency hospital immediately | 3 | Not started |
+| M05-01 | Assistant answers from user's authorized docs & records | 3 | Tested (API + end-to-end, AI stand-in) |
+| M05-02 | Example: explain invoice in simple English | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-03 | Example: summarize last vet visit | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-04 | Example: medication listed in prescription | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-05 | Example: follow-up instructions in discharge summary | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-06 | Example: vaccination history | 3 (+4 structured records) | Implemented — answer quality with the real AI model still to be measured |
+| M05-07 | Example: compare two records | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-08 | Example: questions for my vet | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-09 | Example: last recorded weight | 3 (+4) | Implemented — answer quality with the real AI model still to be measured |
+| M05-10 | Example: summarize documents uploaded this month | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-11 | Example: find documents mentioning a medication | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-12 | Plain-English answers | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-13 | In-app document citations/links | 3 | Tested (API + end-to-end, AI stand-in) |
+| M05-14 | Pet-specific context | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-15 | Respects household permissions | 3 | Tested (search runs with the person’s own permissions; DB + API tests) |
+| M05-16 | Searches only authorized documents | 3 | Tested (DB + API tests) |
+| M05-17 | Explains uncertainty | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-18 | Distinguishes extracted facts vs owner-entered info | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-19 | Does not invent missing information | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-20 | Doesn't claim to have read a failed document | 3 | Tested (API tests, AI stand-in) (unread/failed documents are labeled for the AI) |
+| M05-21 | Doesn't expose another member's restricted data | 3 | Tested — chats are private even from the household owner |
+| M05-22 | Must not diagnose diseases | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-23 | Must not prescribe medication | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-24 | Must not recommend changing dosage | 3 | Tested (API tests, AI stand-in) (dosing questions get a vet note) |
+| M05-25 | Must not override a veterinarian | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-26 | Must not declare a treatment unnecessary | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-27 | Must not make unsupported medical claims | 3 | Implemented — answer quality with the real AI model still to be measured |
+| M05-28 | Emergencies → contact vet/emergency hospital immediately | 3 | Tested (API + end-to-end, AI stand-in) (emergency guidance shown first) |
 
 ## M06 — Health records & timeline
 
@@ -1145,9 +1147,9 @@ Per-table migration tracker (status updated per phase):
 | 4 | household_invitations | 5 | Not started | | 29 | claim_documents | 6 | Not started |
 | 5 | pets | 2 | Tested (vet links, archive, photo, plan limit) | | 30 | vet_estimates | 6 | Not started |
 | 6 | pet_permissions | 1 | Tested | | 31 | vet_estimate_items | 6 | Not started |
-| 7 | pet_documents | 3 | Not started | | 32 | vet_bill_analyses | 6 | Not started |
-| 8 | document_extractions | 3 | Not started | | 33 | estimate_comparisons | 6 | Not started |
-| 9 | extraction_review_events | 3 | Not started | | 34 | financial_assistance_programs | 6 | Not started |
+| 7 | pet_documents | 3 | Tested | | 32 | vet_bill_analyses | 6 | Not started |
+| 8 | document_extractions | 3 | Tested | | 33 | estimate_comparisons | 6 | Not started |
+| 9 | extraction_review_events | 3 | Tested | | 34 | financial_assistance_programs | 6 | Not started |
 | 10 | health_records | 4 | Not started | | 35 | assistance_applications | 6 | Not started |
 | 11 | medications | 4 | Not started | | 36 | assistance_application_documents | 6 | Not started |
 | 12 | medication_schedules | 4 | Not started | | 37 | health_passports | 7 | Not started |
@@ -1160,10 +1162,10 @@ Per-table migration tracker (status updated per phase):
 | 19 | notifications | 4 | Not started | | 44 | audit_logs | 1 | Tested |
 | 20 | care_tasks | 5 | Not started | | 45 | subscriptions | 1 | Tested |
 | 21 | task_assignments | 5 | Not started | | 46 | subscription_entitlements | 1 | Implemented |
-| 22 | task_completions | 5 | Not started | | 47 | ai_usage_logs | 3 | Not started |
+| 22 | task_completions | 5 | Not started | | 47 | ai_usage_logs | 3 | Tested |
 | 23 | sitter_access | 5 | Tested (table + time-window rules) | | 48 | support_requests | 1 | Tested |
 | 24 | sitter_instructions | 5 | Not started | | 49 | user_notification_preferences | 4 | Not started |
-| 25 | expenses | 6 | Not started | | + | supporting tables: contacts, weight_measurements (Phase 2) · document_chunks, reminder_occurrences, … (later) | per feature | contacts + weight_measurements Tested; others Not started |
+| 25 | expenses | 6 | Not started | | + | supporting tables: contacts, weight_measurements (Phase 2) · upload sessions, document_duplicates, confirmed_items, document_chunks, jobs, usage_counters, assistant conversations/messages (Phase 3) · reminder_occurrences, … (later) | per feature | Phase 2 + Phase 3 tables Tested; later ones Not started |
 
 ## SEC — Security & privacy (§22)
 Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; household access; pet access; roles; private buckets; signed URLs; server-side authz; server-side AI; input validation; file type validation; file size limits; rate limiting; secure invitations; expiring sitter access; immediate revocation; secure share links; share-link expiration; audit logging; subscription verification; account deletion workflow; data export; IDOR protection; prompt-injection protection; malicious uploads; no secrets in frontend; no keys in GitHub; no sensitive data in logs; secure env vars). Plus:
@@ -1229,43 +1231,43 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| PIPE-01 | User uploads | 3 | Not started |
-| PIPE-02 | Validate file | 3 | Not started |
-| PIPE-03 | Store privately | 3 | Not started |
-| PIPE-04 | Create DB record | 3 | Not started |
-| PIPE-05 | Queue processing | 3 | Not started |
-| PIPE-06 | Extract text/OCR | 3 | Not started |
-| PIPE-07 | Classify document | 3 | Not started |
-| PIPE-08 | Identify relevant pet | 3 | Not started |
-| PIPE-09 | Extract structured fields | 3 | Not started |
-| PIPE-10 | Validate extracted fields | 3 | Not started |
-| PIPE-11 | Store extraction results separately | 3 | Not started |
-| PIPE-12 | Display results for review | 3 | Not started |
-| PIPE-13 | Allow corrections | 3 | Not started |
-| PIPE-14 | User confirms | 3 | Not started |
-| PIPE-15 | Create approved records | 3 | Not started |
-| PIPE-16 | Create reminders only when appropriate & confirmed | 3–4 | Not started |
-| PIPE-17 | Preserve source document reference | 3 | Not started |
-| PIPE-18 | Log processing status | 3 | Not started |
-| PIPE-19 | Status: Uploaded | 3 | Not started |
-| PIPE-20 | Status: Queued | 3 | Not started |
-| PIPE-21 | Status: Processing | 3 | Not started |
-| PIPE-22 | Status: Review required | 3 | Not started |
-| PIPE-23 | Status: Confirmed | 3 | Not started |
-| PIPE-24 | Status: Failed | 3 | Not started |
-| PIPE-25 | Status: Archived | 3 | Not started |
-| PIPE-26 | Handle unsupported documents | 3 | Not started |
-| PIPE-27 | Handle poor image quality | 3 | Not started |
-| PIPE-28 | Handle multiple pages | 3 | Not started |
-| PIPE-29 | Handle duplicate uploads | 3 | Not started |
-| PIPE-30 | Handle partial extraction | 3 | Not started |
-| PIPE-31 | Handle incorrect pet association | 3 | Not started |
-| PIPE-32 | Handle AI timeouts | 3 | Not started |
-| PIPE-33 | Handle OCR errors | 3 | Not started |
-| PIPE-34 | Handle API errors | 3 | Not started |
-| PIPE-35 | Retry attempts | 3 | Not started |
-| PIPE-36 | User cancellation | 3 | Not started |
-| PIPE-37 | Never pretend processing succeeded | 3 | Not started |
+| PIPE-01 | User uploads | 3 | Tested (API tests, AI stand-in) |
+| PIPE-02 | Validate file | 3 | Tested (API tests, AI stand-in) |
+| PIPE-03 | Store privately | 3 | Tested (API tests, AI stand-in) |
+| PIPE-04 | Create DB record | 3 | Tested (API tests, AI stand-in) |
+| PIPE-05 | Queue processing | 3 | Tested (API tests, AI stand-in) |
+| PIPE-06 | Extract text/OCR | 3 | Tested for PDFs with text; photos/scans are read by the AI model (live run pending) |
+| PIPE-07 | Classify document | 3 | Tested (API tests, AI stand-in) |
+| PIPE-08 | Identify relevant pet | 3 | Tested (API tests, AI stand-in) |
+| PIPE-09 | Extract structured fields | 3 | Tested (API tests, AI stand-in) |
+| PIPE-10 | Validate extracted fields | 3 | Tested (API tests, AI stand-in) |
+| PIPE-11 | Store extraction results separately | 3 | Tested (API tests, AI stand-in) |
+| PIPE-12 | Display results for review | 3 | Tested (API + end-to-end, AI stand-in) |
+| PIPE-13 | Allow corrections | 3 | Tested (API + end-to-end, AI stand-in) |
+| PIPE-14 | User confirms | 3 | Tested (API + end-to-end, AI stand-in) |
+| PIPE-15 | Create approved records | 3 | Tested (API tests, AI stand-in) |
+| PIPE-16 | Create reminders only when appropriate & confirmed | 3–4 | In progress — confirmed due dates and follow-ups are kept; reminders are created in Phase 4 |
+| PIPE-17 | Preserve source document reference | 3 | Tested (API tests, AI stand-in) |
+| PIPE-18 | Log processing status | 3 | Tested (API tests, AI stand-in) |
+| PIPE-19 | Status: Uploaded | 3 | Tested (API tests, AI stand-in) |
+| PIPE-20 | Status: Queued | 3 | Tested (API tests, AI stand-in) |
+| PIPE-21 | Status: Processing | 3 | Tested (API tests, AI stand-in) |
+| PIPE-22 | Status: Review required | 3 | Tested (API tests, AI stand-in) |
+| PIPE-23 | Status: Confirmed | 3 | Tested (API tests, AI stand-in) |
+| PIPE-24 | Status: Failed | 3 | Tested (API tests, AI stand-in) |
+| PIPE-25 | Status: Archived | 3 | Tested (API tests, AI stand-in) |
+| PIPE-26 | Handle unsupported documents | 3 | Tested (API tests, AI stand-in) |
+| PIPE-27 | Handle poor image quality | 3 | Implemented — low-confidence values are flagged for review |
+| PIPE-28 | Handle multiple pages | 3 | Tested (API tests, AI stand-in) |
+| PIPE-29 | Handle duplicate uploads | 3 | Tested (API tests, AI stand-in) |
+| PIPE-30 | Handle partial extraction | 3 | Tested (API tests, AI stand-in) |
+| PIPE-31 | Handle incorrect pet association | 3 | Tested (API tests, AI stand-in) |
+| PIPE-32 | Handle AI timeouts | 3 | Tested (API tests, AI stand-in) |
+| PIPE-33 | Handle OCR errors | 3 | Implemented — unreadable values are flagged; failures shown plainly |
+| PIPE-34 | Handle API errors | 3 | Tested (API tests, AI stand-in) |
+| PIPE-35 | Retry attempts | 3 | Tested (API tests, AI stand-in) |
+| PIPE-36 | User cancellation | 3 | Tested (API tests, AI stand-in) |
+| PIPE-37 | Never pretend processing succeeded | 3 | Tested (API tests, AI stand-in) |
 
 ## API — Backend requirements (§25)
 
@@ -1277,16 +1279,16 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | API-04 | Input schemas | 1 | Tested |
 | API-05 | Output schemas | 1 | Implemented |
 | API-06 | Consistent error handling | 1 | Tested |
-| API-07 | Pagination | 1 | Not started |
-| API-08 | Filtering | 1 | Not started |
-| API-09 | Sorting | 1 | Not started |
+| API-07 | Pagination | 1 | Tested (API tests, AI stand-in) |
+| API-08 | Filtering | 1 | Tested (API tests, AI stand-in) |
+| API-09 | Sorting | 1 | Tested (API tests, AI stand-in) |
 | API-10 | Rate limits | 1 | Tested |
 | API-11 | Transactions where needed | 1 | Tested |
 | API-12 | Audit logging | 1 | Tested |
-| API-13 | Secure file access | 3 | Not started |
-| API-14 | AI request validation | 3 | Not started |
+| API-13 | Secure file access | 3 | Tested (API tests, AI stand-in) (permission-checked file, page and thumbnail routes) |
+| API-14 | AI request validation | 3 | Tested (API tests, AI stand-in) (strict JSON schema + server-side validation) |
 | API-15 | Subscription checks | 1 (scaffold), 8 | In progress |
-| API-16 | Usage limits | 3 | Not started |
+| API-16 | Usage limits | 3 | Tested (API tests, AI stand-in) (monthly allowances + site-wide spending cut-off) |
 | API-17 | Privileged DB ops server-side only | 1 | Tested |
 | API-18 | No service-role/privileged keys to client | 1 | Tested |
 
@@ -1296,14 +1298,14 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 |---|---|---|---|
 | PERF-01 | Database indexes | 1+ | Implemented |
 | PERF-02 | Efficient queries | 1+ | Implemented |
-| PERF-03 | Pagination | 1+ | Not started |
-| PERF-04 | Lazy loading where useful | 2+ | Not started |
+| PERF-03 | Pagination | 1+ | Tested (API tests, AI stand-in) |
+| PERF-04 | Lazy loading where useful | 2+ | Implemented (document pages load one at a time) |
 | PERF-05 | Image optimization | 2 | Tested (photos shrunk on device, re-encoded to 1024px + 256px thumbnail on server) |
-| PERF-06 | File upload progress | 3 | Not started |
-| PERF-07 | Caching where appropriate | 2+ | Not started |
-| PERF-08 | Retry handling | 3 | Not started |
+| PERF-06 | File upload progress | 3 | Implemented (web and mobile progress bars) |
+| PERF-07 | Caching where appropriate | 2+ | Implemented (private caching of thumbnails and page pictures) |
+| PERF-08 | Retry handling | 3 | Tested (API tests, AI stand-in) |
 | PERF-09 | Graceful API failure states | 1+ | Tested |
-| PERF-10 | Background document processing | 3 | Not started |
+| PERF-10 | Background document processing | 3 | Tested (API tests, AI stand-in) |
 | PERF-11 | Notification deduplication | 4 | Not started |
 | PERF-12 | Monitoring & error reporting (Sentry) | 1 | Blocked — needs a Sentry account (owner step; see SERVICES_AND_COSTS) |
 | PERF-13 | Database backup strategy | 11 | Not started |
@@ -1332,16 +1334,16 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | ID | Test | Phase | Status |
 |---|---|---|---|
 | T-AUTH-01…07 | Register · Verify email · Login · Logout · Password reset · Session expiration · Unauthorized access | 1 | Unauthorized access: Tested. Others: Blocked — need a Supabase dev project (form validation & error paths tested) |
-| T-PET-01…05 | Create · Edit · Delete/archive · Multiple pets · Pet permissions | 2 | Not started |
-| T-DOC-01…10 | Upload PDF · Upload image · Invalid file · Large file · Extraction success · Extraction failure · Human correction · Human confirmation · Duplicate detection · Private file access | 3 | Not started |
-| T-AI-01…07 | Correct pet context · Source references · Missing info · Uncertain extraction · Prompt injection · Unauthorized data access · Medical safety boundaries | 3 | Not started |
+| T-PET-01…05 | Create · Edit · Delete/archive · Multiple pets · Pet permissions | 2 | Tested (Phase 2 API + end-to-end) |
+| T-DOC-01…10 | Upload PDF · Upload image · Invalid file · Large file · Extraction success · Extraction failure · Human correction · Human confirmation · Duplicate detection · Private file access | 3 | Tested (21 API + 4 end-to-end tests, AI stand-in) |
+| T-AI-01…07 | Correct pet context · Source references · Missing info · Uncertain extraction · Prompt injection · Unauthorized data access · Medical safety boundaries | 3 | Tested with the AI stand-in (app-side checks). Evaluation with the real model on sample documents: Blocked — needs your OpenAI key (with budget) and anonymized samples |
 | T-MED-01…08 | Create · Schedule reminders · Mark completed · Mark skipped · Missed reminder · End date · Refill reminder · Caregiver permissions | 4–5 | Not started |
 | T-CAL-01…09 | Create appointment · Edit appointment · Recurring event · Timezone · DST transition · Notification delivery · Quiet hours · Snooze · Duplicate prevention | 4 | Not started |
 | T-HH-01…08 | Invite · Accept · Revoke invite · Change role · Remove member · Pet-specific permissions · Expired sitter access · Immediate revocation | 5 | Not started |
 | T-FIN-01…08 | Add expense · Update expense · Category totals · Insurance info · Claim pack generation · Vet estimate extraction · Estimate comparison · Assistance application tracking | 6 | Not started |
 | T-EXP-01…07 | Vet Visit Prep PDF · Passport PDF · Emergency card · Handover report · Lost Pet pack · Share-link expiration · Share-link revocation | 5–7 | Not started |
 | T-SUB-01…09 | Free plan · Upgrade · Downgrade · Cancellation · Expiration · Restore purchase · Failed payment · Usage limit · Server-side entitlement validation | 8 | Not started |
-| T-SEC-01…08 | Can't access another user's pet · another household's documents · sitter restricted info · expired invite · expired share link · revoked share link · frontend manipulation bypass · subscription limit bypass | 1–10 | #1, #3, #7, #8 Tested (pets, sitters, plan limit in DB, CSRF/IDOR); others in their phases |
+| T-SEC-01…08 | Can't access another user's pet · another household's documents · sitter restricted info · expired invite · expired share link · revoked share link · frontend manipulation bypass · subscription limit bypass | 1–10 | #1, #2, #3, #7, #8 Tested (pets, documents, sitters, plan limit, CSRF/IDOR); others in their phases |
 | T-GEN-01 | Automated tests wherever practical; manual tests documented | all | In progress |
 | T-GEN-02 | Feature not complete just because page renders | all | Implemented |
 
@@ -1350,7 +1352,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | ID | Gate | Status |
 |---|---|---|
 | PH-00 | Phase 0 plan approved by owner | Approved by owner ("start building") |
-| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1 and Phase 2 milestone reports delivered — Phase 2 awaiting owner review |
+| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1–3 milestone reports delivered — Phase 3 awaiting owner review |
 | PH-12 | Verify store & payment policies before launch | Not started |
 | PH-13 | Fix all critical & high-priority issues (Phase 10) | Not started |
 | PH-14 | Phase 11 launch prep items (prod DB, env vars, web deploy, domain, builds, icons, splash, screenshots, store descriptions, privacy policy, terms, support info, App Store prep, Google Play prep, monitoring, backups, incident response) | Not started |

@@ -90,7 +90,7 @@
 | Web billing | Paddle: % + fixed fee per transaction (merchant of record, includes tax handling) / Stripe ≈ 2.9% + $0.30 + tax tooling | % of revenue |
 | **Fixed total** | | **≈ $45–75/month** before AI & revenue-share fees |
 
-### 3.4 AI cost estimates (rough, to be measured in Phase 3)
+### 3.4 AI cost estimates (rough — to be measured once a real key is connected)
 Current OpenAI list prices (Nov 2026, standard tier, per 1M tokens) include e.g. a small model at $0.10 input / $0.50 output and mid-tier models at $1–2 input / $5–10 output; batch is ~50% cheaper. Model names change frequently — we'll keep them configurable.
 
 | Action | Est. tokens | Est. cost (mid-tier) | Est. cost (small model) |
@@ -142,7 +142,23 @@ Current OpenAI list prices (Nov 2026, standard tier, per 1M tokens) include e.g.
 2. On your phone, install **Expo Go** from the App Store / Google Play (for early previews). Later we'll install a "development build" instead.
 3. **You should see** an empty Expo dashboard.
 
-### Step 4 — (Phase 3) OpenAI — I'll give exact steps then, including setting a **hard monthly budget** before creating any key.
+### Step 4 — OpenAI (AI document reading + assistant) — needed to switch on Phase 3's AI
+Do this only after you're happy with the budget. Nothing in PawPilot calls OpenAI until a key is added.
+
+1. Go to **platform.openai.com** and sign up (or sign in). Use your business email.
+2. Billing: open **Settings → Billing**, add a payment method, and buy a small amount of prepaid credit (for example **$10**). Turn **auto-recharge off**.
+3. Create a project: top-left project menu → **Create project** → name it `pawpilot-dev`.
+4. **Hard spending limit for the project** (important): **Settings → (Project) Limits → Spend → Edit spend limit** → enter **10** → turn on **Enforce a hard limit** → **Save**. Once reached, OpenAI refuses further requests; PawPilot then simply waits and tells users their documents will be read later.
+5. Also set an organization limit: **Settings → Organization → Limits → Spend → Edit spend limit** → **10** → **Enforce a hard limit** → **Save**.
+6. Create the key: in the `pawpilot-dev` project → **API keys → Create new secret key** → name `pawpilot-dev-server` → permissions **All** (or *Restricted* with **Responses** and **Embeddings** write) → copy it.
+7. **Do not paste the key into this chat.** Put it in the file `apps/web/.env.local` on your own computer as `OPENAI_API_KEY=…` (I'll walk you through it, or I set it up on your computer while you type the key yourself). On Vercel later, it goes into **Project → Settings → Environment Variables**.
+8. PawPilot's own guards on top: `AI_DAILY_SPEND_LIMIT_USD=5` and `AI_MONTHLY_SPEND_LIMIT_USD=10` (already the defaults).
+
+### Step 5 — Background-work scheduler (at deployment, Phase 11; optional before)
+Work normally starts right after each upload. A once-a-minute "safety net" call makes sure nothing is ever stuck:
+- Make a long random secret and save it as `CRON_SECRET` (server environment only).
+- In Supabase: **Database → Extensions** → enable `pg_cron` and `pg_net`, then create a cron job (I'll give the exact clicks at deployment time, as Supabase's menus change): every minute, HTTP POST to `https://<your-site>/api/internal/jobs` with header `Authorization: Bearer <CRON_SECRET>`. (Vercel Cron also works, but per-minute schedules need a paid Vercel plan.)
+- Free on Supabase's free tier.
 
 ---
 
@@ -154,9 +170,10 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=     # publishable key, safe in browser
 SUPABASE_SECRET_KEY=                      # SECRET — server only
 DATABASE_URL=                             # SECRET — Supabase transaction pooler connection string (D-025)
 OPENAI_API_KEY=                           # SECRET
-OPENAI_PROJECT_ID=
-AI_MODEL_CLASSIFY= / AI_MODEL_EXTRACT= / AI_MODEL_ASSISTANT= / AI_MODEL_EMBEDDING=
-AI_DAILY_SPEND_LIMIT_USD=
+OPENAI_BASE_URL=                           # leave empty (tests only)
+AI_MODEL_EXTRACT= / AI_MODEL_EXTRACT_STRONG= / AI_MODEL_ASSISTANT= / AI_MODEL_EMBEDDING=
+AI_DAILY_SPEND_LIMIT_USD= / AI_MONTHLY_SPEND_LIMIT_USD=
+CRON_SECRET=                               # SECRET
 RESEND_API_KEY=                           # SECRET
 EMAIL_FROM=
 UPSTASH_REDIS_REST_URL= / UPSTASH_REDIS_REST_TOKEN=   # SECRET

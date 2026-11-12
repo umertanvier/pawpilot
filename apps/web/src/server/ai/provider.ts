@@ -57,6 +57,14 @@ export class AiRetryableError extends Error {
   }
 }
 
+/** The AI account's spending limit was reached: pause and try much later. */
+export class AiBudgetError extends Error {
+  constructor() {
+    super('AI spending limit reached');
+    this.name = 'AiBudgetError';
+  }
+}
+
 const TIMEOUT_MS = 120_000;
 
 async function call(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
@@ -80,7 +88,15 @@ async function call(path: string, body: unknown, signal?: AbortSignal): Promise<
     throw new AiRetryableError('The AI service did not respond in time.');
   }
   clearTimeout(timer);
-  if (res.status === 429 || res.status >= 500) {
+  if (res.status === 429) {
+    // The OpenAI account's own hard spending limit (or prepaid credit) has been reached.
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+    const code = body?.error?.code ?? '';
+    if (/spend_limit_exceeded|credit_balance_exhausted|insufficient_quota/.test(code))
+      throw new AiBudgetError();
+    throw new AiRetryableError('The AI service is busy (429).');
+  }
+  if (res.status >= 500) {
     throw new AiRetryableError(`The AI service is busy (${res.status}).`);
   }
   if (!res.ok) {

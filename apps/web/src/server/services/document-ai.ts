@@ -14,6 +14,7 @@ import {
   type RawExtraction,
 } from '../ai/extraction';
 import {
+  AiBudgetError,
   AiRetryableError,
   aiAvailable,
   aiProvider,
@@ -363,6 +364,10 @@ export async function processDocument(
     });
     return {};
   } catch (e) {
+    if (e instanceof AiBudgetError) {
+      await setStatus(doc.id, 'queued', BUDGET_MESSAGE);
+      return { retryInSec: 3600 };
+    }
     const retryable = e instanceof AiRetryableError;
     if (retryable && attempt < maxAttempts) {
       await setStatus(

@@ -32,8 +32,8 @@ import * as convs from '@/app/api/v1/assistant/conversations/route';
 import * as conv from '@/app/api/v1/assistant/conversations/[id]/route';
 import * as messages from '@/app/api/v1/assistant/conversations/[id]/messages/route';
 import * as cron from '@/app/api/internal/jobs/route';
-import { setAiProviderForTests } from '@/server/ai/provider';
-import { runJobs } from '@/server/jobs/runner';
+import { AiBudgetError, setAiProviderForTests } from '@/server/ai/provider';
+import { runJobs, sweepExpiredUploads } from '@/server/jobs/runner';
 import { memoryFileStore, setFileStoreForTests } from '@/server/storage';
 import { emptyRaw, f, fakeAi, type FakeAi } from './fake-ai';
 import { call, createUser, db, installFakeAuth, uniqueEmail } from './helpers';
@@ -658,9 +658,46 @@ describe('AI reading', () => {
     }
   });
 
+  it('waits (instead of failing) when the AI account’s own spending limit is reached', async () => {
+    const o = await owner();
+    const d = (await uploadBytes(o.id, o.petId, await makePdf([RABIES]))).done!.json.document;
+    ai.structured = async () => {
+      throw new AiBudgetError();
+    };
+    await send(read.POST, { user: o.id, params: { id: d.id } });
+    await runJobs({ timeBudgetMs: 5_000 });
+    const after = (await send(doc.GET, { user: o.id, params: { id: d.id } })).json;
+    expect(after.status).toBe('queued');
+    expect(after.statusReason).toMatch(/short break/);
+    const [job] = await db()<{ status: string; later: boolean }[]>`
+      select status, run_after > now() + interval '30 minutes' as later from public.jobs where dedupe_key = ${d.id} and kind = 'process_document'`;
+    expect(job).toMatchObject({ status: 'queued', later: true });
+  });
+
   it('the scheduled runner only works with the secret', async () => {
     const r = await send(cron.POST, { body: {} });
     expect(r.status).toBe(404);
+  });
+
+  it('clears out pieces of uploads that were never finished', async () => {
+    const o = await owner();
+    const s = await send(uploads.POST, {
+      user: o.id,
+      body: { petId: o.petId, filename: 'x.pdf', contentType: 'application/pdf', sizeBytes: 10 },
+    });
+    await send(chunk.PUT, {
+      user: o.id,
+      method: 'PUT',
+      params: { id: s.json.id, index: '0' },
+      bytes: new Uint8Array(10),
+    });
+    expect(store.files.has(`upload-parts/${s.json.id}/0`)).toBe(true);
+    await db()`update public.document_upload_sessions set expires_at = now() - interval '1 minute' where id = ${s.json.id}`;
+    expect(await sweepExpiredUploads()).toBeGreaterThanOrEqual(1);
+    expect(store.files.has(`upload-parts/${s.json.id}/0`)).toBe(false);
+    expect((await send(upload.GET, { user: o.id, params: { id: s.json.id } })).json.status).toBe(
+      'expired',
+    );
   });
 });
 

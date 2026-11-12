@@ -97,3 +97,27 @@ export function kickJobs() {
     // Not inside a request (tests, scripts): the scheduled runner picks the work up.
   }
 }
+
+/** Remove pieces of uploads that were started but never finished (after 24 hours). */
+export async function sweepExpiredUploads(): Promise<number> {
+  const stale = await withService(
+    (tx) => tx<{ id: string; total_chunks: number }[]>`
+      update public.document_upload_sessions set status = 'expired'
+       where id in (select id from public.document_upload_sessions
+                     where status = 'open' and expires_at < now() limit 100)
+      returning id, total_chunks`,
+  );
+  for (const s of stale) {
+    const paths = Array.from({ length: s.total_chunks }, (_, i) => `${s.id}/${i}`);
+    await fileStore()
+      .remove('upload-parts', paths)
+      .catch(() => {
+        // Retried by the next sweep's job queue entry.
+        return withService(
+          (tx) =>
+            tx`insert into public.jobs (kind, payload, max_attempts) values ('cleanup_upload', ${tx.json({ paths } as never)}, 5)`,
+        ).then(() => undefined);
+      });
+  }
+  return stale.length;
+}

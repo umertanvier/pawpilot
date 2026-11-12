@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { AppError } from '@pawpilot/shared';
 import { apiRoute } from '@/server/api';
 import { env } from '@/server/env';
-import { runJobs } from '@/server/jobs/runner';
+import { runJobs, sweepExpiredUploads } from '@/server/jobs/runner';
 
 export const maxDuration = 60;
 
@@ -21,8 +21,9 @@ function authorized(req: Request): boolean {
 
 async function run(req: Request) {
   if (!authorized(req)) throw new AppError('NOT_FOUND');
-  const processed = await runJobs({ timeBudgetMs: 50_000, worker: 'cron' });
-  return { processed };
+  const expiredUploads = await sweepExpiredUploads();
+  const processed = await runJobs({ timeBudgetMs: 45_000, worker: 'cron' });
+  return { processed, expiredUploads };
 }
 
 export const GET = apiRoute({ auth: 'none' }, async ({ req }) => run(req));

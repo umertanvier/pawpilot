@@ -18,7 +18,7 @@ import {
   type PetDto,
 } from '@pawpilot/shared';
 import type { AuthContext } from '../auth';
-import { aiAvailable, aiProvider, type ChatMessage } from '../ai/provider';
+import { AiBudgetError, aiAvailable, aiProvider, type ChatMessage } from '../ai/provider';
 import { assertWithinBudget, consumeQuota, logAiUsage, refundQuota } from '../ai/usage';
 import { withUser, type Tx } from '../db';
 import { env } from '../env';
@@ -515,7 +515,9 @@ export function answerStream(
           message:
             e instanceof AppError
               ? e.message
-              : 'The assistant couldn’t finish answering. Please try again.',
+              : e instanceof AiBudgetError
+                ? 'PawPilot’s AI is taking a short break because of high demand. Please try again later.'
+                : 'The assistant couldn’t finish answering. Please try again.',
         };
       }
     }
