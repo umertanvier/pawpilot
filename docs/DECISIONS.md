@@ -52,3 +52,15 @@
 | D-030 | All storage buckets have **no direct client access**; every file read/write will go through server-issued signed URLs | Simplest, strictest model; matches SECURITY_PLAN | Applied |
 | D-031 | Caramel primary darkened to `#9E6236` and success green to `#2A7453` | The automated contrast test found the original shades just under WCAG AA (4.34:1 and 4.41:1) | Applied |
 | D-032 | One owned household per account | A household carries the subscription; prevents stacking multiple free households | Applied — revisit if owners need two homes |
+
+## D. Decisions made during Phase 2 (2026-11-12)
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D-033 | **Photos are served through a permission-checked API route** (`/api/v1/pets/:id/photo`, `/api/v1/me/photo`) instead of handing out signed storage links. The URL carries a version number so phones and browsers can cache safely | Works the same with website cookies and the phone's sign-in token, a link can't be passed around to strangers, and the permission check runs on every request. Amends D-030 for photos; large documents (Phase 3) will still use short-lived signed links | Applied |
+| D-034 | Every uploaded photo is **re-encoded on the server** (JPEG, longest side 1024 px, plus a 256 px square thumbnail). Location (GPS) and camera details are removed. Files are checked by their real content, not their name | Privacy (phone photos often contain your home's location) and safety (a file pretending to be a photo is rejected). The apps shrink photos first so uploads are quick | Applied |
+| D-035 | **Vets and other contacts belong to the household**, not to one pet. Each pet points to a primary vet and an emergency vet from that list. A sitter can read contacts only during their access window | Most homes use one clinic for every pet; entering it once avoids mistakes. Sitters need the vet's number most | Applied |
+| D-036 | Weights are stored **in the unit they were entered** and converted only for display (lb by default) | No rounding drift; the original reading is always kept | Applied |
+| D-037 | **Archived pets don't count toward the plan's pet limit**; restoring one is blocked if it would go over the limit (with a clear message). Only the household owner can archive or delete, and deleting requires typing the pet's name | Lets a Free-plan family keep records for a pet who passed away and still add a new one, without a way to exceed the limit | Applied |
+| D-038 | Your **profile photo is visible only to you** for now | Households have one member until invitations ship; in Phase 5 it will also show to people in your household | Applied — revisit in Phase 5 |
+| D-039 | Known limitation: the pet and contact lists show everything from **all households you belong to**. Today everyone has exactly one household, so this has no effect | A household switcher arrives with invitations in Phase 5, and the lists will follow the selected household | Open — Phase 5 |

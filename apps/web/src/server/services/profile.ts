@@ -8,6 +8,8 @@ import {
 } from '@pawpilot/shared';
 import type { AuthContext } from '../auth';
 import { withUser, type Tx } from '../db';
+import { processPetPhoto } from '../images';
+import { fileStore } from '../storage';
 import { audit } from './audit';
 
 type ProfileRow = {
@@ -58,7 +60,9 @@ async function loadMe(tx: Tx, ctx: AuthContext): Promise<MeResponse> {
     fullName: p.full_name,
     displayName: p.display_name,
     phone: p.phone,
-    avatarUrl: null,
+    avatarUrl: p.avatar_path
+      ? `/api/v1/me/photo?v=${p.avatar_path.split('/').pop()!.slice(0, 8)}`
+      : null,
     timezone: p.timezone,
     weightUnit: p.weight_unit,
     zipCode: p.zip_code,
@@ -130,4 +134,58 @@ export async function updateOnboarding(
     await tx`update public.profiles set onboarding_state = onboarding_state || ${tx.json(patch as never)} where id = ${ctx.userId}`;
     return loadMe(tx, ctx);
   });
+}
+
+// ── Profile photo (Module 26: account profile photo) ───────────────────────
+// Stored in the private `avatars` bucket; served only through /api/v1/me/photo after auth.
+const avatarFiles = (base: string) => [`${base}-1024.jpg`, `${base}-256.jpg`];
+
+async function removeAvatarFiles(base: string) {
+  try {
+    await fileStore().remove('avatars', avatarFiles(base));
+  } catch {
+    // Best effort; orphaned private files are swept by the storage clean-up job.
+  }
+}
+
+export async function setAvatar(ctx: AuthContext, bytes: Uint8Array): Promise<MeResponse> {
+  const processed = await processPetPhoto(bytes); // same pipeline: re-encode, strip EXIF/GPS
+  const base = `user/${ctx.userId}/${crypto.randomUUID()}`;
+  const [large, thumb] = avatarFiles(base) as [string, string];
+  await fileStore().put('avatars', large, processed.large, 'image/jpeg');
+  await fileStore().put('avatars', thumb, processed.thumb, 'image/jpeg');
+  const { me, previous } = await withUser(ctx, async (tx) => {
+    const [row] = await tx<{ avatar_path: string | null }[]>`
+      select avatar_path from public.profiles where id = ${ctx.userId}`;
+    await tx`update public.profiles set avatar_path = ${base} where id = ${ctx.userId}`;
+    await audit(tx, null, 'account.photo_updated', 'profile', ctx.userId, null, {});
+    return { me: await loadMe(tx, ctx), previous: row?.avatar_path ?? null };
+  });
+  if (previous) await removeAvatarFiles(previous);
+  return me;
+}
+
+export async function removeAvatar(ctx: AuthContext): Promise<MeResponse> {
+  const { me, previous } = await withUser(ctx, async (tx) => {
+    const [row] = await tx<{ avatar_path: string | null }[]>`
+      select avatar_path from public.profiles where id = ${ctx.userId}`;
+    await tx`update public.profiles set avatar_path = null where id = ${ctx.userId}`;
+    await audit(tx, null, 'account.photo_removed', 'profile', ctx.userId, null, {});
+    return { me: await loadMe(tx, ctx), previous: row?.avatar_path ?? null };
+  });
+  if (previous) await removeAvatarFiles(previous);
+  return me;
+}
+
+export async function readAvatar(ctx: AuthContext, size: 'large' | 'thumb'): Promise<Uint8Array> {
+  const base = await withUser(ctx, async (tx) => {
+    const [row] = await tx<{ avatar_path: string | null }[]>`
+      select avatar_path from public.profiles where id = ${ctx.userId}`;
+    if (!row?.avatar_path) throw new AppError('NOT_FOUND', 'No photo.');
+    return row.avatar_path;
+  });
+  const [large, thumb] = avatarFiles(base) as [string, string];
+  const bytes = await fileStore().get('avatars', size === 'large' ? large : thumb);
+  if (!bytes) throw new AppError('NOT_FOUND', 'No photo.');
+  return bytes;
 }

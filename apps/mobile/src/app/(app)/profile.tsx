@@ -1,5 +1,7 @@
 import { updateProfileSchema } from '@pawpilot/shared';
 import { z } from 'zod';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { TimezonePicker } from '@/components/timezone-picker';
@@ -9,8 +11,9 @@ import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { api } from '@/lib/api';
+import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { uploadPhoto, useAuthedImage } from '@/lib/pets';
 import { useForm } from '@/lib/use-form';
 import { radius, useColors } from '@/theme';
 
@@ -28,6 +31,7 @@ export default function Profile() {
   });
   return (
     <Screen edges="none">
+      <ProfilePhoto />
       <Card>
         {saved ? <Alert tone="success" message="Your profile was saved." /> : null}
         {f.formError ? <Alert tone="danger" message={f.formError} /> : null}
@@ -120,3 +124,111 @@ const profileInput = z.preprocess((v) => {
     zipCode: blank(o.zipCode),
   };
 }, updateProfileSchema);
+
+/** Your profile photo: take or choose one; the server removes location details. */
+function ProfilePhoto() {
+  const { me, refreshMe } = useAuth();
+  const c = useColors();
+  const source = useAuthedImage(me?.avatarUrl ?? null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!me) return null;
+  const initials = (me.displayName || me.fullName || me.email)
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const pick = async (from: 'camera' | 'library') => {
+    setError(null);
+    const perm =
+      from === 'camera'
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      setError('Access is off. You can turn it on in your phone’s Settings.');
+      return;
+    }
+    const opts: ImagePicker.ImagePickerOptions = {
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+      exif: false,
+    };
+    const res =
+      from === 'camera'
+        ? await ImagePicker.launchCameraAsync(opts)
+        : await ImagePicker.launchImageLibraryAsync(opts);
+    const asset = res.canceled ? null : res.assets[0];
+    if (!asset) return;
+    setBusy(true);
+    try {
+      await uploadPhoto('/api/v1/me/photo', asset.uri, asset.width, asset.height);
+      await refreshMe();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card style={{ alignItems: 'center' }}>
+      {source ? (
+        <Image
+          source={source}
+          accessibilityLabel="Your profile photo"
+          style={{ width: 96, height: 96, borderRadius: 48 }}
+        />
+      ) : (
+        <View
+          style={{
+            width: 96,
+            height: 96,
+            borderRadius: 48,
+            backgroundColor: c.tilePeach,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text variant="h2" tone="primary">
+            {initials}
+          </Text>
+        </View>
+      )}
+      {error ? <Alert tone="danger" message={error} /> : null}
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <Button
+          title="Take photo"
+          variant="secondary"
+          loading={busy}
+          onPress={() => pick('camera')}
+        />
+        <Button
+          title="Choose photo"
+          variant="secondary"
+          disabled={busy}
+          onPress={() => pick('library')}
+        />
+        {me.avatarUrl ? (
+          <Button
+            title="Remove"
+            variant="ghost"
+            disabled={busy}
+            onPress={async () => {
+              setBusy(true);
+              await api('/me/photo', { method: 'DELETE' }).catch((e) => setError(errorMessage(e)));
+              await refreshMe();
+              setBusy(false);
+            }}
+          />
+        ) : null}
+      </View>
+      <Text variant="caption" tone="muted">
+        Location details are removed from photos when they’re saved.
+      </Text>
+    </Card>
+  );
+}

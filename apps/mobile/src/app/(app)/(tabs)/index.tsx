@@ -1,16 +1,18 @@
-import { PLANS, SAFETY_COPY } from '@pawpilot/shared';
-import { useFocusEffect } from 'expo-router';
-import { Sparkles } from 'lucide-react-native';
+import { PLANS, SAFETY_COPY, todayIn, type PetDto } from '@pawpilot/shared';
+import { router, useFocusEffect } from 'expo-router';
+import { PawPrint } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OnboardingList } from '@/components/onboarding-list';
+import { PetRow } from '@/components/pet-row';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useLoad } from '@/lib/pets';
 import { radius, useColors } from '@/theme';
 
 function greeting(tz: string) {
@@ -27,10 +29,15 @@ export default function Home() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
+  const dash = useLoad(() =>
+    api<{ pets: PetDto[]; canAddPet: boolean; petLimit: number }>('/dashboard'),
+  );
+  const reloadDash = dash.reload;
   useFocusEffect(
     useCallback(() => {
       void refreshMe();
-    }, [refreshMe]),
+      void reloadDash();
+    }, [refreshMe, reloadDash]),
   );
   if (!me) return null;
   const h = me.households[0]!;
@@ -49,7 +56,7 @@ export default function Home() {
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
-            await refreshMe();
+            await Promise.all([refreshMe(), reloadDash()]);
             setRefreshing(false);
           }}
         />
@@ -63,33 +70,67 @@ export default function Home() {
       </View>
       {me.deletionScheduledAt ? <DeletionNotice at={me.deletionScheduledAt} /> : null}
       <OnboardingList state={me.onboarding} />
-      <View
-        style={{
-          borderWidth: 1,
-          borderStyle: 'dashed',
-          borderColor: c.border,
-          borderRadius: radius.xl,
-          padding: 20,
-          gap: 10,
-        }}
-      >
+      <View style={{ gap: 12 }}>
         <View
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: radius.lg,
-            backgroundColor: c.tilePeach,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
         >
-          <Sparkles size={22} color={c.primaryStrong} />
+          <Text variant="h2">Your pets</Text>
+          {dash.data && dash.data.pets.length > 0 ? (
+            <Button title="See all" variant="ghost" onPress={() => router.push('/pets')} />
+          ) : null}
         </View>
-        <Text variant="h3">Your pets will appear here</Text>
-        <Text tone="muted">
-          Pet profiles, today’s care tasks and upcoming reminders arrive in the next update. Your
-          account and household are ready for them.
-        </Text>
+        {dash.error ? (
+          <Alert tone="danger" title="Couldn’t load your pets" message={dash.error} />
+        ) : null}
+        {dash.data && dash.data.pets.length === 0 ? (
+          <View
+            style={{
+              borderWidth: 1,
+              borderStyle: 'dashed',
+              borderColor: c.border,
+              borderRadius: radius.xl,
+              padding: 20,
+              gap: 10,
+            }}
+          >
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: radius.lg,
+                backgroundColor: c.tilePeach,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <PawPrint size={22} color={c.primaryStrong} />
+            </View>
+            <Text variant="h3">Add your first pet</Text>
+            <Text tone="muted">
+              Start with a name and whether they’re a dog or a cat. You can fill in the rest any
+              time.
+            </Text>
+            {dash.data.canAddPet ? (
+              <Button title="Add a pet" onPress={() => router.push('/pet/new')} />
+            ) : null}
+          </View>
+        ) : null}
+        {(dash.data?.pets ?? []).map((p) => (
+          <PetRow
+            key={p.id}
+            pet={p}
+            unit={me.weightUnit}
+            today={todayIn(me.timezone)}
+            onPress={() => router.push({ pathname: '/pet/[id]', params: { id: p.id } })}
+          />
+        ))}
+        {dash.data && dash.data.pets.length > 0 && dash.data.canAddPet ? (
+          <Button
+            title="Add another pet"
+            variant="secondary"
+            onPress={() => router.push('/pet/new')}
+          />
+        ) : null}
       </View>
       <Card>
         <Text variant="h3">{h.name}</Text>

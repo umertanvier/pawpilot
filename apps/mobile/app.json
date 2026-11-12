@@ -33,12 +33,22 @@
       "expo-apple-authentication",
       "expo-localization",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "PawPilot uses your photos so you can add a picture of your pet.",
+          "cameraPermission": "PawPilot uses the camera so you can take a picture of your pet.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#FBF7F2",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 96,
-          "dark": { "backgroundColor": "#1A1612" }
+          "dark": {
+            "backgroundColor": "#1A1612"
+          }
         }
       ]
     ],

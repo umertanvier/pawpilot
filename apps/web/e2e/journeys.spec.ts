@@ -85,6 +85,22 @@ test.describe('accounts', () => {
     await page.getByRole('button', { name: 'Save profile' }).click();
     await expect(page.getByText('Your profile was saved.')).toBeVisible();
 
+    // Profile photo: private, re-encoded server-side, shown after upload.
+    const avatar = await sharp({
+      create: { width: 400, height: 400, channels: 3, background: '#55aa77' },
+    })
+      .png()
+      .toBuffer();
+    await page
+      .locator('#profile-photo')
+      .setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: avatar });
+    const img = page.getByRole('img', { name: 'Your profile photo' });
+    await expect(img).toBeVisible();
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0);
+    await noSeriousA11yIssues(page);
+
     await page.goto('/settings/privacy');
     await page.getByRole('checkbox', { name: /Let AI read documents/ }).check();
     await page.getByRole('button', { name: 'Save privacy choices' }).click();

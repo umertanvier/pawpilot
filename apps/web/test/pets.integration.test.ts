@@ -15,6 +15,7 @@ import * as weight from '@/app/api/v1/weights/[id]/route';
 import * as contacts from '@/app/api/v1/contacts/route';
 import * as contact from '@/app/api/v1/contacts/[id]/route';
 import * as dashboard from '@/app/api/v1/dashboard/route';
+import * as mePhoto from '@/app/api/v1/me/photo/route';
 import { memoryFileStore, setFileStoreForTests } from '@/server/storage';
 import { call, createUser, db, installFakeAuth, uniqueEmail } from './helpers';
 
@@ -277,6 +278,55 @@ describe('pet photos', () => {
     );
     expect(res.status).toBe(404);
     expect((await rawUpload(b.id, p.id, new Uint8Array(png))).status).toBe(404);
+  });
+});
+
+describe('profile photo', () => {
+  it('uploads, serves only to you, replaces and removes the old files', async () => {
+    const o = await owner();
+    const other = await owner();
+    const png = await sharp({
+      create: { width: 600, height: 400, channels: 3, background: '#a06' },
+    })
+      .png()
+      .toBuffer();
+    const put = (user: string) =>
+      mePhoto.PUT(
+        new Request('http://localhost:3000/api/v1/me/photo', {
+          method: 'PUT',
+          headers: {
+            'x-test-user': user,
+            origin: 'http://localhost:3000',
+            'content-type': 'image/png',
+            'content-length': String(png.byteLength),
+          },
+          body: new Uint8Array(png) as unknown as BodyInit,
+        }),
+        { params: Promise.resolve({}) },
+      );
+    const first = await put(o.id);
+    expect(first.status).toBe(200);
+    const me1 = await first.json();
+    expect(me1.avatarUrl).toMatch(/^\/api\/v1\/me\/photo\?v=/);
+    const get = await call(mePhoto.GET, { user: o.id });
+    expect(get.status).toBe(200);
+    // Another user asking the same route only ever gets their own (none) — never o's photo.
+    expect((await call(mePhoto.GET, { user: other.id })).status).toBe(404);
+
+    const before = [...store.files.keys()].filter((k) => k.startsWith(`avatars/user/${o.id}/`));
+    expect(before).toHaveLength(2);
+    const second = await put(o.id);
+    expect((await second.json()).avatarUrl).not.toBe(me1.avatarUrl);
+    const after = [...store.files.keys()].filter((k) => k.startsWith(`avatars/user/${o.id}/`));
+    expect(after).toHaveLength(2);
+    expect(after).not.toEqual(before);
+
+    const del = await call(mePhoto.DELETE, { user: o.id });
+    expect(del.status).toBe(200);
+    expect(del.json.avatarUrl).toBeNull();
+    expect(
+      [...store.files.keys()].filter((k) => k.startsWith(`avatars/user/${o.id}/`)),
+    ).toHaveLength(0);
   });
 });
 

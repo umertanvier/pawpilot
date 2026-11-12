@@ -33,7 +33,8 @@ export function useForm<V extends Record<string, unknown>>(initial: V) {
       try {
         return await action(input);
       } catch (e) {
-        if (e instanceof ApiError && Object.keys(e.fields).length) setErrors(e.fields);
+        if (e instanceof ZodError) setErrors(zodFieldErrors(e));
+        else if (e instanceof ApiError && Object.keys(e.fields).length) setErrors(e.fields);
         else setFormError(errorMessage(e));
         return undefined;
       } finally {

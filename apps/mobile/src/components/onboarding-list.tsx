@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Clock } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SAFETY_COPY } from '@pawpilot/shared';
@@ -12,7 +13,7 @@ import { Text } from './ui/text';
 const STEPS = [
   { key: 'account', title: 'Create your account and household', available: true },
   { key: 'how_it_works', title: 'Learn how PawPilot works', available: true },
-  { key: 'add_pet', title: 'Add your first pet', available: false },
+  { key: 'add_pet', title: 'Add your first pet', available: true },
   { key: 'upload_records', title: 'Upload existing records', available: false },
   { key: 'set_reminders', title: 'Set up basic reminders', available: false },
   { key: 'invite_members', title: 'Invite household members', available: false },
@@ -71,6 +72,13 @@ export function OnboardingList({ state }: { state: Record<string, unknown> }) {
                 </Text>
               ) : null}
             </View>
+            {!d && s.key === 'add_pet' ? (
+              <Button
+                title="Add a pet"
+                variant="secondary"
+                onPress={() => router.push('/pet/new')}
+              />
+            ) : null}
             {!d && s.key === 'how_it_works' ? (
               open ? (
                 <View

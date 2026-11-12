@@ -21,6 +21,29 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 export function PhotoUploader({ pet }: { pet: PetDto }) {
+  if (!pet.permissions.editRecords) return null;
+  return (
+    <ImageUploader
+      endpoint={`/api/v1/pets/${pet.id}/photo`}
+      hasPhoto={pet.hasPhoto}
+      inputId={`photo-${pet.id}`}
+      chooseLabel={`Choose a photo of ${pet.name}`}
+    />
+  );
+}
+
+/** Generic private-photo uploader (pet photos, your profile photo). */
+export function ImageUploader({
+  endpoint,
+  hasPhoto,
+  inputId,
+  chooseLabel,
+}: {
+  endpoint: string;
+  hasPhoto: boolean;
+  inputId: string;
+  chooseLabel: string;
+}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<null | 'upload' | 'remove'>(null);
@@ -39,7 +62,7 @@ export function PhotoUploader({ pet }: { pet: PetDto }) {
           'This browser can’t open that photo. Please choose a JPG or PNG.',
         );
       }
-      const res = await fetch(`/api/v1/pets/${pet.id}/photo`, {
+      const res = await fetch(endpoint, {
         method: 'PUT',
         body: blob,
         headers: { 'content-type': 'image/jpeg' },
@@ -60,7 +83,6 @@ export function PhotoUploader({ pet }: { pet: PetDto }) {
     }
   }
 
-  if (!pet.permissions.editRecords) return null;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
@@ -69,8 +91,8 @@ export function PhotoUploader({ pet }: { pet: PetDto }) {
           type="file"
           accept="image/jpeg,image/png,image/webp,image/heic"
           className="sr-only"
-          id={`photo-${pet.id}`}
-          aria-label={`Choose a photo of ${pet.name}`}
+          id={inputId}
+          aria-label={chooseLabel}
           tabIndex={-1}
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
         />
@@ -81,9 +103,9 @@ export function PhotoUploader({ pet }: { pet: PetDto }) {
           icon={<Camera className="size-4" aria-hidden />}
           onClick={() => input.current?.click()}
         >
-          {pet.hasPhoto ? 'Change photo' : 'Add photo'}
+          {hasPhoto ? 'Change photo' : 'Add photo'}
         </Button>
-        {pet.hasPhoto && (
+        {hasPhoto && (
           <Button
             size="sm"
             variant="ghost"
@@ -91,7 +113,7 @@ export function PhotoUploader({ pet }: { pet: PetDto }) {
             icon={<Trash2 className="size-4" aria-hidden />}
             onClick={async () => {
               setBusy('remove');
-              await fetch(`/api/v1/pets/${pet.id}/photo`, { method: 'DELETE' }).catch(() => {});
+              await fetch(endpoint, { method: 'DELETE' }).catch(() => {});
               setBusy(null);
               router.refresh();
             }}

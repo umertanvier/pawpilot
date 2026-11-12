@@ -20,6 +20,11 @@ export default function AppLayout() {
       <Stack.Screen name="plan" options={{ title: 'Plan' }} />
       <Stack.Screen name="help" options={{ title: 'Help and support' }} />
       <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
+      <Stack.Screen name="pet/new" options={{ title: 'Add a pet' }} />
+      <Stack.Screen name="pet/[id]/index" options={{ title: '' }} />
+      <Stack.Screen name="pet/[id]/edit" options={{ title: 'Edit pet' }} />
+      <Stack.Screen name="contacts" options={{ title: 'Vets and contacts' }} />
+      <Stack.Screen name="contact" options={{ title: 'Contact', presentation: 'modal' }} />
     </Stack>
   );
 }

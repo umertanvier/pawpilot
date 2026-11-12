@@ -1,6 +1,6 @@
 # PawPilot — Feature Checklist & Traceability Matrix
 
-> **Status:** updated after Phase 1 · **Date:** 2026-11-12 · Maintained every milestone.
+> **Status:** updated after Phase 2 · **Date:** 2026-11-12 · Maintained every milestone.
 > This file lists **every feature and sub-feature in the master command**, each with an ID, the build phase, where it is implemented (traceability), and its status.
 
 **Status values:** `Not started` · `In progress` · `Implemented` · `Tested` · `Verified complete` · `Blocked`
@@ -14,11 +14,13 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 **After Phase 1 (2026-11-12):** 68 rows Tested · 86 Implemented (built; some wait on live Supabase or devices) · 20 In progress · 10 Blocked on owner decisions/accounts · 882 Not started (later phases) · 5 other (approval/report rows). Nothing is marked "Verified complete" yet: that needs a run against a real Supabase project and real phones.
 
+**After Phase 2 (2026-11-12):** 34 more rows moved forward — M02 pet profiles (37 of 40 rows now Tested/Implemented; the rest are per-pet sections that belong to Phases 3–6), M03 dashboard pet overview and Add-pet quick action, M26-03 profile photo, PERF-05 image optimization, and the `pets`, `contacts` and `weight_measurements` tables. PERF-12 (Sentry) is now marked Blocked until you create a Sentry account. Still nothing "Verified complete": that needs real Supabase and real phones.
+
 | Area | Checklist rows | Status |
 |---|---|---|
 | Phase 0 planning deliverables (P0) | 22 | Implemented — approved |
 | Product identity, platforms, stack rules (G, PL, ST) | 100 | Not started (1 blocked on GitHub, 1 on D-006) |
-| Feature modules M01–M26 | 784 | Not started (8 Finder items blocked on D-010) |
+| Feature modules M01–M26 | 784 | M01 mostly Tested (Phase 1) · M02 Tested/Implemented (Phase 2) · M03 partly · others Not started (8 Finder items blocked on D-010) |
 | Subscriptions, data model, security, UX, pipeline, API, performance, accessibility (SUB, DB, SEC, UX, PIPE, API, PERF, A11Y) | 190 | Not started (design-only items marked Designed/Implemented; SUB-08 blocked on D-007) |
 | Tests & phase gates (T, PH) | 20 rows (≈ 85 individual tests) | Not started |
 | **Total** | **≈ 1,094 rows** (grouped rows like DB-01…49 and SEC-01…28 expand further) | **12 blocked on owner decisions** |
@@ -210,31 +212,31 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Trace | Status |
 |---|---|---|---|---|
-| M02-01 | Create & manage multiple pets | 2 | DB pets · API §4 · T: I,E | Not started |
-| M02-02 | Pet name | 2 | | Not started |
-| M02-03 | Profile photo | 2 | pet-photos bucket | Not started |
-| M02-04 | Species | 2 | enum | Not started |
-| M02-05 | Dog/cat selection | 2 | | Not started |
-| M02-06 | Breed | 2 | searchable list + free text | Not started |
-| M02-07 | Date of birth | 2 | | Not started |
-| M02-08 | Estimated age if DOB unknown | 2 | age_is_estimated | Not started |
-| M02-09 | Sex | 2 | | Not started |
-| M02-10 | Weight | 2 | weight_measurements | Not started |
-| M02-11 | Color | 2 | | Not started |
-| M02-12 | Microchip number (optional) | 2 | | Not started |
-| M02-13 | Adoption date | 2 | | Not started |
-| M02-14 | Spayed/neutered status | 2 | | Not started |
-| M02-15 | Allergies | 2 | | Not started |
-| M02-16 | Sensitivities | 2 | | Not started |
-| M02-17 | Owner-entered medical conditions | 2 | | Not started |
-| M02-18 | Special care notes | 2 | | Not started |
-| M02-19 | Primary veterinary clinic | 2 | contacts | Not started |
-| M02-20 | Emergency veterinary clinic | 2 | contacts | Not started |
-| M02-21 | Veterinary contact details | 2 | contacts | Not started |
-| M02-22 | Insurance provider | 2 | | Not started |
-| M02-23 | Insurance policy details (optional) | 2, 6 | insurance_policies | Not started |
-| M02-24 | Custom notes | 2 | | Not started |
-| M02-25 | Per-pet dashboard | 2 | GET /pets/:id/dashboard | Not started |
+| M02-01 | Create & manage multiple pets | 2 | DB pets · API §4 · T: I,E | Tested (web E2E + API tests; mobile screen built) |
+| M02-02 | Pet name | 2 | | Tested (web E2E + API tests; mobile screen built) |
+| M02-03 | Profile photo | 2 | pet-photos bucket | Tested (re-encoded, EXIF/GPS stripped, private; camera + library on mobile) |
+| M02-04 | Species | 2 | enum | Tested (web E2E + API tests; mobile screen built) |
+| M02-05 | Dog/cat selection | 2 | | Tested (web E2E + API tests; mobile screen built) |
+| M02-06 | Breed | 2 | searchable list + free text | Tested (dog/cat suggestion list + free text) |
+| M02-07 | Date of birth | 2 | | Tested (web E2E + API tests; mobile screen built) |
+| M02-08 | Estimated age if DOB unknown | 2 | age_is_estimated | Tested (unit tests for estimated age) |
+| M02-09 | Sex | 2 | | Tested (web E2E + API tests; mobile screen built) |
+| M02-10 | Weight | 2 | weight_measurements | Tested (initial weight + weight history with trend) |
+| M02-11 | Color | 2 | | Tested (web E2E + API tests; mobile screen built) |
+| M02-12 | Microchip number (optional) | 2 | | Implemented (web + mobile; covered by API tests) |
+| M02-13 | Adoption date | 2 | | Implemented (web + mobile; covered by API tests) |
+| M02-14 | Spayed/neutered status | 2 | | Implemented (web + mobile; covered by API tests) |
+| M02-15 | Allergies | 2 | | Tested (web E2E + API tests; mobile screen built) |
+| M02-16 | Sensitivities | 2 | | Implemented (web + mobile; covered by API tests) |
+| M02-17 | Owner-entered medical conditions | 2 | | Implemented (web + mobile; covered by API tests) |
+| M02-18 | Special care notes | 2 | | Implemented (web + mobile; covered by API tests) |
+| M02-19 | Primary veterinary clinic | 2 | contacts | Tested (web E2E + API tests; mobile screen built) |
+| M02-20 | Emergency veterinary clinic | 2 | contacts | Implemented (web + mobile; covered by API tests) |
+| M02-21 | Veterinary contact details | 2 | contacts | Tested (household contacts, add inline from pet form; tap-to-call on mobile) |
+| M02-22 | Insurance provider | 2 | | Implemented (only shown to people allowed to see insurance) |
+| M02-23 | Insurance policy details (optional) | 2, 6 | insurance_policies | In progress — provider saved now; policy details arrive with Pet Wallet (Phase 6) |
+| M02-24 | Custom notes | 2 | | Implemented (web + mobile; covered by API tests) |
+| M02-25 | Per-pet dashboard | 2 | GET /pets/:id/dashboard | Implemented — the pet profile page/screen is the per-pet hub (GET /pets/:id); its sections fill in as Phases 3–6 ship |
 | M02-26 | Per-pet medical history | 4 | | Not started |
 | M02-27 | Per-pet document collection | 3 | | Not started |
 | M02-28 | Per-pet medication list | 4 | | Not started |
@@ -245,11 +247,11 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M02-33 | Per-pet care reminders | 4 | | Not started |
 | M02-34 | Per-pet caregivers & permissions | 5 | | Not started |
 | M02-35 | Per-pet health timeline | 4 | | Not started |
-| M02-36 | Add pet | 2 | | Not started |
-| M02-37 | Edit pet | 2 | | Not started |
-| M02-38 | Archive pet | 2 | | Not started |
-| M02-39 | Delete pet | 2 | | Not started |
-| M02-40 | No cross-household pet exposure | 2 | T: R, I (IDOR) | Tested (DB level) |
+| M02-36 | Add pet | 2 | | Tested (web E2E + API tests; mobile screen built) |
+| M02-37 | Edit pet | 2 | | Tested (partial edits never wipe other fields) |
+| M02-38 | Archive pet | 2 | | Tested (archive + restore; plan limit respected on restore) |
+| M02-39 | Delete pet | 2 | | Tested (owner only; must type the pet’s name; photo files removed) |
+| M02-40 | No cross-household pet exposure | 2 | T: R, I (IDOR) | Tested (DB, API and E2E: another household gets 404 for page, data and photo) |
 
 ## M03 — Main dashboard
 
@@ -257,8 +259,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 |---|---|---|---|
 | M03-01 | Polished overview dashboard | 2 | In progress |
 | M03-02 | Welcome section | 2 | Implemented |
-| M03-03 | Pet selector | 2 | Not started |
-| M03-04 | Multi-pet overview | 2 | Not started |
+| M03-03 | Pet selector | 2 | Implemented (pet cards on dashboard and My Pets open each pet; household switcher with Phase 5) |
+| M03-04 | Multi-pet overview | 2 | Tested (dashboard shows every active pet with breed, age, weight, vet) |
 | M03-05 | Today's care tasks | 5 | Not started |
 | M03-06 | Upcoming appointments | 4 | Not started |
 | M03-07 | Medication reminders | 4 | Not started |
@@ -272,8 +274,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-15 | Monthly pet expenses | 6 | Not started |
 | M03-16 | Important alerts | 3–8 | Not started |
 | M03-17 | Emergency information shortcut | 7 | Not started |
-| M03-18 | Quick actions container | 2 | Not started |
-| M03-19 | Quick action: Add pet | 2 | Not started |
+| M03-18 | Quick actions container | 2 | Implemented (shows only actions that work today) |
+| M03-19 | Quick action: Add pet | 2 | Tested |
 | M03-20 | Quick action: Upload document | 3 | Not started |
 | M03-21 | Quick action: Add medication | 4 | Not started |
 | M03-22 | Quick action: Add appointment | 4 | Not started |
@@ -1029,7 +1031,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 |---|---|---|---|
 | M26-01 | Account: name | 1 | Tested |
 | M26-02 | Account: email | 1 | Implemented |
-| M26-03 | Account: profile photo | 1 | Not started (photo upload arrives with storage in Phase 2) |
+| M26-03 | Account: profile photo | 1 | Tested (private avatars bucket; web + mobile; E2E upload) |
 | M26-04 | Account: password | 1 | Implemented — needs live Supabase to test |
 | M26-05 | Account: security | 1 | Implemented |
 | M26-06 | Account: active sessions where practical | 1/10 | In progress (sign out everywhere done; device list not offered by Supabase API) |
@@ -1141,7 +1143,7 @@ Per-table migration tracker (status updated per phase):
 | 2 | households | 1 | Tested | | 27 | insurance_policies | 6 | Not started |
 | 3 | household_members | 1 | Tested | | 28 | insurance_claims | 6 | Not started |
 | 4 | household_invitations | 5 | Not started | | 29 | claim_documents | 6 | Not started |
-| 5 | pets | 2 | Tested (core columns; contacts link in Phase 2) | | 30 | vet_estimates | 6 | Not started |
+| 5 | pets | 2 | Tested (vet links, archive, photo, plan limit) | | 30 | vet_estimates | 6 | Not started |
 | 6 | pet_permissions | 1 | Tested | | 31 | vet_estimate_items | 6 | Not started |
 | 7 | pet_documents | 3 | Not started | | 32 | vet_bill_analyses | 6 | Not started |
 | 8 | document_extractions | 3 | Not started | | 33 | estimate_comparisons | 6 | Not started |
@@ -1161,7 +1163,7 @@ Per-table migration tracker (status updated per phase):
 | 22 | task_completions | 5 | Not started | | 47 | ai_usage_logs | 3 | Not started |
 | 23 | sitter_access | 5 | Tested (table + time-window rules) | | 48 | support_requests | 1 | Tested |
 | 24 | sitter_instructions | 5 | Not started | | 49 | user_notification_preferences | 4 | Not started |
-| 25 | expenses | 6 | Not started | | + | supporting tables (contacts, weight_measurements, document_chunks, reminder_occurrences, …) | per feature | Not started |
+| 25 | expenses | 6 | Not started | | + | supporting tables: contacts, weight_measurements (Phase 2) · document_chunks, reminder_occurrences, … (later) | per feature | contacts + weight_measurements Tested; others Not started |
 
 ## SEC — Security & privacy (§22)
 Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; household access; pet access; roles; private buckets; signed URLs; server-side authz; server-side AI; input validation; file type validation; file size limits; rate limiting; secure invitations; expiring sitter access; immediate revocation; secure share links; share-link expiration; audit logging; subscription verification; account deletion workflow; data export; IDOR protection; prompt-injection protection; malicious uploads; no secrets in frontend; no keys in GitHub; no sensitive data in logs; secure env vars). Plus:
@@ -1296,14 +1298,14 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | PERF-02 | Efficient queries | 1+ | Implemented |
 | PERF-03 | Pagination | 1+ | Not started |
 | PERF-04 | Lazy loading where useful | 2+ | Not started |
-| PERF-05 | Image optimization | 2 | Not started |
+| PERF-05 | Image optimization | 2 | Tested (photos shrunk on device, re-encoded to 1024px + 256px thumbnail on server) |
 | PERF-06 | File upload progress | 3 | Not started |
 | PERF-07 | Caching where appropriate | 2+ | Not started |
 | PERF-08 | Retry handling | 3 | Not started |
 | PERF-09 | Graceful API failure states | 1+ | Tested |
 | PERF-10 | Background document processing | 3 | Not started |
 | PERF-11 | Notification deduplication | 4 | Not started |
-| PERF-12 | Monitoring & error reporting (Sentry) | 1 | Not started — needs Sentry account (moved to Phase 2) |
+| PERF-12 | Monitoring & error reporting (Sentry) | 1 | Blocked — needs a Sentry account (owner step; see SERVICES_AND_COSTS) |
 | PERF-13 | Database backup strategy | 11 | Not started |
 | PERF-14 | Environment separation | 1 | Implemented |
 | PERF-15 | No sacrifice of correctness/privacy for performance | all | Not started |
@@ -1348,7 +1350,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | ID | Gate | Status |
 |---|---|---|
 | PH-00 | Phase 0 plan approved by owner | Approved by owner ("start building") |
-| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1 milestone report delivered — awaiting owner review |
+| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1 and Phase 2 milestone reports delivered — Phase 2 awaiting owner review |
 | PH-12 | Verify store & payment policies before launch | Not started |
 | PH-13 | Fix all critical & high-priority issues (Phase 10) | Not started |
 | PH-14 | Phase 11 launch prep items (prod DB, env vars, web deploy, domain, builds, icons, splash, screenshots, store descriptions, privacy policy, terms, support info, App Store prep, Google Play prep, monitoring, backups, incident response) | Not started |

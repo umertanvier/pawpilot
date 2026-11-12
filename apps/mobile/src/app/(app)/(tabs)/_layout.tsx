@@ -1,7 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useColors } from '@/theme';
 
-/** Phase 1 tabs. Pets, Inbox and Calendar tabs are added as those features ship. */
+/** Tabs. Inbox and Calendar tabs are added as those features ship. */
 export default function TabsLayout() {
   const c = useColors();
   return (
@@ -14,6 +14,13 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="pets">
+        <NativeTabs.Trigger.Label>My Pets</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'pawprint', selected: 'pawprint.fill' }}
+          md="pets"
+        />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
