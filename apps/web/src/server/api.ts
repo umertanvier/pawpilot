@@ -41,7 +41,16 @@ export function apiRoute<B = undefined>(
       const hasBearer = (req.headers.get('authorization') ?? '').toLowerCase().startsWith('bearer ');
       if (isMutation && !hasBearer) assertSameOrigin(req);
 
-      const auth = opts.auth === 'none' ? null : await getAuth(req);
+      let auth: AuthContext | null = null;
+      if (opts.auth === 'optional') {
+        // Optional sign-in must never block a public action (e.g. contacting support).
+        auth = await getAuth(req).catch((e) => {
+          if (e instanceof AppError && e.code === 'NOT_CONFIGURED') return null;
+          throw e;
+        });
+      } else if (opts.auth === 'required') {
+        auth = await getAuth(req);
+      }
       if (opts.auth === 'required' && !auth) throw new AppError('UNAUTHENTICATED');
 
       if (opts.rateLimit) {
