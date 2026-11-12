@@ -26,6 +26,8 @@ import { TextField } from '@/components/ui/text-field';
 import { errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { petsApi, uploadPetPhoto, useLoad } from '@/lib/pets';
+import { docsApi } from '@/lib/documents';
+import { DocRow } from '@/components/doc-ui';
 import { useForm } from '@/lib/use-form';
 import { radius, useColors } from '@/theme';
 
@@ -92,6 +94,13 @@ export default function PetScreen() {
     async () => (pet.data?.permissions.viewHealth ? petsApi.weights(id) : []),
     [id, pet.data?.permissions.viewHealth],
   );
+  const docs = useLoad(
+    async () =>
+      pet.data?.permissions.viewDocuments
+        ? docsApi.list({ petId: id, pageSize: 5, sort: 'document_date' })
+        : null,
+    [id, pet.data?.permissions.viewDocuments],
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -99,7 +108,8 @@ export default function PetScreen() {
   useFocusEffect(
     useCallback(() => {
       void pet.reload();
-    }, [pet.reload]),
+      void docs.reload();
+    }, [pet.reload, docs.reload]),
   );
   const unit = me?.weightUnit ?? 'lb';
   const today = todayIn(me?.timezone ?? 'America/New_York');
@@ -394,6 +404,29 @@ export default function PetScreen() {
             ) : null}
           </Card>
         </>
+      ) : null}
+
+      {docs.data ? (
+        <Card>
+          <Text variant="h3">Documents</Text>
+          {docs.data.data.length === 0 ? (
+            <Text tone="muted">Vet paperwork for {p.name} will appear here.</Text>
+          ) : null}
+          {docs.data.data.map((d) => (
+            <DocRow
+              key={d.id}
+              doc={d}
+              onPress={() => router.push({ pathname: '/document/[id]', params: { id: d.id } })}
+            />
+          ))}
+          {p.permissions.manageDocuments ? (
+            <Button
+              title="Add a document"
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/add-document', params: { petId: p.id } })}
+            />
+          ) : null}
+        </Card>
       ) : null}
 
       {p.permissions.delete ? (

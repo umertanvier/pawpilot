@@ -14,7 +14,7 @@ const STEPS = [
   { key: 'account', title: 'Create your account and household', available: true },
   { key: 'how_it_works', title: 'Learn how PawPilot works', available: true },
   { key: 'add_pet', title: 'Add your first pet', available: true },
-  { key: 'upload_records', title: 'Upload existing records', available: false },
+  { key: 'upload_records', title: 'Upload existing records', available: true },
   { key: 'set_reminders', title: 'Set up basic reminders', available: false },
   { key: 'invite_members', title: 'Invite household members', available: false },
 ];
@@ -72,6 +72,13 @@ export function OnboardingList({ state }: { state: Record<string, unknown> }) {
                 </Text>
               ) : null}
             </View>
+            {!d && s.key === 'upload_records' ? (
+              <Button
+                title="Add a document"
+                variant="secondary"
+                onPress={() => router.push('/add-document')}
+              />
+            ) : null}
             {!d && s.key === 'add_pet' ? (
               <Button
                 title="Add a pet"

@@ -25,6 +25,15 @@ export default function AppLayout() {
       <Stack.Screen name="pet/[id]/edit" options={{ title: 'Edit pet' }} />
       <Stack.Screen name="contacts" options={{ title: 'Vets and contacts' }} />
       <Stack.Screen name="contact" options={{ title: 'Contact', presentation: 'modal' }} />
+      <Stack.Screen
+        name="add-document"
+        options={{ title: 'Add documents', presentation: 'modal' }}
+      />
+      <Stack.Screen name="scan" options={{ title: 'Scan pages' }} />
+      <Stack.Screen name="document/[id]/index" options={{ title: '' }} />
+      <Stack.Screen name="document/[id]/review" options={{ title: 'Review' }} />
+      <Stack.Screen name="document/[id]/compare/[dupId]" options={{ title: 'Compare' }} />
+      <Stack.Screen name="document-history" options={{ title: 'Upload history' }} />
     </Stack>
   );
 }

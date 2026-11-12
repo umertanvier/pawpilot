@@ -1,10 +1,17 @@
-import { PLANS, SAFETY_COPY, todayIn, type PetDto } from '@pawpilot/shared';
+import {
+  PLANS,
+  SAFETY_COPY,
+  todayIn,
+  type DocumentListItemDto,
+  type PetDto,
+} from '@pawpilot/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { PawPrint } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OnboardingList } from '@/components/onboarding-list';
+import { DocRow } from '@/components/doc-ui';
 import { PetRow } from '@/components/pet-row';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -30,7 +37,14 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
   const dash = useLoad(() =>
-    api<{ pets: PetDto[]; canAddPet: boolean; petLimit: number }>('/dashboard'),
+    api<{
+      pets: PetDto[];
+      canAddPet: boolean;
+      petLimit: number;
+      recentDocuments: DocumentListItemDto[];
+      documentsToReview: number;
+      canUploadDocuments: boolean;
+    }>('/dashboard'),
   );
   const reloadDash = dash.reload;
   useFocusEffect(
@@ -70,6 +84,34 @@ export default function Home() {
       </View>
       {me.deletionScheduledAt ? <DeletionNotice at={me.deletionScheduledAt} /> : null}
       <OnboardingList state={me.onboarding} />
+      {dash.data && dash.data.documentsToReview > 0 ? (
+        <View style={{ gap: 8 }}>
+          <Alert
+            tone="warning"
+            title={`${dash.data.documentsToReview} document${dash.data.documentsToReview === 1 ? '' : 's'} ready to review`}
+            message="PawPilot read your paperwork — check the details before they’re saved."
+          />
+          <Button title="Review now" variant="secondary" onPress={() => router.push('/inbox')} />
+        </View>
+      ) : null}
+      {dash.data?.canUploadDocuments ? (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Button
+              title="Add a document"
+              variant="secondary"
+              onPress={() => router.push('/add-document')}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button
+              title="Ask the assistant"
+              variant="secondary"
+              onPress={() => router.push('/assistant')}
+            />
+          </View>
+        </View>
+      ) : null}
       <View style={{ gap: 12 }}>
         <View
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
@@ -132,6 +174,23 @@ export default function Home() {
           />
         ) : null}
       </View>
+      {dash.data && dash.data.recentDocuments.length > 0 ? (
+        <View style={{ gap: 10 }}>
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+          >
+            <Text variant="h2">Recent documents</Text>
+            <Button title="Inbox" variant="ghost" onPress={() => router.push('/inbox')} />
+          </View>
+          {dash.data.recentDocuments.map((d) => (
+            <DocRow
+              key={d.id}
+              doc={d}
+              onPress={() => router.push({ pathname: '/document/[id]', params: { id: d.id } })}
+            />
+          ))}
+        </View>
+      ) : null}
       <Card>
         <Text variant="h3">{h.name}</Text>
         <Text tone="muted">
