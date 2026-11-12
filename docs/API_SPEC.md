@@ -1,0 +1,296 @@
+# PawPilot — API Specification (v1)
+
+> **Status:** Phase 0 draft for owner review · **Date:** 2026-11-12
+> One REST API (`/api/v1`) served by the Next.js app, used by the website, iOS and Android apps. Background work runs in Supabase Edge Functions (listed in §20). Request/response schemas are defined once as Zod schemas in `packages/shared/src/schemas/*` and exported as an OpenAPI 3.1 document (`/api/v1/openapi.json`, generated in Phase 1).
+
+---
+
+## 0. Plain-English summary
+An API is the set of "doors" the apps knock on to read or change data. Every door checks: *Who are you?* (login token), *Are you allowed?* (household/pet permission), *Does your plan include this?* (subscription), and *Is the request well-formed?* (validation). Every change worth remembering is written to the activity log.
+
+---
+
+## 1. Conventions
+
+### 1.1 Auth
+- Web: Supabase session cookie (HTTP-only). Mobile: `Authorization: Bearer <access_token>`.
+- Public endpoints (no auth) are marked **[public]**; share-link endpoints are marked **[token]**.
+- Sensitive endpoints marked **[reauth]** require `last_reauth_at` within 10 minutes → otherwise `403 REAUTH_REQUIRED`.
+
+### 1.2 Permission notation
+`perm:view_health(pet)` = `pp_has_pet_perm(pet_id,'view_health')`. `owner(hh)` = caller is household owner. `member(hh)` = active member. `plan:feature` = server-side entitlement check (`402 PLAN_REQUIRED` with upgrade info). `quota:metric` = monthly usage reserve (`429 QUOTA_EXCEEDED` with reset date).
+
+### 1.3 Request & response format
+- JSON, UTF-8, camelCase in API (snake_case in DB; mapping in repositories).
+- Dates: `YYYY-MM-DD`; instants: ISO 8601 UTC; local times `HH:mm` + `timezone` (IANA).
+- Money: `{ amountCents: number, currency: "USD" }`.
+- Success: `200` (read/update), `201` (create, with `Location`), `202` (accepted async job), `204` (delete).
+- Envelope for lists: `{ data: T[], nextCursor: string|null }`.
+
+### 1.4 Errors (consistent shape)
+```json
+{ "error": { "code": "VALIDATION_FAILED", "message": "Please enter a date in the past.", "fields": { "administeredOn": "Must not be in the future" }, "requestId": "req_..." } }
+```
+Codes: `UNAUTHENTICATED` 401 · `REAUTH_REQUIRED` 403 · `FORBIDDEN` 403 (only for actions on resources the user can see) · `NOT_FOUND` 404 (also returned when the resource exists in another household — avoids leaking existence) · `VALIDATION_FAILED` 422 · `CONFLICT` 409 · `PLAN_REQUIRED` 402 · `QUOTA_EXCEEDED` 429 · `RATE_LIMITED` 429 (+ `Retry-After`) · `PAYLOAD_TOO_LARGE` 413 · `UNSUPPORTED_MEDIA_TYPE` 415 · `UPSTREAM_UNAVAILABLE` 503 · `INTERNAL` 500. Messages are plain English, safe to show users.
+
+### 1.5 Pagination, filtering, sorting
+`?limit=25` (max 100) `&cursor=<opaque>` keyset pagination · `?sort=-date` (allow-listed fields) · filters as query params (`petId`, `type`, `from`, `to`, `status`, `q`).
+
+### 1.6 Rate limits (defaults; configurable)
+| Group | Limit |
+|---|---|
+| Auth-sensitive (`/auth/*`, invites accept, reauth) | see SECURITY_PLAN §2 |
+| General authenticated API | 300 req / min / user |
+| Uploads (intents) | 60 / hour / user |
+| AI endpoints | 10 / min / user, plus monthly plan quota |
+| Share-link views [token] | 60 / hour / link, 300 / hour / IP |
+| Support form [public] | 5 / hour / IP |
+
+### 1.7 Idempotency & concurrency
+- Mutations accept `Idempotency-Key` header (stored 24 h) — required for uploads complete, dose logging, task completion, purchases sync.
+- Updates accept `If-Match: <updatedAt>`; mismatch → `409 CONFLICT` ("Someone else changed this — review and try again").
+
+### 1.8 Audit
+Endpoints marked **[audit:action]** write an `audit_logs` entry in the same transaction.
+
+---
+
+## 2. Account & auth (M01, M26)
+| Method & path | Purpose | Rules |
+|---|---|---|
+| `POST /auth/signup` [public] | Email registration (wraps Supabase; sends verification) | rate-limited; generic responses |
+| `POST /auth/resend-verification` [public] | Resend email | rate-limited |
+| `POST /auth/password/forgot` [public] | Start reset | generic response |
+| `POST /auth/password/reset` [token] | Complete reset | token from email |
+| `POST /auth/reauth` | Re-authenticate (password / OTP / OAuth result) | sets `last_reauth_at` [audit:account.reauth] |
+| `POST /auth/signout-all` | Revoke all sessions | [audit:account.signout_all] |
+| `GET /me` | Profile, households, memberships, onboarding state, plan summary | |
+| `PATCH /me` | Update name, display name, timezone, units, ZIP | |
+| `POST /me/avatar/upload-intent` · `POST /me/avatar/complete` | Profile photo | image only |
+| `PATCH /me/email` [reauth] | Change email (verification to new address) | [audit:account.email_changed] |
+| `PATCH /me/password` [reauth] | Change password | [audit] |
+| `GET /me/sessions` · `DELETE /me/sessions/:id` | Active sessions where practical | |
+| `GET /me/privacy` · `PATCH /me/privacy` | AI consent, marketing opt-in, analytics opt-in | |
+| `GET /me/onboarding` · `PATCH /me/onboarding` | Step status, skip/dismiss | |
+| `POST /me/export` [reauth] | Start full data export (202, job id) | [audit:account.export_requested] |
+| `GET /me/export/:jobId` | Status + signed download URL | |
+| `POST /me/deletion` [reauth] | Request account deletion with household decisions | 202 [audit] |
+| `DELETE /me/deletion` | Cancel during grace period | |
+
+## 3. Households, members, invitations, permissions (M09)
+| Method & path | Purpose | Rules |
+|---|---|---|
+| `POST /households` | Create household | verified email |
+| `GET /households/:hid` · `PATCH /households/:hid` | View / rename / timezone | member / owner |
+| `POST /households/:hid/transfer-ownership` [reauth] | Transfer to another member | owner [audit] |
+| `GET /households/:hid/members` | List members + roles | member |
+| `PATCH /households/:hid/members/:mid` | Change role/template | owner [audit:member.role_changed] |
+| `DELETE /households/:hid/members/:mid` | Remove member | owner [audit:member.removed] |
+| `POST /households/:hid/leave` | Leave household (non-owner) | [audit] |
+| `GET /households/:hid/members/:mid/permissions` | Per-pet permission flags | owner or self |
+| `PUT /households/:hid/members/:mid/permissions` | Replace per-pet flags | owner [audit:permissions.changed] |
+| `POST /households/:hid/invitations` | Invite by email (role, pets, flags, sitter window) | owner or `can_invite`; plan member limit [audit:member.invited] |
+| `GET /households/:hid/invitations` | List pending/expired | owner/inviter |
+| `POST /households/:hid/invitations/:iid/resend` | Resend email | rate-limited |
+| `DELETE /households/:hid/invitations/:iid` | Revoke | [audit:invitation.revoked] |
+| `GET /invitations/preview?token=` [token] | Show household name/inviter before accepting | no sensitive data |
+| `POST /invitations/accept` | Accept (token in body) | email must match; not expired [audit:member.joined] |
+| `POST /invitations/decline` | Decline | |
+| `GET /households/:hid/responsibility-matrix?petId=` | Matrix data (M16) | member; Family plan for full matrix |
+| `GET /households/:hid/activity` | Audit trail feed (M22), filters: pet, actor, action, from/to | permission-filtered |
+
+## 4. Pets & contacts (M02)
+| Method & path | Purpose | Rules |
+|---|---|---|
+| `GET /pets?householdId=&includeArchived=` | List accessible pets | RLS |
+| `POST /pets` | Create pet | owner/family; plan:max_pets [audit:pet.created] |
+| `GET /pets/:id` | Pet profile | perm:view |
+| `PATCH /pets/:id` | Edit profile | perm:edit_records [audit:pet.updated] |
+| `POST /pets/:id/photo/upload-intent` · `/photo/complete` | Profile photo | |
+| `POST /pets/:id/archive` · `POST /pets/:id/unarchive` | Archive/restore | owner [audit] |
+| `DELETE /pets/:id` | Delete permanently (body: `confirmName`) | owner [audit:pet.deleted] |
+| `GET /pets/:id/dashboard` | Per-pet dashboard aggregate | perm:view (sections filtered by perms) |
+| `GET /pets/:id/weights` · `POST` · `PATCH /weights/:wid` · `DELETE` | Weight history | |
+| `GET /contacts?kind=` · `POST /contacts` · `PATCH /contacts/:id` · `DELETE /contacts/:id` | Vets, emergency vets, pharmacies, insurers, people | member (view) / edit_records |
+
+## 5. Dashboard (M03)
+| `GET /dashboard?householdId=&petId=` | Aggregated: today's tasks, upcoming appointments, med reminders, vaccines due, preventive due, overdue, recent docs, recent visits, caregiver activity, assigned-to-me, monthly expenses (if perm), alerts, onboarding card | Only sections with data + perms; no placeholders |
+
+## 6. Documents — Care Inbox (M04)
+| Method & path | Purpose | Rules |
+|---|---|---|
+| `POST /documents/upload-intents` | Body: `{filename, mimeType, sizeBytes, petId?, source}` → `{documentId, uploadUrl, uploadToken, expiresAt}` | perm:manage_documents; quota:storage; type/size checks |
+| `POST /documents/:id/complete` | Verify object, hash, duplicates → `{status:'queued', duplicates:[...]}` | Idempotency-Key [audit:document.uploaded] |
+| `GET /documents` | List/search; filters `petId,type,status,from,to,q,archived`; sort `-createdAt,documentDate,title` | perm:view_documents |
+| `GET /documents/:id` | Metadata + status + latest extraction summary | |
+| `GET /documents/:id/file?variant=original|thumbnail` | Returns `{url, expiresIn:300}` signed URL | perm:view_documents |
+| `GET /documents/:id/download` | Same, with `Content-Disposition: attachment` | |
+| `PATCH /documents/:id` | Rename, set type, assign pet(s), tags | manage_documents [audit:document.edited] |
+| `POST /documents/:id/archive` · `/unarchive` | | [audit] |
+| `DELETE /documents/:id` | Delete (never automatic) | manage_documents [audit:document.deleted] |
+| `POST /documents/:id/cancel` | Cancel processing | |
+| `POST /documents/:id/reprocess` | Retry failed/new version | quota:ai_extractions |
+| `GET /documents/:id/duplicates` | Potential matches | |
+| `POST /documents/:id/duplicates/:dupId/resolve` | `{resolution:'kept_both'|'removed_new'|'removed_existing'|'dismissed'}` | removal requires explicit choice [audit] |
+| `GET /documents/:id/extraction` | Latest extraction with per-field value, verbatim text, page, confidence, needsReview, reviewState | |
+| `POST /documents/:id/extraction/review` | Batch field actions `[{fieldPath, action:'confirm'|'correct'|'reject', value?}]` | edit_records [audit:extraction.reviewed] |
+| `POST /documents/:id/extraction/confirm` | Create records from confirmed fields (atomic RPC); returns created record IDs; only confirmed fields used | edit_records [audit:extraction.confirmed] |
+| `GET /documents/uploads/history` | Upload history (who/when/status) | |
+
+## 7. AI Assistant (M05)
+| Method & path | Purpose | Rules |
+|---|---|---|
+| `GET /assistant/conversations` · `POST /assistant/conversations` (`{petId?}`) | List / start | own only |
+| `GET /assistant/conversations/:cid` · `DELETE` | Read / delete | own only |
+| `POST /assistant/conversations/:cid/messages` | Ask; **streams** answer (SSE). Response final event: `{answer, citations:[{type,id,title,deepLink,provenance}], uncertainty, emergency:boolean, safetyNotice?}` | quota:ai_messages; rate-limited; evidence restricted to caller's permissions |
+
+## 8. Health records & timeline (M06)
+| `GET /pets/:id/timeline?types=&from=&to=&q=&provenance=` | Unified chronological timeline (records, vaccines, meds start/stop, weights, visits, documents) | perm:view_health |
+| `POST /pets/:id/health-records` · `GET /health-records/:rid` · `PATCH` · `DELETE` | CRUD | edit_records [audit] |
+| `GET /health-records/:rid/revisions` | Edit history | |
+| `POST /pets/:id/timeline/export` | `{format:'pdf'|'csv', filters}` → 202 report job | plan:reports |
+
+## 9. Medications & adherence (M07, M17)
+| Method & path | Purpose |
+|---|---|
+| `GET /pets/:id/medications?status=` · `POST /pets/:id/medications` | List / create (dosage & frequency stored verbatim) |
+| `GET /medications/:mid` · `PATCH` · `DELETE` | Detail / edit / delete-mistake |
+| `POST /medications/:mid/discontinue` | `{reason?}` [audit] |
+| `PUT /medications/:mid/schedule` | `{timesOfDay[], rrule, timezone, startsOn, endsOn, assignedMemberIds[], leadMinutes[]}` (plan: multiple daily times → Plus) |
+| `GET /medications/upcoming?householdId=&from=&to=` | Upcoming doses (occurrences) |
+| `POST /occurrences/:oid/administration` | `{status:'given'|'skipped', administeredAt?, note?, skipReason?}` — perm:complete_tasks; Idempotency-Key [audit:medication.dose_logged] |
+| `POST /medications/:mid/logs` | Ad-hoc dose log (not tied to a reminder) |
+| `GET /medications/:mid/history` | Logs + occurrences |
+| `POST /medications/:mid/refills` · `GET` | Refill events |
+| `GET /pets/:id/adherence?from=&to=&medicationId=` | Adherence history rows: `{scheduledFor, reminderStatus, deliveryStatus, administration:{status,by,at}|null, label}` — label never says "not given" for unanswered |
+| `POST /pets/:id/adherence/export` | PDF/CSV |
+
+## 10. Vaccinations & preventive care (M08)
+| `GET /pets/:id/vaccinations` · `POST` · `PATCH /vaccinations/:vid` · `DELETE` | `nextDueOn` accepted only with `nextDueProvenance` ∈ {owner_entered, document_confirmed} |
+| `GET /pets/:id/preventive-care` · `POST` · `PATCH /preventive-care/:id` · `DELETE` | Owner-chosen recurrence |
+| `POST /preventive-care/:id/complete` | Mark done (creates history + next occurrence) |
+| `GET /pets/:id/preventive-care/history` | |
+
+## 11. Appointments, calendar, reminders (M11)
+| `GET /calendar?householdId=&from=&to=&petIds=&memberIds=&types=&status=` | Unified feed (expanded recurrences in requested tz) |
+| `POST /appointments` · `GET/PATCH/DELETE /appointments/:id` · `POST /appointments/:id/cancel` · `/complete` | [audit:appointment.*] |
+| `POST /calendar-events` · `PATCH /calendar-events/:id?scope=this|following|all&occurrence=` · `DELETE ...?scope=` | Recurring edits |
+| `GET /reminders?petId=` · `POST /reminders` · `PATCH /reminders/:id` · `DELETE` | Custom reminders [audit:reminder.*] |
+| `POST /occurrences/:oid/snooze` | `{minutes}` |
+| `POST /occurrences/:oid/acknowledge` | Mark seen (distinct from administration) |
+| `POST /calendar/feeds` · `GET` · `DELETE /calendar/feeds/:id` | Private ICS subscription URL (revocable) |
+| `GET /ics/:token.ics` [token] | ICS feed (rate-limited) |
+
+## 12. Notifications (M25)
+| `GET /notifications?unread=&category=&cursor=` · `POST /notifications/read` (`{ids}|{all:true}`) · `POST /notifications/:id/archive` |
+| `GET /notification-preferences` · `PUT /notification-preferences` | channels per category, quiet hours, timezone, defaults |
+| `POST /push-tokens` · `DELETE /push-tokens/:id` | Register/unregister device |
+
+## 13. Tasks, sitter mode, handover (M09, M10, M16, M18)
+| Method & path | Purpose |
+|---|---|
+| `GET /tasks?householdId=&petId=&assignee=me|:mid&status=` · `POST /tasks` · `PATCH /tasks/:id` · `DELETE` | Care tasks (feeding, meds, grooming, appointments, custom; due date, recurrence, instructions, photo proof flag) |
+| `PUT /tasks/:id/assignees` | `{memberIds[]}` [audit] |
+| `POST /tasks/:id/occurrences/:oid/complete` | `{status:'completed'|'skipped', note?, photoUploadToken?}` [audit:task.completed] |
+| `POST /tasks/:id/photo/upload-intent` | Photo proof |
+| `POST /households/:hid/sitter-access` | Create: `{sitterEmail, petIds[], startsAt, expiresAt, visibleSections, instructionsPerPet[], tasks[]}` → invitation + access — plan:sitter_mode [audit:sitter.created] |
+| `GET /households/:hid/sitter-access` · `GET /sitter-access/:id` · `PATCH` | Review |
+| `POST /sitter-access/:id/revoke` | Immediate [audit:sitter.revoked] |
+| `GET /sitter/home` | Sitter's simple view (only within window): pets, photos, feeding, meds, today's tasks, emergency info, vets, owner contacts |
+| `POST /handover-reports` · `GET/PATCH/DELETE /handover-reports/:id` · `POST /handover-reports/:id/render` (PDF) · `POST /handover-reports/:id/share` | M18 |
+
+## 14. Pet Wallet: expenses, insurance, claims, forecast (M12, M19)
+| Method & path | Purpose |
+|---|---|
+| `GET /expenses?householdId=&petId=&categoryId=&kind=&from=&to=&q=` · `POST` · `PATCH /expenses/:id` · `DELETE` | perm:view/manage_expenses; plan:expenses |
+| `GET /expense-categories` · `POST` · `PATCH` · `DELETE` (custom only) | |
+| `GET /wallet/summary?householdId=&from=&to=&groupBy=month|year|category|pet` | Totals; actual vs estimated separated |
+| `POST /wallet/reports` | `{format:'pdf'|'csv', range, filters}` → report job |
+| `GET /pets/:id/insurance-policies` · `POST` · `PATCH /insurance-policies/:id` · `DELETE` | perm:view_insurance; plan:insurance |
+| `GET /insurance-claims?petId=&status=` · `POST` · `PATCH /insurance-claims/:id` · `DELETE` | manual status tracking |
+| `PUT /insurance-claims/:id/documents` | `[{documentId, role, sortOrder, checklistDone}]` |
+| `POST /insurance-claims/:id/pack` | Generate claim pack PDF (cover, checklist, index, merged docs) → report job [audit:claim.pack_generated] |
+| `GET /forecasts?petId=` · `POST` · `PATCH /forecasts/:id` · `DELETE` · `PUT /forecasts/:id/items` | M19 |
+| `GET /forecasts/:id/projection?months=12` | Monthly/yearly estimate + actual comparison; response flags `isEstimate:true` |
+
+## 15. Vet Bill Rescue (M24)
+| Method & path | Purpose |
+|---|---|
+| `GET /vet-bills/overview?householdId=&petId=` | Dashboard: cases, pending reviews, applications, cost history |
+| `POST /vet-estimates` | Create from uploaded document (`documentId`) or manual entry |
+| `GET /vet-estimates/:id` · `PATCH` · `DELETE` | Items + confirmation state |
+| `PUT /vet-estimates/:id/items` · `POST /vet-estimates/:id/confirm` | Human confirmation required before analysis/comparison |
+| `POST /vet-estimates/:id/explain` | AI plain-English explanation (quota:ai_messages) → stored `vet_bill_analyses`; safety filtered |
+| `POST /vet-estimates/:id/compare-invoice` | `{finalInvoiceId}` estimate vs invoice differences |
+| `POST /estimate-comparisons` · `GET /estimate-comparisons/:id` · `DELETE` | Side-by-side of 2–4 confirmed estimates; response always includes `notMedicalEquivalenceNotice` |
+| `POST /vet-question-lists` (`{contextType, contextId}`) · `GET/PATCH/DELETE /vet-question-lists/:id` · `POST /:id/export` | Question generator (AI, neutral tone) + owner edits |
+| `GET /assistance/programs?zip=&types=&species=&q=` | Verified directory results for ZIP (national + state + local by service area), each with `lastVerifiedAt`, `sourceUrls`, availability notice |
+| `GET /assistance/programs/:id` | Detail |
+| `POST /assistance/programs/:id/report-issue` | User reports outdated info → admin queue |
+| `GET /assistance-applications` · `POST` · `PATCH /assistance-applications/:id` · `DELETE` | Organizer: status, dates, checklist, contacts, notes, follow-up reminder |
+| `PUT /assistance-applications/:id/documents` | Attach invoices/medical docs |
+| `POST /assistance-applications/:id/pack` | Export application pack PDF (never auto-sent) |
+| `GET /vet-cost-cases` · `POST` · `PATCH /vet-cost-cases/:id` | Financial planning: estimated, billed, reimbursement (owner-entered), assistance received, out-of-pocket |
+
+## 16. Reports & sharing (M13, M14, M15, M18, M23)
+| Method & path | Purpose |
+|---|---|
+| `POST /vet-visit-preps` (`{petId, appointmentId?}`) · `GET/PATCH /vet-visit-preps/:id` | Builds draft sections from data; owner edits/removes |
+| `POST /vet-visit-preps/:id/render` | PDF |
+| `GET /pets/:id/health-passport` · `PUT` | Section/document selection |
+| `POST /pets/:id/health-passport/render` | PDF |
+| `GET /pets/:id/emergency-card` · `PUT` | Card content & options; includes `lastUpdatedAt` |
+| `POST /pets/:id/emergency-card/render?format=pdf|png` | Download |
+| `GET /emergency-cards/offline-bundle` | Mobile: all accessible cards + sitter instructions (encrypted client-side) |
+| `GET /pets/:id/lost-pet-pack` · `PUT` · `POST /render` | Flyer PDF |
+| `POST /share-links` [reauth for lost_pet_pack] | `{kind, subjectId, expiresAt, passcode?, allowDownloads, documentIds[]}` → `{url (shown once), id}` [audit:share.created] |
+| `GET /share-links?kind=&active=` · `POST /share-links/:id/revoke` · `POST /share-links/:id/refresh-snapshot` | Management [audit:share.revoked] |
+| `GET /s/:token` [token] (web page) · `POST /s/:token/unlock` (passcode) · `GET /s/:token/files/:docId` | Public viewer — snapshot only, signed URLs ≤ 300 s, logs access |
+| `GET /reports/:id` | Status + signed download URL for any generated report |
+
+## 17. Checklists (M20)
+| `GET /pets/:id/checklists` · `POST /pets/:id/checklists` (`{lifeStage}`) · `PATCH /checklist-items/:id` (`completed, note, hidden`) · `POST /checklist-items/:id/reminder` · `GET /pets/:id/checklists/:cid/progress` |
+
+## 18. Search (M21)
+| `GET /search?q=&petId=&types=&from=&to=&categories=&limit=` | Keyword + semantic, permission-filtered; results `{type, id, title, snippet(highlighted), petId, date, deepLink}` |
+| `POST /search/natural` | `{query}` → AI translates to filters (quota:ai_messages, cheap model) → returns `{interpretedFilters, results}` so users see how it was understood |
+
+## 19. Subscriptions & usage (M26, §20 of master command)
+| Method & path | Purpose |
+|---|---|
+| `GET /plans` [public] | Plan definitions (prices from store/provider, limits, features) |
+| `GET /households/:hid/subscription` | Current plan, status, renewal, entitlements, store, management URL |
+| `GET /households/:hid/usage` | Pets, members, storage, AI extractions/messages used vs limits, reset date |
+| `POST /billing/web/checkout` | Create web checkout session (provider per D-006) — owner only |
+| `POST /billing/web/portal` | Manage/cancel/update payment method (web) |
+| `POST /billing/sync` | Mobile after purchase/restore: server fetches RevenueCat customer info and updates entitlements (never trusts client claims) |
+| `POST /webhooks/revenuecat` (Edge Function) | Verified by Authorization header secret; idempotent by event id |
+| `POST /webhooks/billing` (Edge Function) | Paddle/Stripe signature verification (if web billing not routed through RevenueCat) |
+
+## 20. Support & public (M26, website)
+| `POST /support/requests` [public or auth] | Contact, bug report, feedback (optional screenshot) |
+| `GET /help/articles` · `GET /help/articles/:slug` [public] | Help center/FAQ (MDX content in repo) |
+
+## 21. Admin (internal, `app_admins` only, MFA required)
+| `GET/POST/PATCH /admin/assistance-programs` · `POST /admin/assistance-programs/:id/verify` | Directory curation with source URLs + verified date |
+| `GET /admin/assistance-reports` | User-reported issues |
+| `GET/POST/PATCH /admin/checklist-templates` | Life-stage template content |
+| `GET /admin/metrics/ai-cost` | Spend dashboard |
+
+## 22. Background jobs (Supabase Edge Functions + pg_cron)
+| Function | Trigger | Job |
+|---|---|---|
+| `process-document` | pgmq queue (cron every 30 s + enqueue ping) | validation → AI classify → extract → validate → store → notify |
+| `materialize-occurrences` | cron hourly | expand reminders 14 days ahead (DST-safe) |
+| `dispatch-notifications` | cron every minute | due occurrences → notifications → push/email with dedupe, quiet hours, snooze |
+| `push-receipts` | cron every 15 min | fetch Expo receipts → delivery status; invalidate dead tokens |
+| `mark-unanswered` | cron every 5 min | occurrences past window → `unanswered` + single follow-up |
+| `expire-access` | cron every 5 min | sitter windows ended, invitations expired, share links expired → status + audit + notifications |
+| `generate-report` | queue | PDF/CSV/ZIP builds (reports, packs, exports) |
+| `purge-deleted` | cron daily | account deletions past grace, storage objects of deleted rows, expired reports |
+| `revenuecat-webhook`, `billing-webhook` | HTTP | entitlement sync |
+| `embed-chunks` | queue | embeddings for confirmed/extracted text |
+| `refill-and-renewal-scan` | cron daily | refill due, insurance renewal, assistance follow-ups reminders |
+
+## 23. Versioning
+Breaking changes → `/api/v2`. Mobile apps send `X-App-Version`; server can return `426 UPGRADE_REQUIRED` with store link when a minimum version is enforced.
