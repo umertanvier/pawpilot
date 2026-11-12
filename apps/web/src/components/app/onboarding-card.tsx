@@ -18,7 +18,7 @@ const STEPS: { key: string; title: string; available: boolean }[] = [
   { key: 'account', title: 'Create your account and household', available: true },
   { key: 'how_it_works', title: 'Learn how PawPilot works', available: true },
   { key: 'add_pet', title: 'Add your first pet', available: true },
-  { key: 'upload_records', title: 'Upload existing records', available: false },
+  { key: 'upload_records', title: 'Upload existing records', available: true },
   { key: 'set_reminders', title: 'Set up basic reminders', available: false },
   { key: 'invite_members', title: 'Invite household members', available: false },
 ];
@@ -81,6 +81,11 @@ export function OnboardingCard({ state }: { state: State }) {
                 >
                   {explainOpen ? 'Close' : 'Show me'}
                 </Button>
+              )}
+              {!isDone && s.key === 'upload_records' && (
+                <Link href="/inbox?upload=1" className={buttonClass('secondary', 'sm')}>
+                  Upload
+                </Link>
               )}
               {!isDone && s.key === 'add_pet' && (
                 <Link href="/pets/new" className={buttonClass('secondary', 'sm')}>

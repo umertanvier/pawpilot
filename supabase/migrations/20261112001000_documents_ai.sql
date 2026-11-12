@@ -669,3 +669,22 @@ as $$
 $$;
 revoke all on function public.pp_search_chunks(text, extensions.vector, uuid, int) from public, anon;
 grant execute on function public.pp_search_chunks(text, extensions.vector, uuid, int) to authenticated;
+
+-- Onboarding: mark "upload existing records" done automatically on the first upload.
+create or replace function public.pp_onboarding_document_added()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.created_by is not null then
+    update public.profiles
+       set onboarding_state = onboarding_state || '{"upload_records":"done"}'::jsonb
+     where id = new.created_by and not (onboarding_state ? 'upload_records');
+  end if;
+  return new;
+end;
+$$;
+create trigger pet_documents_onboarding after insert on public.pet_documents
+  for each row execute function public.pp_onboarding_document_added();

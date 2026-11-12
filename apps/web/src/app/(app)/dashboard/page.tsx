@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
-import { PawPrint, Plus, Stethoscope } from 'lucide-react';
+import { FileText, PawPrint, Plus, Sparkles, Stethoscope, Upload } from 'lucide-react';
 import Link from 'next/link';
 import {
+  DOCUMENT_TYPE_LABEL,
   PLANS,
   SAFETY_COPY,
   SPECIES_LABEL,
   formatAge,
+  formatDateUS,
   formatWeight,
   todayIn,
 } from '@pawpilot/shared';
+import { StatusChip } from '@/components/docs/status-chip';
 import { OnboardingCard } from '@/components/app/onboarding-card';
 import { PetAvatar } from '@/components/pets/pet-avatar';
 import { Alert } from '@/components/ui/alert';
@@ -60,6 +63,14 @@ export default async function DashboardPage({
               <Plus className="size-4" aria-hidden /> Add pet
             </ButtonLink>
           )}
+          {dash.canUploadDocuments && (
+            <ButtonLink href="/inbox?upload=1" size="sm" variant="secondary">
+              <Upload className="size-4" aria-hidden /> Upload document
+            </ButtonLink>
+          )}
+          <ButtonLink href="/assistant" size="sm" variant="secondary">
+            <Sparkles className="size-4" aria-hidden /> Ask the assistant
+          </ButtonLink>
           <ButtonLink href="/contacts" size="sm" variant="secondary">
             <Stethoscope className="size-4" aria-hidden /> Vets and contacts
           </ButtonLink>
@@ -68,6 +79,18 @@ export default async function DashboardPage({
       {notice === 'password_updated' && <Alert tone="success">Your password was updated.</Alert>}
 
       <OnboardingCard state={me.onboarding} />
+      {dash.documentsToReview > 0 && (
+        <Alert
+          tone="warning"
+          title={`${dash.documentsToReview} document${dash.documentsToReview === 1 ? '' : 's'} ready to review`}
+        >
+          PawPilot read {dash.documentsToReview === 1 ? 'it' : 'them'} — check the details before
+          they’re saved.{' '}
+          <Link href="/inbox?status=review_required" className="font-semibold underline">
+            Review now
+          </Link>
+        </Alert>
+      )}
 
       <section aria-labelledby="pets-title" className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between">
@@ -128,14 +151,54 @@ export default async function DashboardPage({
         )}
       </section>
 
+      {dash.recentDocuments.length > 0 && (
+        <section aria-labelledby="docs-title" className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between">
+            <h2 id="docs-title" className="text-xl font-bold tracking-tight text-ink">
+              Recent documents
+            </h2>
+            <Link
+              href="/inbox"
+              className="text-[15px] font-semibold text-primary-strong hover:underline"
+            >
+              Care Inbox
+            </Link>
+          </div>
+          <ul className="flex flex-col divide-y divide-line rounded-xl bg-surface shadow-card">
+            {dash.recentDocuments.map((d) => (
+              <li key={d.id}>
+                <Link
+                  href={`/inbox/${d.id}`}
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-surface-muted/60"
+                >
+                  <FileText className="size-5 shrink-0 text-muted" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-ink">{d.title}</span>
+                    <span className="block truncate text-sm text-muted">
+                      {[
+                        d.petName,
+                        d.documentType ? DOCUMENT_TYPE_LABEL[d.documentType] : null,
+                        formatDateUS(d.documentDate ?? d.createdAt.slice(0, 10)),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </span>
+                  <StatusChip status={d.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <Card>
         <CardHeader
           title={household.name}
           description={`${household.role === 'owner' ? 'You’re the owner' : 'You’re a member'} · ${plan.name} plan · ${dash.pets.length} of ${plan.limits.maxPets} pet${plan.limits.maxPets === 1 ? '' : 's'}`}
         />
         <p className="text-[15px] text-muted">
-          Reminders, care tasks, documents and expenses will appear on this page as those features
-          arrive.
+          Reminders, care tasks and expenses will appear on this page as those features arrive.
         </p>
       </Card>
       <p className="text-sm text-muted">{SAFETY_COPY.emergency}</p>

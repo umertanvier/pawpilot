@@ -303,6 +303,8 @@ export interface PetPermissionsDto {
   viewHealth: boolean;
   editRecords: boolean;
   viewInsurance: boolean;
+  viewDocuments: boolean;
+  manageDocuments: boolean;
   delete: boolean;
 }
 

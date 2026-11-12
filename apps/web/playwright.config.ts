@@ -28,6 +28,8 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
       SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? '',
       RATE_LIMIT_MULTIPLIER: process.env.RATE_LIMIT_MULTIPLIER ?? '1',
+      OPENAI_API_KEY: process.env.OPENAI_API_KEY ?? '',
+      OPENAI_BASE_URL: process.env.OPENAI_BASE_URL ?? '',
     },
   },
 });

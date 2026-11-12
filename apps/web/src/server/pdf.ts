@@ -1,4 +1,5 @@
 import 'server-only';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
@@ -20,13 +21,20 @@ function pdfjs(): Promise<PdfJs> {
 }
 
 let fontDir: string | null = null;
-function standardFontDataUrl(): string {
-  if (!fontDir) {
-    const req = createRequire(import.meta.url);
-    fontDir =
-      path.join(path.dirname(req.resolve('pdfjs-dist/package.json')), 'standard_fonts') + path.sep;
+/** Folder with pdf.js's standard fonts (needed to draw PDFs that don't embed their fonts). */
+function standardFontDataUrl(): string | undefined {
+  if (fontDir) return fontDir;
+  const candidates = [path.join(process.cwd(), 'node_modules', 'pdfjs-dist', 'standard_fonts')];
+  try {
+    const resolved = createRequire(import.meta.url).resolve('pdfjs-dist/package.json');
+    if (typeof resolved === 'string')
+      candidates.push(path.join(path.dirname(resolved), 'standard_fonts'));
+  } catch {
+    // Bundled environments may not support require.resolve; the first candidate covers them.
   }
-  return fontDir;
+  const found = candidates.find((d) => existsSync(d));
+  fontDir = found ? found + path.sep : null;
+  return fontDir ?? undefined;
 }
 
 export interface LoadedPdf {

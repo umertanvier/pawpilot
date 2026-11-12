@@ -36,3 +36,16 @@ export async function requirePagePet(id: string) {
     throw e;
   }
 }
+
+/** Load a document for a page (404 page if missing, not allowed, or a malformed id). */
+export async function requirePageDocument(id: string) {
+  const { auth, me } = await requirePageUser();
+  const { getDocument } = await import('./services/documents');
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  try {
+    return { auth, me, doc: await getDocument(auth, id) };
+  } catch (e) {
+    if (e instanceof AppError && e.code === 'NOT_FOUND') notFound();
+    throw e;
+  }
+}

@@ -48,6 +48,8 @@ interface PetRow {
   can_health: boolean;
   can_edit: boolean;
   can_insurance: boolean;
+  can_view_docs: boolean;
+  can_manage_docs: boolean;
   is_owner: boolean;
   primary_vet: ContactRow | null;
   emergency_vet: ContactRow | null;
@@ -101,6 +103,8 @@ function toDto(r: PetRow): PetDto {
       viewHealth: r.can_health,
       editRecords: r.can_edit,
       viewInsurance: r.can_insurance,
+      viewDocuments: r.can_view_docs,
+      manageDocuments: r.can_manage_docs,
       delete: r.is_owner,
     },
   };
@@ -128,6 +132,8 @@ async function selectPets(
            public.pp_has_pet_perm(p.id, 'view_health')    as can_health,
            public.pp_has_pet_perm(p.id, 'edit_records')   as can_edit,
            public.pp_has_pet_perm(p.id, 'view_insurance') as can_insurance,
+           public.pp_has_pet_perm(p.id, 'view_documents') as can_view_docs,
+           public.pp_has_pet_perm(p.id, 'manage_documents') as can_manage_docs,
            public.pp_is_household_owner(p.household_id)   as is_owner,
            (select to_jsonb(c) from (select id, kind, name, organization, phone, after_hours_phone, email::text as email,
                                             website, address, notes

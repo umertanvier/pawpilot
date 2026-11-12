@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Cake, Hash, Pencil, Phone, Scale, Venus, Mars, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import {
+  DOCUMENT_TYPE_LABEL,
   NEUTER_LABEL,
   SAFETY_COPY,
   SPECIES_LABEL,
@@ -19,6 +20,8 @@ import { WeightSection } from '@/components/pets/weight-section';
 import { Alert } from '@/components/ui/alert';
 import { ButtonLink } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
+import { StatusChip } from '@/components/docs/status-chip';
+import { listDocuments } from '@/server/services/documents';
 import { listWeights } from '@/server/services/pets';
 import { requirePagePet } from '@/server/session';
 
@@ -73,6 +76,9 @@ export default async function PetPage({
   const today = todayIn(me.timezone);
   const age = formatAge(pet, today);
   const weights = pet.permissions.viewHealth ? await listWeights(auth, pet.id) : [];
+  const docs = pet.permissions.viewDocuments
+    ? await listDocuments(auth, { petId: pet.id, sort: 'document_date', page: 1, pageSize: 5 })
+    : null;
   const SexIcon = pet.sex === 'female' ? Venus : pet.sex === 'male' ? Mars : HelpCircle;
 
   return (
@@ -210,6 +216,59 @@ export default async function PetPage({
             />
           </Card>
         </div>
+      )}
+
+      {docs && (
+        <Card>
+          <CardHeader
+            title="Documents"
+            description={
+              docs.total
+                ? `${docs.total} document${docs.total === 1 ? '' : 's'} for ${pet.name}.`
+                : `Vet paperwork for ${pet.name} will appear here.`
+            }
+            action={
+              pet.permissions.manageDocuments ? (
+                <ButtonLink href={`/inbox?pet=${pet.id}&upload=1`} size="sm" variant="secondary">
+                  Upload
+                </ButtonLink>
+              ) : undefined
+            }
+          />
+          {docs.data.length > 0 && (
+            <ul className="flex flex-col divide-y divide-line">
+              {docs.data.map((d) => (
+                <li key={d.id}>
+                  <Link
+                    href={`/inbox/${d.id}`}
+                    className="flex items-center gap-3 py-3 hover:bg-surface-muted/50"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold text-ink">{d.title}</span>
+                      <span className="block truncate text-sm text-muted">
+                        {[
+                          d.documentType ? DOCUMENT_TYPE_LABEL[d.documentType] : null,
+                          formatDateUS(d.documentDate ?? d.createdAt.slice(0, 10)),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </span>
+                    <StatusChip status={d.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {docs.total > 5 && (
+            <Link
+              href={`/inbox?pet=${pet.id}`}
+              className="mt-3 inline-block text-[15px] font-semibold text-primary-strong hover:underline"
+            >
+              See all {docs.total}
+            </Link>
+          )}
+        </Card>
       )}
 
       <PetActions pet={pet} />

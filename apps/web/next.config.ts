@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@pawpilot/shared', '@pawpilot/design-tokens'],
   // PDF reading/drawing libraries load native code and data files at runtime; keep them unbundled.
   serverExternalPackages: ['pdfjs-dist', '@napi-rs/canvas'],
+  // …and ship pdf.js's standard font files with the server functions that read PDFs.
+  outputFileTracingIncludes: {
+    '/api/**': ['./node_modules/pdfjs-dist/standard_fonts/**'],
+  },
   poweredByHeader: false,
   turbopack: {
     rules: {

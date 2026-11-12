@@ -1,5 +1,5 @@
 'use client';
-import { Home, LifeBuoy, LogOut, Menu, PawPrint, Settings, X } from 'lucide-react';
+import { Home, Inbox, LifeBuoy, LogOut, Menu, PawPrint, Settings, Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -8,12 +8,14 @@ import { Logo } from '../logo';
 
 /**
  * Navigation shows only modules that are actually built. Later phases add:
- * Care Inbox, Health Records, Medications, Calendar, Family & Caregivers,
- * Pet Wallet, Vet Bill Rescue, Reports.
+ * Health Records, Medications, Calendar, Family & Caregivers, Pet Wallet,
+ * Vet Bill Rescue, Reports.
  */
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', Icon: Home },
   { href: '/pets', label: 'My Pets', Icon: PawPrint },
+  { href: '/inbox', label: 'Care Inbox', Icon: Inbox },
+  { href: '/assistant', label: 'Assistant', Icon: Sparkles },
   { href: '/settings', label: 'Settings', Icon: Settings },
 ];
 
