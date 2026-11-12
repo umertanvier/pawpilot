@@ -19,6 +19,9 @@ export const LIMITS = {
   reauth: { limit: 5, windowSec: 600 },
   support: { limit: 5, windowSec: 3600 },
   upload: { limit: 60, windowSec: 3600 },
+  uploadChunk: { limit: 1200, windowSec: 3600 },
+  aiRead: { limit: 30, windowSec: 3600 },
+  assistant: { limit: 20, windowSec: 600 },
   general: { limit: 300, windowSec: 60 },
 } as const;
 

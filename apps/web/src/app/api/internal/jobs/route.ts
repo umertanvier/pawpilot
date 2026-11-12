@@ -1,0 +1,29 @@
+import { timingSafeEqual } from 'node:crypto';
+import { AppError } from '@pawpilot/shared';
+import { apiRoute } from '@/server/api';
+import { env } from '@/server/env';
+import { runJobs } from '@/server/jobs/runner';
+
+export const maxDuration = 60;
+
+/**
+ * Scheduled background-work runner. A scheduler (Supabase pg_cron or Vercel Cron) calls this
+ * every minute with `Authorization: Bearer <CRON_SECRET>`. Without the right secret it answers
+ * "not found" and does nothing.
+ */
+function authorized(req: Request): boolean {
+  const given = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!env.cronSecret || !given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(env.cronSecret);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+async function run(req: Request) {
+  if (!authorized(req)) throw new AppError('NOT_FOUND');
+  const processed = await runJobs({ timeBudgetMs: 50_000, worker: 'cron' });
+  return { processed };
+}
+
+export const GET = apiRoute({ auth: 'none' }, async ({ req }) => run(req));
+export const POST = apiRoute({ auth: 'none' }, async ({ req }) => run(req));

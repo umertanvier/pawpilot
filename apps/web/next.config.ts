@@ -19,6 +19,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@pawpilot/shared', '@pawpilot/design-tokens'],
+  // PDF reading/drawing libraries load native code and data files at runtime; keep them unbundled.
+  serverExternalPackages: ['pdfjs-dist', '@napi-rs/canvas'],
   poweredByHeader: false,
   turbopack: {
     rules: {

@@ -15,7 +15,22 @@ export const env = {
   databaseUrl: process.env.DATABASE_URL ?? '',
   upstashUrl: process.env.UPSTASH_REDIS_REST_URL ?? '',
   upstashToken: process.env.UPSTASH_REDIS_REST_TOKEN ?? '',
+  // AI (Phase 3). No key = AI features say "not set up yet"; uploads still work.
+  openaiApiKey: process.env.OPENAI_API_KEY ?? '',
+  openaiBaseUrl: (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/$/, ''),
+  aiModelExtract: process.env.AI_MODEL_EXTRACT || 'gpt-6-luna',
+  aiModelExtractStrong: process.env.AI_MODEL_EXTRACT_STRONG || 'gpt-6.1-terra',
+  aiModelAssistant: process.env.AI_MODEL_ASSISTANT || 'gpt-6-luna',
+  aiModelEmbedding: process.env.AI_MODEL_EMBEDDING || 'text-embedding-3-small',
+  aiDailySpendLimitUsd: Number(process.env.AI_DAILY_SPEND_LIMIT_USD ?? '5') || 5,
+  aiMonthlySpendLimitUsd: Number(process.env.AI_MONTHLY_SPEND_LIMIT_USD ?? '10') || 10,
+  /** Secret the scheduler sends when it asks the server to run background jobs. */
+  cronSecret: process.env.CRON_SECRET ?? '',
 } as const;
+
+export function aiConfigured(): boolean {
+  return Boolean(env.openaiApiKey);
+}
 
 export const isProduction = env.nodeEnv === 'production';
 

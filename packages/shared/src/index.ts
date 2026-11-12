@@ -6,3 +6,5 @@ export * from './safety';
 export * from './time';
 export * from './password';
 export * from './pets';
+export * from './documents';
+export * from './ai-safety';

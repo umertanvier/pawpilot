@@ -64,3 +64,7 @@ create table if not exists storage.objects (
 alter table storage.objects enable row level security;
 grant usage on schema storage to anon, authenticated, service_role;
 grant select on storage.objects, storage.buckets to anon, authenticated;
+
+-- Supabase creates the `extensions` schema and lets every API role use it.
+create schema if not exists extensions;
+grant usage on schema extensions to anon, authenticated, service_role;

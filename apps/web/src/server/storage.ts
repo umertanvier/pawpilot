@@ -7,7 +7,13 @@ import { createAdminClient } from './supabase';
  * touch them directly: the server checks permission, then reads/writes here.
  */
 export type Bucket =
-  'pet-documents' | 'pet-photos' | 'avatars' | 'task-photos' | 'reports' | 'support';
+  | 'pet-documents'
+  | 'pet-photos'
+  | 'avatars'
+  | 'task-photos'
+  | 'reports'
+  | 'support'
+  | 'upload-parts';
 
 export interface FileStore {
   put(bucket: Bucket, path: string, bytes: Uint8Array, contentType: string): Promise<void>;
