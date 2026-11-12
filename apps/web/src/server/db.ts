@@ -14,6 +14,11 @@ import { databaseConfigured, env } from './env';
  */
 
 export type Sql = postgres.Sql<Record<string, unknown>>;
+
+/** Calendar dates stay plain 'YYYY-MM-DD' strings (never shifted by server time zones). */
+export const PG_TYPES = {
+  date: { to: 1082, from: [1082], serialize: (x: string) => x, parse: (x: string) => x },
+};
 export type Tx = postgres.TransactionSql<Record<string, unknown>>;
 
 let client: Sql | null = null;
@@ -22,12 +27,13 @@ export function getSql(): Sql {
   if (client) return client;
   if (!databaseConfigured())
     throw new AppError('NOT_CONFIGURED', 'The database is not connected yet.');
-  client = postgres(env.databaseUrl, {
+  client = postgres<Record<string, postgres.PostgresType>>(env.databaseUrl, {
     max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
     prepare: false, // required for Supabase's transaction pooler
     onnotice: () => {},
+    types: PG_TYPES,
   });
   return client;
 }

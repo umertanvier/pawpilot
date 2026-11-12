@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import { inject } from 'vitest';
-import { setSqlForTests, type Sql } from '@/server/db';
+import { PG_TYPES, setSqlForTests, type Sql } from '@/server/db';
 import { setAuthVerifierForTests, type AuthContext } from '@/server/auth';
 import { resetMemoryRateLimits } from '@/server/rate-limit';
 
@@ -12,6 +12,7 @@ export function db(): Sql {
       max: 3,
       prepare: false,
       onnotice: () => {},
+      types: PG_TYPES,
     }) as unknown as Sql;
     setSqlForTests(sql);
   }

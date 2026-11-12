@@ -5,3 +5,4 @@ export * from './schemas';
 export * from './safety';
 export * from './time';
 export * from './password';
+export * from './pets';

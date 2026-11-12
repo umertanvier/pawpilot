@@ -1,6 +1,6 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { ZodError, type ZodType } from 'zod';
+import { ZodError, z, type ZodType } from 'zod';
 import { AppError, fieldErrors } from '@pawpilot/shared';
 import { getAuth, type AuthContext } from './auth';
 import { mapDbError } from './db';
@@ -124,4 +124,11 @@ function assertSameOrigin(req: Request) {
   }
   if (!allowed.has(origin))
     throw new AppError('FORBIDDEN', 'This request came from another website and was blocked.');
+}
+
+/** Validate a route `:id` as a UUID; anything else is simply "not found". */
+export function parseId(raw: string | undefined): string {
+  const r = z.uuid().safeParse(raw);
+  if (!r.success) throw new AppError('NOT_FOUND');
+  return r.data;
 }

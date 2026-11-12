@@ -18,6 +18,7 @@ export const LIMITS = {
   resendVerification: { limit: 3, windowSec: 3600 },
   reauth: { limit: 5, windowSec: 600 },
   support: { limit: 5, windowSec: 3600 },
+  upload: { limit: 60, windowSec: 3600 },
   general: { limit: 300, windowSec: 60 },
 } as const;
 
