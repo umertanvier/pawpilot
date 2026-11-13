@@ -8,3 +8,5 @@ export * from './password';
 export * from './pets';
 export * from './documents';
 export * from './ai-safety';
+export * from './schedule';
+export * from './health';
