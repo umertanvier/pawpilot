@@ -26,7 +26,17 @@ export const env = {
   aiMonthlySpendLimitUsd: Number(process.env.AI_MONTHLY_SPEND_LIMIT_USD ?? '10') || 10,
   /** Secret the scheduler sends when it asks the server to run background jobs. */
   cronSecret: process.env.CRON_SECRET ?? '',
+  // Notifications (Phase 4). Push goes through Expo's free push service; email through Resend.
+  expoPushUrl: (process.env.EXPO_PUSH_URL ?? 'https://exp.host/--/api/v2/push').replace(/\/$/, ''),
+  expoAccessToken: process.env.EXPO_ACCESS_TOKEN ?? '',
+  resendApiKey: process.env.RESEND_API_KEY ?? '',
+  resendBaseUrl: (process.env.RESEND_BASE_URL ?? 'https://api.resend.com').replace(/\/$/, ''),
+  emailFrom: process.env.EMAIL_FROM ?? '',
 } as const;
+
+export function emailConfigured(): boolean {
+  return Boolean(env.resendApiKey && env.emailFrom);
+}
 
 export function aiConfigured(): boolean {
   return Boolean(env.openaiApiKey);

@@ -1,4 +1,5 @@
 import 'server-only';
+import { notifyUser } from '../notify/engine';
 import sharp from 'sharp';
 import { AppError, todayIn, type AcceptedDocumentType } from '@pawpilot/shared';
 import type { AuthContext } from '../auth';
@@ -362,6 +363,7 @@ export async function processDocument(
       cost,
       textLayer,
     });
+    await notifyDocumentRead(doc.id, true);
     return {};
   } catch (e) {
     if (e instanceof AiBudgetError) {
@@ -397,9 +399,36 @@ export async function processDocument(
     );
     // The household didn't get a reading, so the allowance is given back.
     await refundQuota(doc.household_id, 'ai_extractions');
+    await notifyDocumentRead(doc.id, false);
     if (!(e instanceof AppError) && !retryable)
       console.error('[ai] document processing failed:', e instanceof Error ? e.name : 'unknown');
     return {};
+  }
+}
+
+/** Tell the person who uploaded a document that reading finished (in-app, plus push if they allow it). */
+async function notifyDocumentRead(documentId: string, ok: boolean) {
+  try {
+    const [d] = await withService(
+      (tx) => tx<{ created_by: string | null; household_id: string; title: string; pet_name: string }[]>`
+        select d.created_by, d.household_id, d.title, p.name as pet_name
+          from public.pet_documents d join public.pets p on p.id = d.pet_id where d.id = ${documentId}`,
+    );
+    if (!d?.created_by) return;
+    await notifyUser(d.created_by, {
+      householdId: d.household_id,
+      category: 'document_processing',
+      title: ok ? `Ready to review: ${d.title}` : `We couldn’t read ${d.title}`,
+      body: ok
+        ? `Check what we found in ${d.pet_name}’s document before anything is saved.`
+        : 'Open the document to try again.',
+      deepLink: ok ? `/inbox/${documentId}/review` : `/inbox/${documentId}`,
+      entityType: 'pet_document',
+      entityId: documentId,
+      dedupeKey: `doc:${documentId}:${ok ? 'ready' : 'failed'}:${Date.now().toString(36).slice(0, -4)}`,
+    });
+  } catch (e) {
+    console.error('[notify] document notification failed:', e instanceof Error ? e.message : 'unknown');
   }
 }
 

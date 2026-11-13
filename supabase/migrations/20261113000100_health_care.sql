@@ -553,7 +553,8 @@ begin
     delete from public.reminder_occurrences o
      using public.reminders r
      where r.id = o.reminder_id and r.household_id = new.id and r.follow_household_tz
-       and o.status = 'scheduled' and o.scheduled_for > now();
+       and o.status = 'scheduled' and o.snooze_count = 0
+       and (o.notified_at is null or o.scheduled_for > now());
   end if;
   return new;
 end;
@@ -759,3 +760,56 @@ grant update (channels, quiet_hours_start, quiet_hours_end, quiet_hours_bypass, 
 create policy "prefs: own" on public.user_notification_preferences for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 -- notification_deliveries: server only (no grants).
+
+-- When a reminder's schedule changes, future not-yet-handled occurrences are rebuilt from the
+-- new definition (handled ones — done, skipped, logged — are kept as history).
+create or replace function public.pp_reminder_schedule_changed()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (new.rrule, new.times_of_day, new.start_date, new.until_date, new.dtstart, new.timezone, new.active, new.exdates)
+     is distinct from
+     (old.rrule, old.times_of_day, old.start_date, old.until_date, old.dtstart, old.timezone, old.active, old.exdates) then
+    delete from public.reminder_occurrences
+     where reminder_id = new.id and status = 'scheduled' and snooze_count = 0
+       and (notified_at is null or scheduled_for > now());   -- untouched moments only
+    new.materialized_until := null;
+  end if;
+  return new;
+end;
+$$;
+create trigger reminders_schedule_changed before update on public.reminders
+  for each row execute function public.pp_reminder_schedule_changed();
+
+-- Like pp_has_pet_perm, but for any user (used by the server when deciding who gets a reminder).
+create or replace function public.pp_user_has_pet_perm(p_user uuid, p_pet uuid, p_perm text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+      from public.pets p
+      join public.household_members m on m.household_id = p.household_id and m.user_id = p_user and m.status = 'active'
+     where p.id = p_pet
+       and (m.role = 'owner' or (
+             (m.role <> 'sitter' or exists (
+                select 1 from public.sitter_access sa
+                 where sa.member_id = m.id and sa.revoked_at is null and now() >= sa.starts_at and now() < sa.expires_at))
+             and exists (
+                select 1 from public.pet_permissions pp
+                 where pp.pet_id = p.id and pp.member_id = m.id
+                   and case p_perm
+                         when 'view' then pp.can_view
+                         when 'view_health' then pp.can_view_health
+                         when 'complete_tasks' then pp.can_complete_tasks
+                         when 'edit_records' then pp.can_edit_records
+                         else false
+                       end))));
+$$;
+revoke all on function public.pp_user_has_pet_perm(uuid, uuid, text) from public, anon, authenticated;

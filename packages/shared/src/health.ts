@@ -408,6 +408,8 @@ export const NOT_LOGGED_EXPLAINER =
   'Nobody logged this dose. That doesn’t mean it wasn’t given — it may have been given without being logged.';
 
 export const occurrenceActionSchema = z.object({
+  reminderId: z.uuid(),
+  scheduledFor: z.iso.datetime({ offset: true }),
   action: z.enum(['complete', 'skip', 'snooze', 'reopen']),
   snoozeMinutes: z
     .number()
@@ -724,7 +726,7 @@ export interface NotificationPrefsDto {
 export const notificationPrefsSchema = z
   .object({
     channels: z
-      .record(z.enum(NOTIFICATION_CATEGORIES), z.object({ push: z.boolean(), email: z.boolean() }))
+      .partialRecord(z.enum(NOTIFICATION_CATEGORIES), z.object({ push: z.boolean(), email: z.boolean() }))
       .optional(),
     quietHoursStart: time.nullish(),
     quietHoursEnd: time.nullish(),
@@ -748,9 +750,62 @@ export interface NotificationDto {
   body: string;
   deepLink: string | null;
   occurrenceId: string | null;
+  /** For reminder alerts: enough to act on it right from the notification. */
+  occurrence: {
+    reminderId: string;
+    scheduledFor: string;
+    status: OccurrenceStatus;
+    sourceType: string;
+    canComplete: boolean;
+  } | null;
   readAt: string | null;
+  archivedAt: string | null;
   createdAt: string;
 }
+
+export interface PushDeviceDto {
+  id: string;
+  platform: 'ios' | 'android';
+  deviceName: string | null;
+  lastSeenAt: string;
+  active: boolean;
+}
+
+export interface CalendarFeedDto {
+  id: string;
+  householdId: string;
+  createdAt: string;
+  lastAccessedAt: string | null;
+  /** Only returned once, right after creating the link. */
+  url?: string;
+}
+
+export const notificationMarkSchema = z
+  .object({
+    ids: z.array(z.uuid()).max(200).optional(),
+    all: z.boolean().optional(),
+    action: z.enum(['read', 'unread', 'archive', 'unarchive']),
+  })
+  .refine((v) => v.all || (v.ids && v.ids.length > 0), { message: 'Choose at least one notification.' });
+
+export const pushTokenRemoveSchema = z
+  .object({ token: z.string().max(250).optional(), id: z.uuid().optional() })
+  .refine((v) => v.token || v.id, { message: 'Say which device to remove.' });
+
+export const calendarFeedCreateSchema = z.object({ householdId: z.uuid() });
+
+export const medicationStatusSchema = z.union([
+  discontinueSchema,
+  z.object({ status: z.literal('active') }),
+]);
+
+export const readyAddSchema = z.object({ fields: z.record(z.string(), z.unknown()).default({}) });
+
+export const notificationListSchema = z.object({
+  filter: z.enum(['all', 'unread', 'archived']).default('all'),
+  before: z.string().datetime().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+});
 
 export const pushTokenSchema = z.object({
   token: z

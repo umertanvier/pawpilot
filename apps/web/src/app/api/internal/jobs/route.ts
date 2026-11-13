@@ -3,12 +3,13 @@ import { AppError } from '@pawpilot/shared';
 import { apiRoute } from '@/server/api';
 import { env } from '@/server/env';
 import { runJobs, sweepExpiredUploads } from '@/server/jobs/runner';
+import { runNotificationCycle } from '@/server/notify/engine';
 
 export const maxDuration = 60;
 
 /**
  * Scheduled background-work runner. A scheduler (Supabase pg_cron or Vercel Cron) calls this
- * every minute with `Authorization: Bearer <CRON_SECRET>`. Without the right secret it answers
+ * every minute (reminders, notifications, document reading) with `Authorization: Bearer <CRON_SECRET>`. Without the right secret it answers
  * "not found" and does nothing.
  */
 function authorized(req: Request): boolean {
@@ -22,8 +23,10 @@ function authorized(req: Request): boolean {
 async function run(req: Request) {
   if (!authorized(req)) throw new AppError('NOT_FOUND');
   const expiredUploads = await sweepExpiredUploads();
-  const processed = await runJobs({ timeBudgetMs: 45_000, worker: 'cron' });
-  return { processed, expiredUploads };
+  // Reminders first: they are time-sensitive, document reading is not.
+  const notifications = await runNotificationCycle();
+  const processed = await runJobs({ timeBudgetMs: 40_000, worker: 'cron' });
+  return { processed, expiredUploads, notifications };
 }
 
 export const GET = apiRoute({ auth: 'none' }, async ({ req }) => run(req));
