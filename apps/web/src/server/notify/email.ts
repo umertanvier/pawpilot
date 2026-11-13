@@ -15,12 +15,18 @@ export interface EmailMessage {
 }
 
 const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 
 export function renderEmail(m: EmailMessage): { html: string; text: string } {
   const paragraphs = m.body
     .split(/\n+/)
-    .map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#1f2a24">${esc(p)}</p>`)
+    .map(
+      (p) =>
+        `<p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#1f2a24">${esc(p)}</p>`,
+    )
     .join('');
   const button =
     m.actionUrl && m.actionLabel
@@ -34,7 +40,14 @@ export function renderEmail(m: EmailMessage): { html: string; text: string } {
 ${paragraphs}${button}
 <p style="margin:24px 0 0;font-size:12px;color:#5d6b63">${esc(m.footer)}</p>
 </td></tr></table></td></tr></table></body></html>`;
-  const text = [m.heading, '', m.body, m.actionUrl ? `\n${m.actionLabel ?? 'Open'}: ${m.actionUrl}` : '', '', m.footer]
+  const text = [
+    m.heading,
+    '',
+    m.body,
+    m.actionUrl ? `\n${m.actionLabel ?? 'Open'}: ${m.actionUrl}` : '',
+    '',
+    m.footer,
+  ]
     .join('\n')
     .trim();
   return { html, text };
@@ -50,7 +63,8 @@ export class EmailServiceError extends Error {
 }
 
 export async function sendEmail(m: EmailMessage): Promise<{ id: string }> {
-  if (!env.resendApiKey || !env.emailFrom) throw new EmailServiceError('Email is not set up.', false);
+  if (!env.resendApiKey || !env.emailFrom)
+    throw new EmailServiceError('Email is not set up.', false);
   const { html, text } = renderEmail(m);
   const res = await fetch(`${env.resendBaseUrl}/emails`, {
     method: 'POST',
@@ -65,7 +79,10 @@ export async function sendEmail(m: EmailMessage): Promise<{ id: string }> {
   const json = (await res.json().catch(() => null)) as { id?: string; message?: string } | null;
   if (!res.ok || !json?.id) {
     throw new EmailServiceError(
-      `Email service error (${res.status}): ${json?.message ?? 'unexpected response'}`.slice(0, 400),
+      `Email service error (${res.status}): ${json?.message ?? 'unexpected response'}`.slice(
+        0,
+        400,
+      ),
       res.status === 429 || res.status >= 500,
     );
   }

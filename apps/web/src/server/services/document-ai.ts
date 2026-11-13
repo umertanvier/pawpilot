@@ -410,7 +410,9 @@ export async function processDocument(
 async function notifyDocumentRead(documentId: string, ok: boolean) {
   try {
     const [d] = await withService(
-      (tx) => tx<{ created_by: string | null; household_id: string; title: string; pet_name: string }[]>`
+      (tx) => tx<
+        { created_by: string | null; household_id: string; title: string; pet_name: string }[]
+      >`
         select d.created_by, d.household_id, d.title, p.name as pet_name
           from public.pet_documents d join public.pets p on p.id = d.pet_id where d.id = ${documentId}`,
     );
@@ -428,7 +430,10 @@ async function notifyDocumentRead(documentId: string, ok: boolean) {
       dedupeKey: `doc:${documentId}:${ok ? 'ready' : 'failed'}:${Date.now().toString(36).slice(0, -4)}`,
     });
   } catch (e) {
-    console.error('[notify] document notification failed:', e instanceof Error ? e.message : 'unknown');
+    console.error(
+      '[notify] document notification failed:',
+      e instanceof Error ? e.message : 'unknown',
+    );
   }
 }
 

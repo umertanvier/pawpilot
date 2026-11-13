@@ -3,6 +3,7 @@ import {
   AppError,
   addDays,
   describeRecurrence,
+  formatTimeOfDay,
   localParts,
   zonedTimeToUtc,
   parseRRule,
@@ -26,7 +27,13 @@ import type {
 import type { AuthContext } from '../auth';
 import { now } from '../clock';
 import { withService, withUser, type Tx } from '../db';
-import { materializeReminders, reminderMoments, saveReminder, timesOf, type ReminderRow } from './reminders';
+import {
+  materializeReminders,
+  reminderMoments,
+  saveReminder,
+  timesOf,
+  type ReminderRow,
+} from './reminders';
 
 /**
  * Medications (Module 7). Doses and frequencies are kept exactly as written — PawPilot never
@@ -90,7 +97,7 @@ function scheduleDto(row: MedRow): ScheduleDto | null {
     timezone: r.timezone,
     leadMinutes: r.lead_minutes,
     remind: Boolean(row.schedule_remind),
-    description: `${describeRecurrence(parseRRule(r.rrule), r.start_date)} at ${times.join(', ')}`,
+    description: `${describeRecurrence(parseRRule(r.rrule), r.start_date)} at ${times.map(formatTimeOfDay).join(', ')}`,
   };
 }
 
@@ -98,7 +105,14 @@ function toDto(m: MedRow): MedicationDto {
   const t = now();
   const next =
     m.reminder && m.status === 'active' && m.reminder.active
-      ? reminderMoments({ ...m.reminder, dtstart: m.reminder.dtstart ? new Date(m.reminder.dtstart) : null } as ReminderRow, t, new Date(t.getTime() + 8 * 86_400_000))[0]
+      ? reminderMoments(
+          {
+            ...m.reminder,
+            dtstart: m.reminder.dtstart ? new Date(m.reminder.dtstart) : null,
+          } as ReminderRow,
+          t,
+          new Date(t.getTime() + 8 * 86_400_000),
+        )[0]
       : undefined;
   return {
     id: m.id,
@@ -132,7 +146,10 @@ function toDto(m: MedRow): MedicationDto {
   };
 }
 
-export async function listMedications(ctx: AuthContext, opts: { petId?: string; status?: string } = {}): Promise<MedicationDto[]> {
+export async function listMedications(
+  ctx: AuthContext,
+  opts: { petId?: string; status?: string } = {},
+): Promise<MedicationDto[]> {
   return withUser(ctx, async (tx) => {
     const rows = await tx<MedRow[]>`
       ${SELECT(tx)}
@@ -154,17 +171,37 @@ export async function getMedication(ctx: AuthContext, id: string): Promise<Medic
 }
 
 async function petInfo(tx: Tx, petId: string) {
-  const [p] = await tx<{ household_id: string; name: string; timezone: string; can_edit: boolean }[]>`
+  const [p] = await tx<
+    { household_id: string; name: string; timezone: string; can_edit: boolean }[]
+  >`
     select p.household_id, p.name, h.timezone, public.pp_has_pet_perm(p.id, 'edit_records') as can_edit
       from public.pets p join public.households h on h.id = p.household_id where p.id = ${petId}`;
-  if (!p) throw new AppError('VALIDATION_FAILED', undefined, { fields: { petId: 'Please choose one of your pets.' } });
-  if (!p.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
+  if (!p)
+    throw new AppError('VALIDATION_FAILED', undefined, {
+      fields: { petId: 'Please choose one of your pets.' },
+    });
+  if (!p.can_edit)
+    throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
   return p;
 }
 
 type Schedule = z.output<typeof medicationScheduleSchema>;
 
-async function syncSchedule(tx: Tx, med: { id: string; household_id: string; pet_id: string; name: string; dosage_text: string; frequency_text: string; status: string }, petName: string, tz: string, schedule: Schedule | null | undefined) {
+async function syncSchedule(
+  tx: Tx,
+  med: {
+    id: string;
+    household_id: string;
+    pet_id: string;
+    name: string;
+    dosage_text: string;
+    frequency_text: string;
+    status: string;
+  },
+  petName: string,
+  tz: string,
+  schedule: Schedule | null | undefined,
+) {
   if (schedule === undefined) {
     // Keep the schedule, but refresh its wording and on/off state.
     await tx`update public.reminders r set title = ${`${med.name} for ${petName}`}, body = ${`${med.dosage_text} — ${med.frequency_text}`},
@@ -172,7 +209,9 @@ async function syncSchedule(tx: Tx, med: { id: string; household_id: string; pet
                from public.medication_schedules s where s.medication_id = ${med.id} and r.id = s.reminder_id`;
     return;
   }
-  const [existing] = await tx<{ id: string; reminder_id: string }[]>`select id, reminder_id from public.medication_schedules where medication_id = ${med.id}`;
+  const [existing] = await tx<
+    { id: string; reminder_id: string }[]
+  >`select id, reminder_id from public.medication_schedules where medication_id = ${med.id}`;
   if (schedule === null) {
     if (existing) await tx`delete from public.reminders where id = ${existing.reminder_id}`; // cascades the schedule
     return;
@@ -193,15 +232,23 @@ async function syncSchedule(tx: Tx, med: { id: string; household_id: string; pet
     leadMinutes: schedule.leadMinutes,
     active: med.status === 'active' && schedule.remind,
   });
-  if (existing) await tx`update public.medication_schedules set reminder_id = ${reminderId}, remind = ${schedule.remind} where id = ${existing.id}`;
+  if (existing)
+    await tx`update public.medication_schedules set reminder_id = ${reminderId}, remind = ${schedule.remind} where id = ${existing.id}`;
   else
     await tx`insert into public.medication_schedules (household_id, medication_id, pet_id, reminder_id, remind)
              values (${med.household_id}, ${med.id}, ${med.pet_id}, ${reminderId}, ${schedule.remind})`;
 }
 
 /** One-off "time to refill" reminder, N days before the refill date. */
-async function syncRefillReminder(tx: Tx, med: MedRow | (Omit<MedRow, 'pet_name'> & { pet_name?: string }), petName: string, tz: string) {
-  const [existing] = await tx<{ id: string }[]>`select id from public.reminders where source_type = 'refill' and source_id = ${med.id}`;
+async function syncRefillReminder(
+  tx: Tx,
+  med: MedRow | (Omit<MedRow, 'pet_name'> & { pet_name?: string }),
+  petName: string,
+  tz: string,
+) {
+  const [existing] = await tx<
+    { id: string }[]
+  >`select id from public.reminders where source_type = 'refill' and source_id = ${med.id}`;
   if (!med.refill_due_on || med.status !== 'active') {
     if (existing) await tx`delete from public.reminders where id = ${existing.id}`;
     return;
@@ -249,7 +296,10 @@ function columns(input: Record<string, unknown>) {
 export async function createMedication(
   ctx: AuthContext,
   input: z.output<typeof medicationCreateSchema>,
-  extra: { provenance?: 'owner_entered' | 'document_confirmed'; sourceDocumentId?: string | null } = {},
+  extra: {
+    provenance?: 'owner_entered' | 'document_confirmed';
+    sourceDocumentId?: string | null;
+  } = {},
 ): Promise<MedicationDto> {
   const id = await withUser(ctx, async (tx) => {
     const pet = await petInfo(tx, input.petId);
@@ -273,19 +323,30 @@ export async function createMedication(
 
 async function reminderIdsFor(ctx: AuthContext, medId: string): Promise<string[]> {
   return withUser(ctx, async (tx) =>
-    (await tx<{ id: string }[]>`select id from public.reminders where source_id = ${medId} and source_type in ('medication_schedule', 'refill')`).map((r) => r.id),
+    (
+      await tx<
+        { id: string }[]
+      >`select id from public.reminders where source_id = ${medId} and source_type in ('medication_schedule', 'refill')`
+    ).map((r) => r.id),
   );
 }
 
-export async function updateMedication(ctx: AuthContext, id: string, input: z.output<typeof medicationUpdateSchema>): Promise<MedicationDto> {
+export async function updateMedication(
+  ctx: AuthContext,
+  id: string,
+  input: z.output<typeof medicationUpdateSchema>,
+): Promise<MedicationDto> {
   await withUser(ctx, async (tx) => {
     const before = await load(tx, id);
     const pet = await petInfo(tx, before.pet_id);
     const cols = columns(input as Record<string, unknown>);
-    if (Object.keys(cols).length) await tx`update public.medications set ${tx(cols)} where id = ${id}`;
+    if (Object.keys(cols).length)
+      await tx`update public.medications set ${tx(cols)} where id = ${id}`;
     const med = await load(tx, id);
     if (med.start_date && med.end_date && med.end_date < med.start_date)
-      throw new AppError('VALIDATION_FAILED', undefined, { fields: { endDate: 'The end date must be on or after the start date.' } });
+      throw new AppError('VALIDATION_FAILED', undefined, {
+        fields: { endDate: 'The end date must be on or after the start date.' },
+      });
     await syncSchedule(tx, med, pet.name, pet.timezone, input.schedule);
     await syncRefillReminder(tx, med, pet.name, pet.timezone);
   });
@@ -319,7 +380,8 @@ export async function setMedicationStatus(
 export async function deleteMedication(ctx: AuthContext, id: string): Promise<void> {
   await withUser(ctx, async (tx) => {
     const m = await load(tx, id);
-    if (!m.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to delete this medication.');
+    if (!m.can_edit)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to delete this medication.');
     await tx`delete from public.reminders where source_id = ${id} and source_type in ('medication_schedule', 'refill')`;
     await tx`delete from public.medications where id = ${id}`;
   });
@@ -353,20 +415,36 @@ const LOGS = (tx: Tx) => tx`
     left join public.reminder_occurrences o on o.id = l.occurrence_id
     left join public.profiles pr on pr.id = l.logged_by`;
 
-export async function listDoseLogs(ctx: AuthContext, medicationId: string, limit = 100): Promise<MedicationLogDto[]> {
+export async function listDoseLogs(
+  ctx: AuthContext,
+  medicationId: string,
+  limit = 100,
+): Promise<MedicationLogDto[]> {
   return withUser(ctx, async (tx) => {
     await load(tx, medicationId);
-    return (await tx<LogRow[]>`${LOGS(tx)} where l.medication_id = ${medicationId} order by l.administered_at desc limit ${limit}`).map(logDto);
+    return (
+      await tx<
+        LogRow[]
+      >`${LOGS(tx)} where l.medication_id = ${medicationId} order by l.administered_at desc limit ${limit}`
+    ).map(logDto);
   });
 }
 
 /** A dose given or skipped outside the schedule (or with no schedule at all). */
-export async function addDoseLog(ctx: AuthContext, medicationId: string, input: z.output<typeof medicationLogSchema>): Promise<MedicationLogDto> {
+export async function addDoseLog(
+  ctx: AuthContext,
+  medicationId: string,
+  input: z.output<typeof medicationLogSchema>,
+): Promise<MedicationLogDto> {
   return withUser(ctx, async (tx) => {
     const m = await load(tx, medicationId);
-    if (!m.can_log) throw new AppError('FORBIDDEN', 'You don’t have permission to log doses for this pet.');
+    if (!m.can_log)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to log doses for this pet.');
     const at = input.administeredAt ? new Date(input.administeredAt) : now();
-    if (at.getTime() > now().getTime() + 5 * 60_000) throw new AppError('VALIDATION_FAILED', undefined, { fields: { administeredAt: 'A dose can’t be logged in the future.' } });
+    if (at.getTime() > now().getTime() + 5 * 60_000)
+      throw new AppError('VALIDATION_FAILED', undefined, {
+        fields: { administeredAt: 'A dose can’t be logged in the future.' },
+      });
     const [l] = await tx<{ id: string }[]>`
       insert into public.medication_logs (household_id, pet_id, medication_id, status, administered_at, note, skip_reason, logged_by)
       values (${m.household_id}, ${m.pet_id}, ${m.id}, ${input.status}, ${at}, ${input.note ?? null}, ${input.skipReason ?? null}, ${ctx.userId})
@@ -377,19 +455,28 @@ export async function addDoseLog(ctx: AuthContext, medicationId: string, input: 
 
 export async function deleteDoseLog(ctx: AuthContext, logId: string): Promise<void> {
   const occ = await withUser(ctx, async (tx) => {
-    const [l] = await tx<{ occurrence_id: string | null }[]>`delete from public.medication_logs where id = ${logId} returning occurrence_id`;
-    if (!l) throw new AppError('NOT_FOUND', 'That log entry was not found, or you can’t remove it.');
+    const [l] = await tx<
+      { occurrence_id: string | null }[]
+    >`delete from public.medication_logs where id = ${logId} returning occurrence_id`;
+    if (!l)
+      throw new AppError('NOT_FOUND', 'That log entry was not found, or you can’t remove it.');
     return l.occurrence_id;
   });
   if (occ) {
-    await withService((tx) => tx`
+    await withService(
+      (tx) => tx`
       update public.reminder_occurrences set status = case when scheduled_for <= ${now()} then 'notified'::public.pp_occurrence_status else 'scheduled' end,
-             completed_at = null, completed_by = null where id = ${occ}`);
+             completed_at = null, completed_by = null where id = ${occ}`,
+    );
   }
 }
 
 // ── Refills ─────────────────────────────────────────────────────────────────
-export async function addRefill(ctx: AuthContext, medicationId: string, input: z.output<typeof refillSchema>): Promise<MedicationDto> {
+export async function addRefill(
+  ctx: AuthContext,
+  medicationId: string,
+  input: z.output<typeof refillSchema>,
+): Promise<MedicationDto> {
   await withUser(ctx, async (tx) => {
     const m = await load(tx, medicationId);
     const pet = await petInfo(tx, m.pet_id);
@@ -398,8 +485,10 @@ export async function addRefill(ctx: AuthContext, medicationId: string, input: z
     const cols: Record<string, unknown> = {};
     if (input.nextRefillDueOn !== undefined) cols.refill_due_on = input.nextRefillDueOn;
     if (input.refillsRemaining !== undefined) cols.refills_remaining = input.refillsRemaining;
-    else if (m.refills_remaining && m.refills_remaining > 0) cols.refills_remaining = m.refills_remaining - 1;
-    if (Object.keys(cols).length) await tx`update public.medications set ${tx(cols)} where id = ${m.id}`;
+    else if (m.refills_remaining && m.refills_remaining > 0)
+      cols.refills_remaining = m.refills_remaining - 1;
+    if (Object.keys(cols).length)
+      await tx`update public.medications set ${tx(cols)} where id = ${m.id}`;
     await syncRefillReminder(tx, await load(tx, m.id), pet.name, pet.timezone);
   });
   await materializeReminders({ reminderIds: await reminderIdsFor(ctx, medicationId) });
@@ -409,11 +498,25 @@ export async function addRefill(ctx: AuthContext, medicationId: string, input: z
 export async function listRefills(ctx: AuthContext, medicationId: string): Promise<RefillDto[]> {
   return withUser(ctx, async (tx) => {
     await load(tx, medicationId);
-    const rows = await tx<{ id: string; refilled_on: string; quantity: string | null; notes: string | null; by: string | null }[]>`
+    const rows = await tx<
+      {
+        id: string;
+        refilled_on: string;
+        quantity: string | null;
+        notes: string | null;
+        by: string | null;
+      }[]
+    >`
       select r.id, r.refilled_on, r.quantity, r.notes, coalesce(nullif(pr.display_name, ''), pr.full_name) as by
         from public.refill_events r left join public.profiles pr on pr.id = r.created_by
        where r.medication_id = ${medicationId} order by r.refilled_on desc, r.created_at desc`;
-    return rows.map((r) => ({ id: r.id, refilledOn: r.refilled_on, quantity: r.quantity, notes: r.notes, createdBy: r.by }));
+    return rows.map((r) => ({
+      id: r.id,
+      refilledOn: r.refilled_on,
+      quantity: r.quantity,
+      notes: r.notes,
+      createdBy: r.by,
+    }));
   });
 }
 
@@ -439,9 +542,14 @@ export async function adherenceWithZone(
   const data = await withUser(ctx, async (tx) => {
     const m = await load(tx, medicationId);
     // Whole local days in the household's time zone.
-    const [h] = await tx<{ timezone: string }[]>`select timezone from public.households where id = ${m.household_id}`;
+    const [h] = await tx<
+      { timezone: string }[]
+    >`select timezone from public.households where id = ${m.household_id}`;
     const tz = m.reminder?.timezone ?? h?.timezone ?? 'America/New_York';
-    const range = { from: zonedTimeToUtc(days.fromDate, '00:00', tz), to: new Date(zonedTimeToUtc(addDays(days.toDate, 1), '00:00', tz).getTime() - 1) };
+    const range = {
+      from: zonedTimeToUtc(days.fromDate, '00:00', tz),
+      to: new Date(zonedTimeToUtc(addDays(days.toDate, 1), '00:00', tz).getTime() - 1),
+    };
     const to = new Date(Math.min(range.to.getTime(), now().getTime()));
     const occ = await tx<{ id: string; scheduled_for: Date; status: OccurrenceStatus }[]>`
       select o.id, o.scheduled_for, o.status
@@ -470,7 +578,9 @@ export async function adherenceWithZone(
   const byOcc = new Map(logs.filter((l) => l.occurrenceId).map((l) => [l.occurrenceId!, l]));
   const occByTime = new Map(occ.map((o) => [new Date(o.scheduled_for).toISOString(), o]));
   const rows: AdherenceRowDto[] = [];
-  const scheduled = m.reminder ? reminderMoments({ ...m.reminder, dtstart: null } as ReminderRow, range.from, to) : [];
+  const scheduled = m.reminder
+    ? reminderMoments({ ...m.reminder, dtstart: null } as ReminderRow, range.from, to)
+    : [];
   const seen = new Set<string>();
   for (const at of scheduled) {
     const o = occByTime.get(at.toISOString());
@@ -486,9 +596,19 @@ export async function adherenceWithZone(
   // Occurrences from an earlier version of the schedule still count as history.
   for (const o of occ)
     if (!seen.has(o.id))
-      rows.push({ at: new Date(o.scheduled_for).toISOString(), scheduled: true, reminder: o.status, delivery: deliveries.get(o.id) ?? null, log: byOcc.get(o.id) ?? null });
+      rows.push({
+        at: new Date(o.scheduled_for).toISOString(),
+        scheduled: true,
+        reminder: o.status,
+        delivery: deliveries.get(o.id) ?? null,
+        log: byOcc.get(o.id) ?? null,
+      });
   for (const l of logs)
-    if (!l.occurrenceId && new Date(l.administeredAt) >= range.from && new Date(l.administeredAt) <= to)
+    if (
+      !l.occurrenceId &&
+      new Date(l.administeredAt) >= range.from &&
+      new Date(l.administeredAt) <= to
+    )
       rows.push({ at: l.administeredAt, scheduled: false, reminder: null, delivery: null, log: l });
   return { rows: rows.sort((a, b) => b.at.localeCompare(a.at)), timezone: tz };
 }
@@ -515,7 +635,16 @@ export function adherenceCsv(med: MedicationDto, rows: AdherenceRowDto[], tz: st
     const p = localParts(new Date(iso), tz);
     return `${p.date} ${p.time}`;
   };
-  const header = ['Scheduled time', 'Medication', 'Dosage (as written)', 'Reminder', 'Logged as', 'Logged at', 'Logged by', 'Note'];
+  const header = [
+    'Scheduled time',
+    'Medication',
+    'Dosage (as written)',
+    'Reminder',
+    'Logged as',
+    'Logged at',
+    'Logged by',
+    'Note',
+  ];
   const lines = rows.map((r) =>
     [
       r.scheduled ? fmt(r.at) : 'Not scheduled',

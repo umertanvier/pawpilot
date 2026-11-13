@@ -15,6 +15,9 @@ const APP_PREFIXES = [
   '/contacts',
   '/inbox',
   '/assistant',
+  '/health',
+  '/calendar',
+  '/notifications',
 ];
 
 export async function proxy(request: NextRequest) {

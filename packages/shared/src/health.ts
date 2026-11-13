@@ -726,7 +726,10 @@ export interface NotificationPrefsDto {
 export const notificationPrefsSchema = z
   .object({
     channels: z
-      .partialRecord(z.enum(NOTIFICATION_CATEGORIES), z.object({ push: z.boolean(), email: z.boolean() }))
+      .partialRecord(
+        z.enum(NOTIFICATION_CATEGORIES),
+        z.object({ push: z.boolean(), email: z.boolean() }),
+      )
       .optional(),
     quietHoursStart: time.nullish(),
     quietHoursEnd: time.nullish(),
@@ -786,7 +789,9 @@ export const notificationMarkSchema = z
     all: z.boolean().optional(),
     action: z.enum(['read', 'unread', 'archive', 'unarchive']),
   })
-  .refine((v) => v.all || (v.ids && v.ids.length > 0), { message: 'Choose at least one notification.' });
+  .refine((v) => v.all || (v.ids && v.ids.length > 0), {
+    message: 'Choose at least one notification.',
+  });
 
 export const pushTokenRemoveSchema = z
   .object({ token: z.string().max(250).optional(), id: z.uuid().optional() })

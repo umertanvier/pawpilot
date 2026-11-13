@@ -7,7 +7,9 @@ export const GET = apiRoute({ auth: 'required' }, async ({ auth, req }) => {
   const sp = new URL(req.url).searchParams;
   const petId = sp.get('petId');
   const status = sp.get('status') ?? undefined;
-  return { data: await listMedications(auth!, { petId: petId ? parseId(petId) : undefined, status }) };
+  return {
+    data: await listMedications(auth!, { petId: petId ? parseId(petId) : undefined, status }),
+  };
 });
 
 export const POST = apiRoute(

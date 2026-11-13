@@ -15,7 +15,11 @@ import {
   type PushDeviceDto,
 } from '@pawpilot/shared';
 import type { z } from 'zod';
-import type { notificationListSchema, notificationPrefsSchema, pushTokenSchema } from '@pawpilot/shared';
+import type {
+  notificationListSchema,
+  notificationPrefsSchema,
+  pushTokenSchema,
+} from '@pawpilot/shared';
 import type { AuthContext } from '../auth';
 import { now } from '../clock';
 import { withService, withUser } from '../db';
@@ -87,7 +91,9 @@ export async function listNotifications(
        limit ${q.limit + 1}`;
     const [{ count }] = (await tx`
       select count(*)::int as count from public.notifications
-       where user_id = ${ctx.userId} and read_at is null and archived_at is null`) as unknown as [{ count: number }];
+       where user_id = ${ctx.userId} and read_at is null and archived_at is null`) as unknown as [
+      { count: number },
+    ];
     const more = rows.length > q.limit;
     const page = rows.slice(0, q.limit);
     return {
@@ -111,9 +117,12 @@ export async function markNotifications(
   ctx: AuthContext,
   input: { ids?: string[]; all?: boolean; action: 'read' | 'unread' | 'archive' | 'unarchive' },
 ): Promise<{ updated: number }> {
-  if (!input.all && !input.ids?.length) throw new AppError('VALIDATION_FAILED', 'Choose at least one notification.');
+  if (!input.all && !input.ids?.length)
+    throw new AppError('VALIDATION_FAILED', 'Choose at least one notification.');
   return withUser(ctx, async (tx) => {
-    const target = input.all ? tx`user_id = ${ctx.userId}` : tx`user_id = ${ctx.userId} and id = any(${input.ids!})`;
+    const target = input.all
+      ? tx`user_id = ${ctx.userId}`
+      : tx`user_id = ${ctx.userId} and id = any(${input.ids!})`;
     const set =
       input.action === 'read'
         ? tx`read_at = coalesce(read_at, now())`
@@ -131,7 +140,9 @@ export async function markNotifications(
 
 export async function getPrefs(ctx: AuthContext): Promise<NotificationPrefsDto> {
   return withUser(ctx, async (tx) => {
-    const [p] = await tx<{ timezone: string }[]>`select timezone from public.profiles where id = ${ctx.userId}`;
+    const [p] = await tx<
+      { timezone: string }[]
+    >`select timezone from public.profiles where id = ${ctx.userId}`;
     const [r] = await tx<
       {
         channels: Partial<ChannelPrefs>;
@@ -150,7 +161,10 @@ export async function getPrefs(ctx: AuthContext): Promise<NotificationPrefsDto> 
     const bypass = r
       ? Array.isArray(r.quiet_hours_bypass)
         ? r.quiet_hours_bypass
-        : (String(r.quiet_hours_bypass).replace(/[{}"]/g, '').split(',').filter(Boolean) as NotificationCategory[])
+        : (String(r.quiet_hours_bypass)
+            .replace(/[{}"]/g, '')
+            .split(',')
+            .filter(Boolean) as NotificationCategory[])
       : (['medication'] as NotificationCategory[]);
     return {
       channels,
@@ -171,11 +185,15 @@ export async function updatePrefs(
 ): Promise<NotificationPrefsDto> {
   const cur = await getPrefs(ctx);
   const channels = { ...cur.channels };
-  for (const [k, v] of Object.entries(patch.channels ?? {}) as [NotificationCategory, { push: boolean; email: boolean }][]) {
+  for (const [k, v] of Object.entries(patch.channels ?? {}) as [
+    NotificationCategory,
+    { push: boolean; email: boolean },
+  ][]) {
     channels[k] = v;
   }
   // Important account alerts can't be switched off entirely.
-  if (!channels.account.push && !channels.account.email) channels.account = { ...channels.account, push: true };
+  if (!channels.account.push && !channels.account.email)
+    channels.account = { ...channels.account, push: true };
   const qs = patch.quietHoursStart === undefined ? cur.quietHoursStart : patch.quietHoursStart;
   const qe = patch.quietHoursEnd === undefined ? cur.quietHoursEnd : patch.quietHoursEnd;
   const row = {
@@ -200,10 +218,21 @@ export async function updatePrefs(
 
 // ───────────────────────────── push devices ─────────────────────────────
 
-export async function registerPushToken(ctx: AuthContext, input: z.output<typeof pushTokenSchema>): Promise<PushDeviceDto> {
+export async function registerPushToken(
+  ctx: AuthContext,
+  input: z.output<typeof pushTokenSchema>,
+): Promise<PushDeviceDto> {
   // A phone's token moves to whoever is signed in on it now (server-side, since the old row may belong to someone else).
   const [r] = await withService(
-    (tx) => tx<{ id: string; platform: 'ios' | 'android'; device_name: string | null; last_seen_at: Date; invalidated_at: Date | null }[]>`
+    (tx) => tx<
+      {
+        id: string;
+        platform: 'ios' | 'android';
+        device_name: string | null;
+        last_seen_at: Date;
+        invalidated_at: Date | null;
+      }[]
+    >`
       insert into public.push_tokens (user_id, expo_push_token, platform, device_name, app_version, last_seen_at)
       values (${ctx.userId}, ${input.token}, ${input.platform}, ${input.deviceName ?? null}, ${input.appVersion ?? null}, now())
       on conflict (expo_push_token) do update set
@@ -211,10 +240,19 @@ export async function registerPushToken(ctx: AuthContext, input: z.output<typeof
         app_version = excluded.app_version, last_seen_at = now(), invalidated_at = null
       returning id, platform, device_name, last_seen_at, invalidated_at`,
   );
-  return { id: r!.id, platform: r!.platform, deviceName: r!.device_name, lastSeenAt: new Date(r!.last_seen_at).toISOString(), active: !r!.invalidated_at };
+  return {
+    id: r!.id,
+    platform: r!.platform,
+    deviceName: r!.device_name,
+    lastSeenAt: new Date(r!.last_seen_at).toISOString(),
+    active: !r!.invalidated_at,
+  };
 }
 
-export async function unregisterPushToken(ctx: AuthContext, input: { token?: string; id?: string }) {
+export async function unregisterPushToken(
+  ctx: AuthContext,
+  input: { token?: string; id?: string },
+) {
   await withUser(ctx, (tx) =>
     input.id
       ? tx`delete from public.push_tokens where id = ${input.id} and user_id = ${ctx.userId}`
@@ -224,7 +262,15 @@ export async function unregisterPushToken(ctx: AuthContext, input: { token?: str
 
 export async function listDevices(ctx: AuthContext): Promise<PushDeviceDto[]> {
   return withUser(ctx, async (tx) => {
-    const rows = await tx<{ id: string; platform: 'ios' | 'android'; device_name: string | null; last_seen_at: Date; invalidated_at: Date | null }[]>`
+    const rows = await tx<
+      {
+        id: string;
+        platform: 'ios' | 'android';
+        device_name: string | null;
+        last_seen_at: Date;
+        invalidated_at: Date | null;
+      }[]
+    >`
       select id, platform, device_name, last_seen_at, invalidated_at from public.push_tokens
        where user_id = ${ctx.userId} order by last_seen_at desc`;
     return rows.map((r) => ({
@@ -243,7 +289,9 @@ const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 
 export async function listFeeds(ctx: AuthContext): Promise<CalendarFeedDto[]> {
   return withUser(ctx, async (tx) => {
-    const rows = await tx<{ id: string; household_id: string; created_at: Date; last_accessed_at: Date | null }[]>`
+    const rows = await tx<
+      { id: string; household_id: string; created_at: Date; last_accessed_at: Date | null }[]
+    >`
       select id, household_id, created_at, last_accessed_at from public.calendar_feeds
        where user_id = ${ctx.userId} and revoked_at is null order by created_at desc`;
     return rows.map((r) => ({
@@ -259,7 +307,8 @@ export async function listFeeds(ctx: AuthContext): Promise<CalendarFeedDto[]> {
 export async function createFeed(ctx: AuthContext, householdId: string): Promise<CalendarFeedDto> {
   const token = randomBytes(32).toString('base64url');
   const row = await withUser(ctx, async (tx) => {
-    const [m] = await tx`select 1 from public.household_members where household_id = ${householdId} and user_id = ${ctx.userId} and status = 'active'`;
+    const [m] =
+      await tx`select 1 from public.household_members where household_id = ${householdId} and user_id = ${ctx.userId} and status = 'active'`;
     if (!m) throw new AppError('NOT_FOUND', 'We couldn’t find that household.');
     await tx`update public.calendar_feeds set revoked_at = now() where user_id = ${ctx.userId} and household_id = ${householdId} and revoked_at is null`;
     const [r] = await tx<{ id: string; created_at: Date }[]>`
@@ -279,13 +328,18 @@ export async function createFeed(ctx: AuthContext, householdId: string): Promise
 export async function revokeFeed(ctx: AuthContext, id: string) {
   const res = await withUser(
     ctx,
-    (tx) => tx`update public.calendar_feeds set revoked_at = now() where id = ${id} and user_id = ${ctx.userId} and revoked_at is null`,
+    (tx) =>
+      tx`update public.calendar_feeds set revoked_at = now() where id = ${id} and user_id = ${ctx.userId} and revoked_at is null`,
   );
   if (!res.count) throw new AppError('NOT_FOUND', 'That calendar link was already turned off.');
 }
 
 function icsEscape(s: string): string {
-  return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  return s
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
 }
 
 /** Fold to 75 octets per RFC 5545 §3.1 (without splitting a UTF-8 character). */
@@ -310,13 +364,19 @@ function fold(line: string): string {
   return out.join('\r\n ');
 }
 
-const icsUtc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsUtc = (d: Date) =>
+  d
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}/, '');
 
 /** The calendar file a calendar app subscribes to. Read-only; 2 weeks back to ~11 weeks ahead. */
 export async function calendarFeed(token: string): Promise<string> {
   if (!/^[A-Za-z0-9_-]{30,100}$/.test(token)) throw new AppError('NOT_FOUND');
   const [feed] = await withService(
-    (tx) => tx<{ id: string; user_id: string; household_id: string; email: string; timezone: string }[]>`
+    (tx) => tx<
+      { id: string; user_id: string; household_id: string; email: string; timezone: string }[]
+    >`
       select f.id, f.user_id, f.household_id, p.email::text as email, h.timezone
         from public.calendar_feeds f
         join public.profiles p on p.id = f.user_id and p.deactivated_at is null
@@ -325,7 +385,9 @@ export async function calendarFeed(token: string): Promise<string> {
        where f.token_hash = ${hashToken(token)} and f.revoked_at is null`,
   );
   if (!feed) throw new AppError('NOT_FOUND');
-  await withService((tx) => tx`update public.calendar_feeds set last_accessed_at = now() where id = ${feed.id}`);
+  await withService(
+    (tx) => tx`update public.calendar_feeds set last_accessed_at = now() where id = ${feed.id}`,
+  );
 
   const today = localParts(now(), feed.timezone).date;
   const ctx: AuthContext = { userId: feed.user_id, email: feed.email, via: 'bearer' };
@@ -338,14 +400,32 @@ export async function calendarFeed(token: string): Promise<string> {
     }),
   );
   const stamp = icsUtc(now());
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PawPilot//Pet care calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:PawPilot', `X-WR-TIMEZONE:${feed.timezone}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//PawPilot//Pet care calendar//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:PawPilot',
+    `X-WR-TIMEZONE:${feed.timezone}`,
+    'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
+    'X-PUBLISHED-TTL:PT1H',
+  ];
   for (const it of items) {
     if (it.status === 'cancelled') continue;
     const start = new Date(it.start);
-    const summary = it.petName && !it.title.includes(it.petName) ? `${it.title} — ${it.petName}` : it.title;
-    lines.push('BEGIN:VEVENT', `UID:${it.key.replace(/[^A-Za-z0-9:._-]/g, '')}@pawpilot`, `DTSTAMP:${stamp}`);
+    const summary =
+      it.petName && !it.title.includes(it.petName) ? `${it.title} — ${it.petName}` : it.title;
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${it.key.replace(/[^A-Za-z0-9:._-]/g, '')}@pawpilot`,
+      `DTSTAMP:${stamp}`,
+    );
     if (it.allDay) {
-      lines.push(`DTSTART;VALUE=DATE:${it.localDate.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDays(it.localDate, 1).replace(/-/g, '')}`);
+      lines.push(
+        `DTSTART;VALUE=DATE:${it.localDate.replace(/-/g, '')}`,
+        `DTEND;VALUE=DATE:${addDays(it.localDate, 1).replace(/-/g, '')}`,
+      );
     } else {
       const end = it.end ? new Date(it.end) : new Date(start.getTime() + 15 * 60_000);
       lines.push(`DTSTART:${icsUtc(start)}`, `DTEND:${icsUtc(end)}`);

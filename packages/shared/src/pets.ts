@@ -305,6 +305,8 @@ export interface PetPermissionsDto {
   viewInsurance: boolean;
   viewDocuments: boolean;
   manageDocuments: boolean;
+  /** Log doses and mark care tasks done. */
+  completeTasks: boolean;
   delete: boolean;
 }
 

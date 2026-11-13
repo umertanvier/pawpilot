@@ -1,5 +1,13 @@
 import type { Metadata } from 'next';
-import { FileText, PawPrint, Plus, Sparkles, Stethoscope, Upload } from 'lucide-react';
+import {
+  CalendarDays,
+  FileText,
+  PawPrint,
+  Plus,
+  Sparkles,
+  Stethoscope,
+  Upload,
+} from 'lucide-react';
 import Link from 'next/link';
 import {
   DOCUMENT_TYPE_LABEL,
@@ -9,8 +17,14 @@ import {
   formatAge,
   formatDateUS,
   formatWeight,
+  addDays,
+  calendarQuerySchema,
   todayIn,
+  zonedTimeToUtc,
 } from '@pawpilot/shared';
+import { TodayList } from '@/components/calendar/today-list';
+import { getCalendar, householdTimezone } from '@/server/services/calendar';
+import { listReadyToAdd } from '@/server/services/imports';
 import { StatusChip } from '@/components/docs/status-chip';
 import { OnboardingCard } from '@/components/app/onboarding-card';
 import { PetAvatar } from '@/components/pets/pet-avatar';
@@ -46,6 +60,24 @@ export default async function DashboardPage({
   const plan = PLANS[household.plan];
   const name = me.displayName || me.fullName.split(' ')[0] || 'there';
   const today = todayIn(me.timezone);
+  const hh = await householdTimezone(auth, household.id);
+  const hhToday = todayIn(hh.timezone);
+  const [todayAll, ready] = dash.pets.length
+    ? await Promise.all([
+        getCalendar(
+          auth,
+          calendarQuerySchema.parse({
+            from: zonedTimeToUtc(hhToday, '00:00', hh.timezone).toISOString(),
+            to: zonedTimeToUtc(addDays(hhToday, 1), '00:00', hh.timezone).toISOString(),
+            status: 'all',
+          }),
+        ),
+        listReadyToAdd(auth),
+      ])
+    : [[], []];
+  const todayItems = todayAll
+    .filter((i) => i.status !== 'cancelled')
+    .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start));
 
   return (
     <div className="flex flex-col gap-6">
@@ -90,6 +122,38 @@ export default async function DashboardPage({
             Review now
           </Link>
         </Alert>
+      )}
+
+      {dash.pets.length > 0 && (
+        <Card aria-labelledby="today-title">
+          <div className="mb-2 flex items-start justify-between gap-4">
+            <div>
+              <h2 id="today-title" className="text-lg font-bold tracking-tight text-ink">
+                Today
+              </h2>
+              <p className="mt-1 text-[15px] text-muted">
+                {todayItems.length
+                  ? 'Doses, appointments and care due today.'
+                  : 'Nothing scheduled today.'}
+              </p>
+            </div>
+            <ButtonLink href="/calendar" size="sm" variant="secondary">
+              <CalendarDays className="size-4" aria-hidden /> Calendar
+            </ButtonLink>
+          </div>
+          {todayItems.length > 0 && <TodayList items={todayItems} />}
+          {ready.length > 0 && (
+            <p className="mt-3 text-[15px]">
+              <Link
+                href={`/pets/${ready[0]!.petId}/health?tab=ready`}
+                className="font-semibold text-primary-strong hover:underline"
+              >
+                {ready.length} detail{ready.length === 1 ? '' : 's'} from confirmed documents{' '}
+                {ready.length === 1 ? 'is' : 'are'} ready to add
+              </Link>
+            </p>
+          )}
+        </Card>
       )}
 
       <section aria-labelledby="pets-title" className="flex flex-col gap-4">

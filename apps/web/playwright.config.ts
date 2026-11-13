@@ -30,6 +30,11 @@ export default defineConfig({
       RATE_LIMIT_MULTIPLIER: process.env.RATE_LIMIT_MULTIPLIER ?? '1',
       OPENAI_API_KEY: process.env.OPENAI_API_KEY ?? '',
       OPENAI_BASE_URL: process.env.OPENAI_BASE_URL ?? '',
+      EXPO_PUSH_URL: process.env.EXPO_PUSH_URL ?? '',
+      RESEND_BASE_URL: process.env.RESEND_BASE_URL ?? '',
+      RESEND_API_KEY: process.env.RESEND_API_KEY ?? '',
+      EMAIL_FROM: process.env.EMAIL_FROM ?? '',
+      CRON_SECRET: process.env.CRON_SECRET ?? '',
     },
   },
 });

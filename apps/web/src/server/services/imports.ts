@@ -18,7 +18,14 @@ import { createMedication } from './medications';
  * and labeled "from a document you confirmed".
  */
 
-const HEALTH_KINDS = ['medication', 'vaccination', 'treatment', 'follow_up', 'lab_result', 'condition'] as const;
+const HEALTH_KINDS = [
+  'medication',
+  'vaccination',
+  'treatment',
+  'follow_up',
+  'lab_result',
+  'condition',
+] as const;
 export type ReadyKind = (typeof HEALTH_KINDS)[number];
 
 export interface ReadyItemDto {
@@ -34,10 +41,16 @@ export interface ReadyItemDto {
 }
 
 type Val = { value?: string; normalized?: string | number | null };
-const v = (d: Record<string, unknown>, k: string): string | null => ((d[k] as Val | undefined)?.value ?? null) || null;
-const n = (d: Record<string, unknown>, k: string): string | number | null => (d[k] as Val | undefined)?.normalized ?? null;
+const v = (d: Record<string, unknown>, k: string): string | null =>
+  ((d[k] as Val | undefined)?.value ?? null) || null;
+const n = (d: Record<string, unknown>, k: string): string | number | null =>
+  (d[k] as Val | undefined)?.normalized ?? null;
 
-function suggest(kind: ReadyKind, d: Record<string, unknown>, docDate: string | null): Record<string, string | number | null> {
+function suggest(
+  kind: ReadyKind,
+  d: Record<string, unknown>,
+  docDate: string | null,
+): Record<string, string | number | null> {
   switch (kind) {
     case 'medication': {
       const refills = v(d, 'refills');
@@ -60,31 +73,59 @@ function suggest(kind: ReadyKind, d: Record<string, unknown>, docDate: string | 
         lotNumber: v(d, 'lot_number'),
       };
     case 'treatment':
-      return { recordType: 'treatment', title: v(d, 'description'), occurredOn: (n(d, 'date') as string) ?? docDate, description: null };
+      return {
+        recordType: 'treatment',
+        title: v(d, 'description'),
+        occurredOn: (n(d, 'date') as string) ?? docDate,
+        description: null,
+      };
     case 'follow_up':
       return {
         recordType: 'follow_up',
         title: (v(d, 'instruction') ?? 'Follow-up').slice(0, 200),
         occurredOn: docDate,
-        description: [v(d, 'instruction'), v(d, 'due_date') ? `Due: ${v(d, 'due_date')}` : null].filter(Boolean).join('\n'),
+        description: [v(d, 'instruction'), v(d, 'due_date') ? `Due: ${v(d, 'due_date')}` : null]
+          .filter(Boolean)
+          .join('\n'),
       };
     case 'lab_result':
       return {
         recordType: 'lab_report',
         title: `Lab result: ${v(d, 'test') ?? 'test'}`,
         occurredOn: docDate,
-        description: [v(d, 'result'), v(d, 'reference_range') ? `Normal range: ${v(d, 'reference_range')}` : null, v(d, 'flag') ? `Flag: ${v(d, 'flag')}` : null]
+        description: [
+          v(d, 'result'),
+          v(d, 'reference_range') ? `Normal range: ${v(d, 'reference_range')}` : null,
+          v(d, 'flag') ? `Flag: ${v(d, 'flag')}` : null,
+        ]
           .filter(Boolean)
           .join('\n'),
       };
     case 'condition':
-      return { recordType: 'other', title: `Condition noted: ${v(d, 'condition') ?? ''}`.slice(0, 200), occurredOn: docDate, description: 'As written on the document.' };
+      return {
+        recordType: 'other',
+        title: `Condition noted: ${v(d, 'condition') ?? ''}`.slice(0, 200),
+        occurredOn: docDate,
+        description: 'As written on the document.',
+      };
   }
 }
 
 export async function listReadyToAdd(ctx: AuthContext, petId?: string): Promise<ReadyItemDto[]> {
   return withUser(ctx, async (tx) => {
-    const rows = await tx<{ id: string; kind: ReadyKind; pet_id: string; pet_name: string; document_id: string | null; title: string | null; document_date: string | null; data: Record<string, unknown>; created_at: Date }[]>`
+    const rows = await tx<
+      {
+        id: string;
+        kind: ReadyKind;
+        pet_id: string;
+        pet_name: string;
+        document_id: string | null;
+        title: string | null;
+        document_date: string | null;
+        data: Record<string, unknown>;
+        created_at: Date;
+      }[]
+    >`
       select ci.id, ci.kind, ci.pet_id, p.name as pet_name, ci.document_id, d.title, d.document_date, ci.data, ci.created_at
         from public.confirmed_items ci
         join public.pets p on p.id = ci.pet_id
@@ -116,19 +157,28 @@ async function loadItem(ctx: AuthContext, id: string) {
 
 async function markApplied(id: string, table: string, appliedId: string) {
   await withService(
-    (tx) => tx`update public.confirmed_items set status = 'applied', applied_table = ${table}, applied_id = ${appliedId}
+    (
+      tx,
+    ) => tx`update public.confirmed_items set status = 'applied', applied_table = ${table}, applied_id = ${appliedId}
                 where id = ${id} and status = 'awaiting_feature'`,
   );
 }
 
 /** Add a confirmed detail to its section. `fields` are the (possibly edited) values from the form. */
-export async function addReadyItem(ctx: AuthContext, id: string, fields: Record<string, unknown>): Promise<{ table: string; id: string }> {
+export async function addReadyItem(
+  ctx: AuthContext,
+  id: string,
+  fields: Record<string, unknown>,
+): Promise<{ table: string; id: string }> {
   const item = await loadItem(ctx, id);
   const merged = { ...item.suggestion, ...fields, petId: item.petId };
   const docId = item.documentId;
   if (item.kind === 'medication') {
     const input = medicationCreateSchema.parse({ ...merged, prescriptionDocumentId: docId });
-    const m = await createMedication(ctx, input, { provenance: 'document_confirmed', sourceDocumentId: docId });
+    const m = await createMedication(ctx, input, {
+      provenance: 'document_confirmed',
+      sourceDocumentId: docId,
+    });
     await markApplied(id, 'medications', m.id);
     return { table: 'medications', id: m.id };
   }
@@ -154,5 +204,8 @@ export async function addReadyItem(ctx: AuthContext, id: string, fields: Record<
 
 export async function dismissReadyItem(ctx: AuthContext, id: string) {
   await loadItem(ctx, id);
-  await withService((tx) => tx`update public.confirmed_items set status = 'dismissed' where id = ${id} and status = 'awaiting_feature'`);
+  await withService(
+    (tx) =>
+      tx`update public.confirmed_items set status = 'dismissed' where id = ${id} and status = 'awaiting_feature'`,
+  );
 }

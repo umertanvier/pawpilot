@@ -1,19 +1,33 @@
 'use client';
-import { Home, Inbox, LifeBuoy, LogOut, Menu, PawPrint, Settings, Sparkles, X } from 'lucide-react';
+import {
+  CalendarDays,
+  HeartPulse,
+  Home,
+  Inbox,
+  LifeBuoy,
+  LogOut,
+  Menu,
+  PawPrint,
+  Settings,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { apiFetch } from '@/lib/api-client';
 import { Logo } from '../logo';
+import { NotificationBell } from '../notifications/notification-center';
 
 /**
  * Navigation shows only modules that are actually built. Later phases add:
- * Health Records, Medications, Calendar, Family & Caregivers, Pet Wallet,
- * Vet Bill Rescue, Reports.
+ * Family & Caregivers, Pet Wallet, Vet Bill Rescue, Reports.
  */
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', Icon: Home },
   { href: '/pets', label: 'My Pets', Icon: PawPrint },
+  { href: '/health', label: 'Health', Icon: HeartPulse },
+  { href: '/calendar', label: 'Calendar', Icon: CalendarDays },
   { href: '/inbox', label: 'Care Inbox', Icon: Inbox },
   { href: '/assistant', label: 'Assistant', Icon: Sparkles },
   { href: '/settings', label: 'Settings', Icon: Settings },
@@ -43,7 +57,13 @@ export function AppShell({
   const nav = (
     <nav aria-label="App" className="flex flex-1 flex-col gap-1">
       {NAV.map(({ href, label, Icon }) => {
-        const active = pathname === href || pathname.startsWith(href + '/');
+        const active =
+          href === '/health'
+            ? pathname === '/health' || /^\/pets\/[^/]+\/health/.test(pathname)
+            : href === '/pets'
+              ? (pathname === href || pathname.startsWith(href + '/')) &&
+                !/^\/pets\/[^/]+\/health/.test(pathname)
+              : pathname === href || pathname.startsWith(href + '/');
         return (
           <Link
             key={href}
@@ -86,24 +106,28 @@ export function AppShell({
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
       <aside className="hidden flex-col gap-8 bg-surface-muted/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start">
-        <div className="px-2">
+        <div className="flex items-center justify-between px-2">
           <Logo href="/dashboard" />
+          <NotificationBell />
         </div>
         {nav}
       </aside>
 
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">
         <Logo href="/dashboard" />
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((o) => !o)}
-          className="grid size-11 place-items-center rounded-lg text-ink hover:bg-surface"
-        >
-          {open ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
-          <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
-        </button>
+        <div className="flex items-center gap-1">
+          <NotificationBell onNavigate={() => setOpen(false)} />
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((o) => !o)}
+            className="grid size-11 place-items-center rounded-lg text-ink hover:bg-surface"
+          >
+            {open ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
+            <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+          </button>
+        </div>
       </div>
       {open && (
         <div

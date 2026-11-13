@@ -103,7 +103,23 @@ test.describe('documents and AI', () => {
     await expect(page.getByText('Review saved.')).toBeVisible();
     await expect(page.getByText('Added to weight history')).toBeVisible();
     await expect(page.getByText('Saved to Vets and contacts')).toBeVisible();
-    await expect(page.getByText(/will be offered for Vaccinations/).first()).toBeVisible();
+    // Health details are now offered on the pet's Health page ("Ready to add").
+    await page
+      .getByRole('link', { name: 'Ready to add — review it on the Health page' })
+      .first()
+      .click();
+    await expect(page.getByRole('heading', { name: 'Biscuit’s health' })).toBeVisible();
+    const ready = page.getByRole('listitem').filter({ has: page.getByLabel('Vaccine') });
+    await expect(ready.getByLabel('Vaccine')).toHaveValue(/Rabies/);
+    await expect(ready.getByLabel('Next due (from the document)')).toHaveValue('2029-03-14');
+    await noSeriousA11yIssues(page);
+    await shot(page, 'ready-to-add', info.project.name);
+    await ready.getByRole('button', { name: 'Add to Vaccinations' }).click();
+    await expect(page.getByText('Added to Vaccinations.')).toBeVisible();
+    await page.goto(page.url().replace(/tab=ready/, 'tab=vaccinations'));
+    await expect(page.getByText('(from a document you confirmed)')).toBeVisible();
+    await expect(page.getByText('From a document you confirmed').first()).toBeVisible();
+    await page.goBack();
 
     await page.goto('/contacts');
     await expect(page.getByText('Maple Street Animal Clinic')).toBeVisible();

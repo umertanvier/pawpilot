@@ -2,7 +2,9 @@ import { calendarEventUpdateSchema } from '@pawpilot/shared';
 import { apiRoute, parseId } from '@/server/api';
 import { deleteEvent, getEvent, updateEvent } from '@/server/services/calendar';
 
-export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => getEvent(auth!, parseId(params.id)));
+export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) =>
+  getEvent(auth!, parseId(params.id)),
+);
 
 /** Edit an event. For repeating events, `scope` is "this", "following" or "all". */
 export const PATCH = apiRoute(

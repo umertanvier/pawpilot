@@ -18,12 +18,10 @@ export interface PushMessage {
 }
 
 export type PushTicket =
-  | { status: 'ok'; id: string }
-  | { status: 'error'; message: string; details?: { error?: string } };
+  { status: 'ok'; id: string } | { status: 'error'; message: string; details?: { error?: string } };
 
 export type PushReceipt =
-  | { status: 'ok' }
-  | { status: 'error'; message: string; details?: { error?: string } };
+  { status: 'ok' } | { status: 'error'; message: string; details?: { error?: string } };
 
 function headers(): Record<string, string> {
   const h: Record<string, string> = {
@@ -47,10 +45,16 @@ export async function sendPush(messages: PushMessage[]): Promise<PushTicket[]> {
     body: JSON.stringify(messages),
     signal: AbortSignal.timeout(15_000),
   });
-  const json = (await res.json().catch(() => null)) as { data?: PushTicket[]; errors?: { message: string }[] } | null;
+  const json = (await res.json().catch(() => null)) as {
+    data?: PushTicket[];
+    errors?: { message: string }[];
+  } | null;
   if (!res.ok || !json?.data || !Array.isArray(json.data)) {
     throw new PushServiceError(
-      `Push service error (${res.status}): ${json?.errors?.[0]?.message ?? 'unexpected response'}`.slice(0, 400),
+      `Push service error (${res.status}): ${json?.errors?.[0]?.message ?? 'unexpected response'}`.slice(
+        0,
+        400,
+      ),
     );
   }
   return json.data;
@@ -65,7 +69,9 @@ export async function getPushReceipts(ids: string[]): Promise<Record<string, Pus
     body: JSON.stringify({ ids: ids.slice(0, 1000) }),
     signal: AbortSignal.timeout(15_000),
   });
-  const json = (await res.json().catch(() => null)) as { data?: Record<string, PushReceipt> } | null;
+  const json = (await res.json().catch(() => null)) as {
+    data?: Record<string, PushReceipt>;
+  } | null;
   if (!res.ok || !json?.data) throw new PushServiceError(`Push receipt error (${res.status}).`);
   return json.data;
 }

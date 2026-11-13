@@ -5,5 +5,6 @@ import { createHealthRecord } from '@/server/services/health';
 
 export const POST = apiRoute(
   { auth: 'required', body: healthRecordCreateSchema, rateLimit: { name: 'general', by: 'user' } },
-  async ({ auth, body }) => NextResponse.json(await createHealthRecord(auth!, body), { status: 201 }),
+  async ({ auth, body }) =>
+    NextResponse.json(await createHealthRecord(auth!, body), { status: 201 }),
 );

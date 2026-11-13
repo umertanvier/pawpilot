@@ -13,7 +13,11 @@ import {
   type TimelineEntryDto,
 } from '@pawpilot/shared';
 import type { z } from 'zod';
-import type { healthRecordCreateSchema, healthRecordUpdateSchema, timelineQuerySchema } from '@pawpilot/shared';
+import type {
+  healthRecordCreateSchema,
+  healthRecordUpdateSchema,
+  timelineQuerySchema,
+} from '@pawpilot/shared';
 import type { AuthContext } from '../auth';
 import { now } from '../clock';
 import { withUser, type Tx } from '../db';
@@ -66,7 +70,10 @@ const recDto = (r: RecRow): HealthRecordDto => ({
   revisions: r.revisions,
 });
 
-export async function getHealthRecord(ctx: AuthContext, id: string): Promise<HealthRecordDto & { canEdit: boolean }> {
+export async function getHealthRecord(
+  ctx: AuthContext,
+  id: string,
+): Promise<HealthRecordDto & { canEdit: boolean }> {
   return withUser(ctx, async (tx) => {
     const [r] = await tx<(RecRow & { can_edit: boolean })[]>`
       select * from (${REC(tx)} where h.id = ${id}) x, lateral (select public.pp_has_pet_perm(x.pet_id, 'edit_records') as can_edit) p`;
@@ -83,8 +90,12 @@ export async function createHealthRecord(
   const id = await withUser(ctx, async (tx) => {
     const [p] = await tx<{ household_id: string; ok: boolean }[]>`
       select household_id, public.pp_has_pet_perm(id, 'edit_records') as ok from public.pets where id = ${input.petId}`;
-    if (!p) throw new AppError('VALIDATION_FAILED', undefined, { fields: { petId: 'Please choose one of your pets.' } });
-    if (!p.ok) throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
+    if (!p)
+      throw new AppError('VALIDATION_FAILED', undefined, {
+        fields: { petId: 'Please choose one of your pets.' },
+      });
+    if (!p.ok)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
     const id = crypto.randomUUID();
     await tx`insert into public.health_records ${tx({
       id,
@@ -104,11 +115,18 @@ export async function createHealthRecord(
   return getHealthRecord(ctx, id);
 }
 
-export async function updateHealthRecord(ctx: AuthContext, id: string, input: z.output<typeof healthRecordUpdateSchema>): Promise<HealthRecordDto> {
+export async function updateHealthRecord(
+  ctx: AuthContext,
+  id: string,
+  input: z.output<typeof healthRecordUpdateSchema>,
+): Promise<HealthRecordDto> {
   await withUser(ctx, async (tx) => {
-    const [r] = await tx<{ ok: boolean }[]>`select public.pp_has_pet_perm(pet_id, 'edit_records') as ok from public.health_records where id = ${id}`;
+    const [r] = await tx<
+      { ok: boolean }[]
+    >`select public.pp_has_pet_perm(pet_id, 'edit_records') as ok from public.health_records where id = ${id}`;
     if (!r) throw new AppError('NOT_FOUND', 'We couldn’t find that record.');
-    if (!r.ok) throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
+    if (!r.ok)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
     const map = {
       recordType: 'record_type',
       occurredOn: 'occurred_on',
@@ -119,8 +137,11 @@ export async function updateHealthRecord(ctx: AuthContext, id: string, input: z.
       sourceDocumentId: 'source_document_id',
     } as const;
     const cols: Record<string, unknown> = {};
-    for (const [k, c] of Object.entries(map)) if ((input as Record<string, unknown>)[k] !== undefined) cols[c] = (input as Record<string, unknown>)[k];
-    if (Object.keys(cols).length) await tx`update public.health_records set ${tx(cols)} where id = ${id}`;
+    for (const [k, c] of Object.entries(map))
+      if ((input as Record<string, unknown>)[k] !== undefined)
+        cols[c] = (input as Record<string, unknown>)[k];
+    if (Object.keys(cols).length)
+      await tx`update public.health_records set ${tx(cols)} where id = ${id}`;
   });
   return getHealthRecord(ctx, id);
 }
@@ -128,18 +149,31 @@ export async function updateHealthRecord(ctx: AuthContext, id: string, input: z.
 export async function deleteHealthRecord(ctx: AuthContext, id: string) {
   await withUser(ctx, async (tx) => {
     const r = await tx`delete from public.health_records where id = ${id} returning id`;
-    if (!r.length) throw new AppError('NOT_FOUND', 'That record was not found, or you can’t delete it.');
+    if (!r.length)
+      throw new AppError('NOT_FOUND', 'That record was not found, or you can’t delete it.');
   });
 }
 
 export async function recordRevisions(ctx: AuthContext, id: string) {
   return withUser(ctx, async (tx) => {
     await getHealthRecordTx(tx, id);
-    const rows = await tx<{ id: string; changed_at: Date; changes: Record<string, { from: unknown; to: unknown }>; by: string | null }[]>`
+    const rows = await tx<
+      {
+        id: string;
+        changed_at: Date;
+        changes: Record<string, { from: unknown; to: unknown }>;
+        by: string | null;
+      }[]
+    >`
       select r.id, r.changed_at, r.changes, coalesce(nullif(p.display_name, ''), p.full_name) as by
         from public.health_record_revisions r left join public.profiles p on p.id = r.changed_by
        where r.health_record_id = ${id} order by r.changed_at desc`;
-    return rows.map((r) => ({ id: r.id, changedAt: new Date(r.changed_at).toISOString(), changedBy: r.by, changes: r.changes }));
+    return rows.map((r) => ({
+      id: r.id,
+      changedAt: new Date(r.changed_at).toISOString(),
+      changedBy: r.by,
+      changes: r.changes,
+    }));
   });
 }
 async function getHealthRecordTx(tx: Tx, id: string) {
@@ -153,7 +187,10 @@ async function getHealthRecordTx(tx: Tx, id: string) {
  * vet appointments — each labeled with where it came from (you, a confirmed document, …).
  * Runs with the person's permissions, so it only includes what they're allowed to see.
  */
-export async function timeline(ctx: AuthContext, q: z.output<typeof timelineQuerySchema>): Promise<TimelineEntryDto[]> {
+export async function timeline(
+  ctx: AuthContext,
+  q: z.output<typeof timelineQuerySchema>,
+): Promise<TimelineEntryDto[]> {
   return withUser(ctx, async (tx) => {
     const pet = q.petId ? tx`and x.pet_id = ${q.petId}` : tx``;
     const rows = await tx<
@@ -236,28 +273,55 @@ const csvCell = (v: unknown) => {
 };
 
 /** Title, file name and time zone for a timeline export. */
-export async function timelineTitle(ctx: AuthContext, petId?: string): Promise<{ title: string; fileStem: string; timezone: string; today: string }> {
+export async function timelineTitle(
+  ctx: AuthContext,
+  petId?: string,
+): Promise<{ title: string; fileStem: string; timezone: string; today: string }> {
   return withUser(ctx, async (tx) => {
     const [p] = petId
       ? await tx<{ name: string; timezone: string }[]>`
           select p.name, h.timezone from public.pets p join public.households h on h.id = p.household_id where p.id = ${petId}`
-      : await tx<{ name: string; timezone: string }[]>`select 'All pets' as name, timezone from public.profiles where id = ${ctx.userId}`;
+      : await tx<
+          { name: string; timezone: string }[]
+        >`select 'All pets' as name, timezone from public.profiles where id = ${ctx.userId}`;
     if (!p) throw new AppError('NOT_FOUND', 'We couldn’t find that pet.');
-    const stem = p.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'pet';
-    return { title: `${p.name} — health timeline`, fileStem: stem, timezone: p.timezone, today: todayIn(p.timezone, now()) };
+    const stem =
+      p.name
+        .replace(/[^A-Za-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .toLowerCase() || 'pet';
+    return {
+      title: `${p.name} — health timeline`,
+      fileStem: stem,
+      timezone: p.timezone,
+      today: todayIn(p.timezone, now()),
+    };
   });
 }
 
 export function timelineCsv(entries: TimelineEntryDto[]): string {
   const header = ['Date', 'Pet', 'Type', 'Title', 'Details', 'Source'];
   const lines = entries.map((e) =>
-    [e.date, e.petName, HEALTH_RECORD_TYPE_LABEL[e.recordType], e.title, e.detail ?? '', PROVENANCE_LABEL[e.provenance]].map(csvCell).join(','),
+    [
+      e.date,
+      e.petName,
+      HEALTH_RECORD_TYPE_LABEL[e.recordType],
+      e.title,
+      e.detail ?? '',
+      PROVENANCE_LABEL[e.provenance],
+    ]
+      .map(csvCell)
+      .join(','),
   );
   return '﻿' + [header.map(csvCell).join(','), ...lines].join('\r\n') + '\r\n';
 }
 
 /** A simple, printable PDF of the timeline (Phase 7 adds the full Health Passport). */
-export async function timelinePdf(entries: TimelineEntryDto[], title: string, tz: string): Promise<Uint8Array> {
+export async function timelinePdf(
+  entries: TimelineEntryDto[],
+  title: string,
+  tz: string,
+): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
   pdf.setProducer('PawPilot');
@@ -268,7 +332,11 @@ export async function timelinePdf(entries: TimelineEntryDto[], title: string, tz
   const M = 50;
   let page = pdf.addPage([W, H]);
   let y = H - M;
-  const clean = (s: string) => s.replace(/[^\x20-\x7e -ÿ]/g, (ch) => ({ '—': '-', '–': '-', '’': "'", '‘': "'", '“': '"', '”': '"' })[ch] ?? '?');
+  const clean = (s: string) =>
+    s.replace(
+      /[^\x20-\x7e -ÿ]/g,
+      (ch) => ({ '—': '-', '–': '-', '’': "'", '‘': "'", '“': '"', '”': '"' })[ch] ?? '?',
+    );
   const wrap = (text: string, size: number, f = font, width = W - 2 * M - 90) => {
     const words = clean(text).split(/\s+/);
     const lines: string[] = [];
@@ -291,13 +359,18 @@ export async function timelinePdf(entries: TimelineEntryDto[], title: string, tz
   };
   page.drawText(clean(title), { x: M, y, size: 18, font: bold });
   y -= 22;
-  page.drawText(clean(`Exported ${formatDateUS(localParts(new Date(), tz).date)} from PawPilot. Entries marked "Read by AI" were not confirmed.`), {
-    x: M,
-    y,
-    size: 9,
-    font,
-    color: rgb(0.35, 0.35, 0.35),
-  });
+  page.drawText(
+    clean(
+      `Exported ${formatDateUS(localParts(new Date(), tz).date)} from PawPilot. Entries marked "Read by AI" were not confirmed.`,
+    ),
+    {
+      x: M,
+      y,
+      size: 9,
+      font,
+      color: rgb(0.35, 0.35, 0.35),
+    },
+  );
   y -= 24;
   for (const e of entries) {
     const head = `${HEALTH_RECORD_TYPE_LABEL[e.recordType]}: ${e.title}`;
@@ -305,13 +378,20 @@ export async function timelinePdf(entries: TimelineEntryDto[], title: string, tz
     const detailLines = e.detail ? wrap(e.detail, 9) : [];
     ensure(16 + headLines.length * 14 + detailLines.length * 12);
     page.drawText(clean(formatDateUS(e.date)), { x: M, y, size: 10, font: bold });
-    for (const [i, l] of headLines.entries()) page.drawText(l, { x: M + 90, y: y - i * 14, size: 11, font: bold });
+    for (const [i, l] of headLines.entries())
+      page.drawText(l, { x: M + 90, y: y - i * 14, size: 11, font: bold });
     y -= headLines.length * 14;
     for (const l of detailLines) {
       page.drawText(l, { x: M + 90, y, size: 9, font });
       y -= 12;
     }
-    page.drawText(clean(`${e.petName} · ${PROVENANCE_LABEL[e.provenance]}`).replace('·', '-'), { x: M + 90, y, size: 8, font, color: rgb(0.4, 0.4, 0.4) });
+    page.drawText(clean(`${e.petName} · ${PROVENANCE_LABEL[e.provenance]}`).replace('·', '-'), {
+      x: M + 90,
+      y,
+      size: 8,
+      font,
+      color: rgb(0.4, 0.4, 0.4),
+    });
     y -= 18;
   }
   if (!entries.length) page.drawText('No entries.', { x: M, y, size: 11, font });

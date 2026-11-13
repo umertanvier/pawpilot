@@ -35,11 +35,17 @@ import { materializeReminders, saveReminder } from './reminders';
  */
 
 async function petInfo(tx: Tx, petId: string, write = true) {
-  const [p] = await tx<{ household_id: string; name: string; timezone: string; can_edit: boolean }[]>`
+  const [p] = await tx<
+    { household_id: string; name: string; timezone: string; can_edit: boolean }[]
+  >`
     select p.household_id, p.name, h.timezone, public.pp_has_pet_perm(p.id, 'edit_records') as can_edit
       from public.pets p join public.households h on h.id = p.household_id where p.id = ${petId}`;
-  if (!p) throw new AppError(write ? 'VALIDATION_FAILED' : 'NOT_FOUND', undefined, { fields: { petId: 'Please choose one of your pets.' } });
-  if (write && !p.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
+  if (!p)
+    throw new AppError(write ? 'VALIDATION_FAILED' : 'NOT_FOUND', undefined, {
+      fields: { petId: 'Please choose one of your pets.' },
+    });
+  if (write && !p.can_edit)
+    throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
   return p;
 }
 
@@ -86,9 +92,16 @@ const vacDto = (v: VacRow): VaccinationDto => ({
   canEdit: v.can_edit,
 });
 
-export async function listVaccinations(ctx: AuthContext, petId?: string): Promise<VaccinationDto[]> {
+export async function listVaccinations(
+  ctx: AuthContext,
+  petId?: string,
+): Promise<VaccinationDto[]> {
   return withUser(ctx, async (tx) =>
-    (await tx<VacRow[]>`${VAC(tx)} where true ${petId ? tx`and v.pet_id = ${petId}` : tx``} order by v.administered_on desc, v.created_at desc`).map(vacDto),
+    (
+      await tx<
+        VacRow[]
+      >`${VAC(tx)} where true ${petId ? tx`and v.pet_id = ${petId}` : tx``} order by v.administered_on desc, v.created_at desc`
+    ).map(vacDto),
   );
 }
 
@@ -114,14 +127,18 @@ async function syncVaccineReminder(tx: Tx, v: VacRow, remind: boolean, daysBefor
     timezone: v.timezone,
     leadMinutes: daysBefore > 0 ? [daysBefore * 1440, 0] : [0],
   });
-  if (id !== v.reminder_id) await tx`update public.vaccinations set reminder_id = ${id} where id = ${v.id}`;
+  if (id !== v.reminder_id)
+    await tx`update public.vaccinations set reminder_id = ${id} where id = ${v.id}`;
   return id;
 }
 
 export async function createVaccination(
   ctx: AuthContext,
   input: z.output<typeof vaccinationCreateSchema>,
-  extra: { provenance?: 'owner_entered' | 'document_confirmed'; nextDueProvenance?: 'owner_entered' | 'document_confirmed' } = {},
+  extra: {
+    provenance?: 'owner_entered' | 'document_confirmed';
+    nextDueProvenance?: 'owner_entered' | 'document_confirmed';
+  } = {},
 ): Promise<VaccinationDto> {
   const { id, reminder } = await withUser(ctx, async (tx) => {
     const pet = await petInfo(tx, input.petId);
@@ -141,7 +158,10 @@ export async function createVaccination(
       source_document_id: input.sourceDocumentId ?? null,
     })}`;
     const [v] = await tx<VacRow[]>`${VAC(tx)} where v.id = ${id}`;
-    return { id, reminder: await syncVaccineReminder(tx, v!, input.remind, input.remindDaysBefore) };
+    return {
+      id,
+      reminder: await syncVaccineReminder(tx, v!, input.remind, input.remindDaysBefore),
+    };
   });
   if (reminder) await materializeReminders({ reminderIds: [reminder] });
   return getVaccination(ctx, id);
@@ -155,31 +175,54 @@ export async function getVaccination(ctx: AuthContext, id: string): Promise<Vacc
   });
 }
 
-export async function updateVaccination(ctx: AuthContext, id: string, input: z.output<typeof vaccinationUpdateSchema>): Promise<VaccinationDto> {
+export async function updateVaccination(
+  ctx: AuthContext,
+  id: string,
+  input: z.output<typeof vaccinationUpdateSchema>,
+): Promise<VaccinationDto> {
   const reminder = await withUser(ctx, async (tx) => {
     const [before] = await tx<VacRow[]>`${VAC(tx)} where v.id = ${id}`;
     if (!before) throw new AppError('NOT_FOUND', 'We couldn’t find that vaccination.');
-    if (!before.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
+    if (!before.can_edit)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
     const cols: Record<string, unknown> = {};
     if (input.vaccineName !== undefined) cols.vaccine_name = input.vaccineName;
     if (input.administeredOn !== undefined) cols.administered_on = input.administeredOn;
     if (input.nextDueOn !== undefined) {
       cols.next_due_on = input.nextDueOn;
       // A due date you type yourself is yours; only an unchanged confirmed date keeps "from a document".
-      cols.next_due_provenance = input.nextDueOn === null ? null : input.nextDueOn === before.next_due_on ? before.next_due_provenance : 'owner_entered';
+      cols.next_due_provenance =
+        input.nextDueOn === null
+          ? null
+          : input.nextDueOn === before.next_due_on
+            ? before.next_due_provenance
+            : 'owner_entered';
     }
     if (input.clinicContactId !== undefined) cols.clinic_contact_id = input.clinicContactId;
     if (input.lotNumber !== undefined) cols.lot_number = input.lotNumber;
     if (input.notes !== undefined) cols.notes = input.notes;
     const administered = (cols.administered_on as string | undefined) ?? before.administered_on;
-    const due = cols.next_due_on !== undefined ? (cols.next_due_on as string | null) : before.next_due_on;
+    const due =
+      cols.next_due_on !== undefined ? (cols.next_due_on as string | null) : before.next_due_on;
     if (due && due <= administered)
-      throw new AppError('VALIDATION_FAILED', undefined, { fields: { nextDueOn: 'The next due date must be after the date it was given.' } });
-    if (Object.keys(cols).length) await tx`update public.vaccinations set ${tx(cols)} where id = ${id}`;
+      throw new AppError('VALIDATION_FAILED', undefined, {
+        fields: { nextDueOn: 'The next due date must be after the date it was given.' },
+      });
+    if (Object.keys(cols).length)
+      await tx`update public.vaccinations set ${tx(cols)} where id = ${id}`;
     const [v] = await tx<VacRow[]>`${VAC(tx)} where v.id = ${id}`;
-    const [r] = before.reminder_id ? await tx<{ lead: number[] }[]>`select lead_minutes as lead from public.reminders where id = ${before.reminder_id}` : [];
+    const [r] = before.reminder_id
+      ? await tx<
+          { lead: number[] }[]
+        >`select lead_minutes as lead from public.reminders where id = ${before.reminder_id}`
+      : [];
     const currentDays = r ? Math.max(...r.lead) / 1440 : 14;
-    return syncVaccineReminder(tx, v!, input.remind ?? (before.reminder_id !== null || !before.next_due_on), input.remindDaysBefore ?? currentDays);
+    return syncVaccineReminder(
+      tx,
+      v!,
+      input.remind ?? (before.reminder_id !== null || !before.next_due_on),
+      input.remindDaysBefore ?? currentDays,
+    );
   });
   if (reminder) await materializeReminders({ reminderIds: [reminder] });
   return getVaccination(ctx, id);
@@ -190,7 +233,8 @@ export async function deleteVaccination(ctx: AuthContext, id: string) {
     const [v] = await tx<{ reminder_id: string | null; ok: boolean }[]>`
       select reminder_id, public.pp_has_pet_perm(pet_id, 'edit_records') as ok from public.vaccinations where id = ${id}`;
     if (!v) throw new AppError('NOT_FOUND');
-    if (!v.ok) throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
+    if (!v.ok)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
     await tx`delete from public.vaccinations where id = ${id}`;
     if (v.reminder_id) await tx`delete from public.reminders where id = ${v.reminder_id}`;
   });
@@ -223,12 +267,18 @@ const PREV = (tx: Tx) => tx`
     left join public.reminders r on r.id = c.reminder_id`;
 
 /** The next date that hasn't been done yet (after the last completion). */
-function nextOpenDue(c: PrevRow, history: { scheduledFor: string; status: OccurrenceStatus }[]): string | null {
+function nextOpenDue(
+  c: PrevRow,
+  history: { scheduledFor: string; status: OccurrenceStatus }[],
+): string | null {
   if (!c.next_due_on) return null;
   const rule = parseRRule(c.rrule);
-  if (!rule) return c.last_completed_on && c.last_completed_on >= c.next_due_on ? null : c.next_due_on;
+  if (!rule)
+    return c.last_completed_on && c.last_completed_on >= c.next_due_on ? null : c.next_due_on;
   const done = new Set(
-    history.filter((h) => h.status === 'completed' || h.status === 'skipped').map((h) => localParts(new Date(h.scheduledFor), c.timezone).date),
+    history
+      .filter((h) => h.status === 'completed' || h.status === 'skipped')
+      .map((h) => localParts(new Date(h.scheduledFor), c.timezone).date),
   );
   const today = todayIn(c.timezone, now());
   // The most recent due date that has passed without being done is "overdue"; otherwise the next one.
@@ -252,13 +302,16 @@ function advance(d: string, rule: ReturnType<typeof parseRRule>): string | null 
     const t = new Date(Date.UTC(y, m - 1 + n, 1));
     const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
     next = `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(Math.min(day, last)).padStart(2, '0')}`;
-  } else next = `${y + n}-${String(m).padStart(2, '0')}-${String(Math.min(day, m === 2 && day === 29 ? 28 : day)).padStart(2, '0')}`;
+  } else
+    next = `${y + n}-${String(m).padStart(2, '0')}-${String(Math.min(day, m === 2 && day === 29 ? 28 : day)).padStart(2, '0')}`;
   return rule.until && next > rule.until ? null : next;
 }
 
 async function prevDto(tx: Tx, c: PrevRow): Promise<PreventiveDto> {
   const hist = c.reminder_id
-    ? await tx<{ id: string; scheduled_for: Date; status: OccurrenceStatus; completed_at: Date | null }[]>`
+    ? await tx<
+        { id: string; scheduled_for: Date; status: OccurrenceStatus; completed_at: Date | null }[]
+      >`
         select id, scheduled_for, status, completed_at from public.reminder_occurrences
          where reminder_id = ${c.reminder_id} and (status in ('completed', 'skipped') or scheduled_for <= ${now()})
          order by scheduled_for desc limit 50`
@@ -295,7 +348,9 @@ async function prevDto(tx: Tx, c: PrevRow): Promise<PreventiveDto> {
 
 export async function listPreventive(ctx: AuthContext, petId?: string): Promise<PreventiveDto[]> {
   return withUser(ctx, async (tx) => {
-    const rows = await tx<PrevRow[]>`${PREV(tx)} where true ${petId ? tx`and c.pet_id = ${petId}` : tx``} order by c.active desc, c.next_due_on nulls last`;
+    const rows = await tx<
+      PrevRow[]
+    >`${PREV(tx)} where true ${petId ? tx`and c.pet_id = ${petId}` : tx``} order by c.active desc, c.next_due_on nulls last`;
     return Promise.all(rows.map((r) => prevDto(tx, r)));
   });
 }
@@ -310,7 +365,8 @@ export async function getPreventive(ctx: AuthContext, id: string): Promise<Preve
 
 async function syncPreventiveReminder(tx: Tx, c: PrevRow, leadMinutes: number[]) {
   if (!c.active || !c.next_due_on) {
-    if (c.reminder_id) await tx`update public.reminders set active = false where id = ${c.reminder_id}`;
+    if (c.reminder_id)
+      await tx`update public.reminders set active = false where id = ${c.reminder_id}`;
     return c.reminder_id;
   }
   const id = await saveReminder(tx, c.reminder_id, {
@@ -327,11 +383,15 @@ async function syncPreventiveReminder(tx: Tx, c: PrevRow, leadMinutes: number[])
     timezone: c.timezone,
     leadMinutes,
   });
-  if (id !== c.reminder_id) await tx`update public.preventive_care set reminder_id = ${id} where id = ${c.id}`;
+  if (id !== c.reminder_id)
+    await tx`update public.preventive_care set reminder_id = ${id} where id = ${c.id}`;
   return id;
 }
 
-export async function createPreventive(ctx: AuthContext, input: z.output<typeof preventiveCreateSchema>): Promise<PreventiveDto> {
+export async function createPreventive(
+  ctx: AuthContext,
+  input: z.output<typeof preventiveCreateSchema>,
+): Promise<PreventiveDto> {
   const { id, reminder } = await withUser(ctx, async (tx) => {
     const pet = await petInfo(tx, input.petId);
     const id = crypto.randomUUID();
@@ -356,22 +416,30 @@ export async function createPreventive(ctx: AuthContext, input: z.output<typeof 
   return getPreventive(ctx, id);
 }
 
-export async function updatePreventive(ctx: AuthContext, id: string, input: z.output<typeof preventiveUpdateSchema>): Promise<PreventiveDto> {
+export async function updatePreventive(
+  ctx: AuthContext,
+  id: string,
+  input: z.output<typeof preventiveUpdateSchema>,
+): Promise<PreventiveDto> {
   const reminder = await withUser(ctx, async (tx) => {
     const [before] = await tx<PrevRow[]>`${PREV(tx)} where c.id = ${id}`;
     if (!before) throw new AppError('NOT_FOUND', 'We couldn’t find that care item.');
-    if (!before.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
+    if (!before.can_edit)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
     const cols: Record<string, unknown> = {};
     if (input.careType !== undefined) cols.care_type = input.careType;
     if (input.title !== undefined) cols.title = input.title;
     if (input.productName !== undefined) cols.product_name = input.productName;
-    if (input.recurrence !== undefined) cols.rrule = input.recurrence ? toRRule(input.recurrence) : null;
+    if (input.recurrence !== undefined)
+      cols.rrule = input.recurrence ? toRRule(input.recurrence) : null;
     if (input.nextDueOn !== undefined) cols.next_due_on = input.nextDueOn;
     if (input.time !== undefined) cols.local_time = input.time;
     if (input.notes !== undefined) cols.notes = input.notes;
-    if (input.attachmentDocumentId !== undefined) cols.attachment_document_id = input.attachmentDocumentId;
+    if (input.attachmentDocumentId !== undefined)
+      cols.attachment_document_id = input.attachmentDocumentId;
     if (input.active !== undefined) cols.active = input.active;
-    if (Object.keys(cols).length) await tx`update public.preventive_care set ${tx(cols)} where id = ${id}`;
+    if (Object.keys(cols).length)
+      await tx`update public.preventive_care set ${tx(cols)} where id = ${id}`;
     const [c] = await tx<PrevRow[]>`${PREV(tx)} where c.id = ${id}`;
     return syncPreventiveReminder(tx, c!, input.leadMinutes ?? before.lead ?? [0]);
   });
@@ -384,7 +452,8 @@ export async function deletePreventive(ctx: AuthContext, id: string) {
     const [c] = await tx<{ reminder_id: string | null; ok: boolean }[]>`
       select reminder_id, public.pp_has_pet_perm(pet_id, 'edit_records') as ok from public.preventive_care where id = ${id}`;
     if (!c) throw new AppError('NOT_FOUND');
-    if (!c.ok) throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
+    if (!c.ok)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this pet’s records.');
     await tx`delete from public.preventive_care where id = ${id}`;
     if (c.reminder_id) await tx`delete from public.reminders where id = ${c.reminder_id}`;
   });
@@ -458,14 +527,20 @@ async function syncAppointmentReminder(tx: Tx, a: ApptRow, leadMinutes: number[]
     leadMinutes: leadMinutes.length ? leadMinutes : [0],
     active: a.status === 'scheduled',
   });
-  if (id !== a.reminder_id) await tx`update public.appointments set reminder_id = ${id} where id = ${a.id}`;
+  if (id !== a.reminder_id)
+    await tx`update public.appointments set reminder_id = ${id} where id = ${a.id}`;
   return id;
 }
 
-export async function listAppointments(ctx: AuthContext, opts: { petId?: string; upcoming?: boolean } = {}): Promise<AppointmentDto[]> {
+export async function listAppointments(
+  ctx: AuthContext,
+  opts: { petId?: string; upcoming?: boolean } = {},
+): Promise<AppointmentDto[]> {
   return withUser(ctx, async (tx) =>
     (
-      await tx<ApptRow[]>`${APPT(tx)} where true ${opts.petId ? tx`and a.pet_id = ${opts.petId}` : tx``}
+      await tx<
+        ApptRow[]
+      >`${APPT(tx)} where true ${opts.petId ? tx`and a.pet_id = ${opts.petId}` : tx``}
         ${opts.upcoming ? tx`and a.starts_at >= ${new Date(now().getTime() - 6 * 3_600_000)} and a.status = 'scheduled' order by a.starts_at` : tx`order by a.starts_at desc`}
         limit 200`
     ).map(apptDto),
@@ -480,7 +555,10 @@ export async function getAppointment(ctx: AuthContext, id: string): Promise<Appo
   });
 }
 
-export async function createAppointment(ctx: AuthContext, input: z.output<typeof appointmentCreateSchema>): Promise<AppointmentDto> {
+export async function createAppointment(
+  ctx: AuthContext,
+  input: z.output<typeof appointmentCreateSchema>,
+): Promise<AppointmentDto> {
   const { id, reminder } = await withUser(ctx, async (tx) => {
     const pet = await petInfo(tx, input.petId);
     const start = zonedTimeToUtc(input.date, input.startTime, pet.timezone);
@@ -506,11 +584,16 @@ export async function createAppointment(ctx: AuthContext, input: z.output<typeof
   return getAppointment(ctx, id);
 }
 
-export async function updateAppointment(ctx: AuthContext, id: string, input: z.output<typeof appointmentUpdateSchema>): Promise<AppointmentDto> {
+export async function updateAppointment(
+  ctx: AuthContext,
+  id: string,
+  input: z.output<typeof appointmentUpdateSchema>,
+): Promise<AppointmentDto> {
   const reminder = await withUser(ctx, async (tx) => {
     const [before] = await tx<ApptRow[]>`${APPT(tx)} where a.id = ${id}`;
     if (!before) throw new AppError('NOT_FOUND', 'We couldn’t find that appointment.');
-    if (!before.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to change this appointment.');
+    if (!before.can_edit)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this appointment.');
     const local = localParts(new Date(before.starts_at), before.timezone);
     const cols: Record<string, unknown> = {};
     for (const [k, c] of [
@@ -523,13 +606,26 @@ export async function updateAppointment(ctx: AuthContext, id: string, input: z.o
       ['status', 'status'],
     ] as const)
       if (input[k] !== undefined) cols[c] = input[k];
-    if (input.date !== undefined || input.startTime !== undefined || input.durationMinutes !== undefined) {
-      const start = zonedTimeToUtc(input.date ?? local.date, input.startTime ?? local.time, before.timezone);
-      const dur = input.durationMinutes ?? (before.ends_at ? (new Date(before.ends_at).getTime() - new Date(before.starts_at).getTime()) / 60_000 : 60);
+    if (
+      input.date !== undefined ||
+      input.startTime !== undefined ||
+      input.durationMinutes !== undefined
+    ) {
+      const start = zonedTimeToUtc(
+        input.date ?? local.date,
+        input.startTime ?? local.time,
+        before.timezone,
+      );
+      const dur =
+        input.durationMinutes ??
+        (before.ends_at
+          ? (new Date(before.ends_at).getTime() - new Date(before.starts_at).getTime()) / 60_000
+          : 60);
       cols.starts_at = start;
       cols.ends_at = new Date(start.getTime() + dur * 60_000);
     }
-    if (Object.keys(cols).length) await tx`update public.appointments set ${tx(cols)} where id = ${id}`;
+    if (Object.keys(cols).length)
+      await tx`update public.appointments set ${tx(cols)} where id = ${id}`;
     const [a] = await tx<ApptRow[]>`${APPT(tx)} where a.id = ${id}`;
     return syncAppointmentReminder(tx, a!, input.leadMinutes ?? before.lead ?? [0]);
   });
@@ -542,7 +638,8 @@ export async function deleteAppointment(ctx: AuthContext, id: string) {
     const [a] = await tx<{ reminder_id: string | null; ok: boolean }[]>`
       select reminder_id, public.pp_has_pet_perm(pet_id, 'edit_records') as ok from public.appointments where id = ${id}`;
     if (!a) throw new AppError('NOT_FOUND');
-    if (!a.ok) throw new AppError('FORBIDDEN', 'You don’t have permission to change this appointment.');
+    if (!a.ok)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this appointment.');
     await tx`delete from public.appointments where id = ${id}`;
     if (a.reminder_id) await tx`delete from public.reminders where id = ${a.reminder_id}`;
   });

@@ -2,7 +2,9 @@ import { vaccinationUpdateSchema } from '@pawpilot/shared';
 import { apiRoute, parseId } from '@/server/api';
 import { deleteVaccination, getVaccination, updateVaccination } from '@/server/services/care';
 
-export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => getVaccination(auth!, parseId(params.id)));
+export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) =>
+  getVaccination(auth!, parseId(params.id)),
+);
 
 export const PATCH = apiRoute(
   { auth: 'required', body: vaccinationUpdateSchema, rateLimit: { name: 'general', by: 'user' } },

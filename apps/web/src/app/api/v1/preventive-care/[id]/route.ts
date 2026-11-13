@@ -2,7 +2,9 @@ import { preventiveUpdateSchema } from '@pawpilot/shared';
 import { apiRoute, parseId } from '@/server/api';
 import { deletePreventive, getPreventive, updatePreventive } from '@/server/services/care';
 
-export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => getPreventive(auth!, parseId(params.id)));
+export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) =>
+  getPreventive(auth!, parseId(params.id)),
+);
 
 export const PATCH = apiRoute(
   { auth: 'required', body: preventiveUpdateSchema, rateLimit: { name: 'general', by: 'user' } },

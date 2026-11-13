@@ -2,7 +2,9 @@ import { healthRecordUpdateSchema } from '@pawpilot/shared';
 import { apiRoute, parseId } from '@/server/api';
 import { deleteHealthRecord, getHealthRecord, updateHealthRecord } from '@/server/services/health';
 
-export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => getHealthRecord(auth!, parseId(params.id)));
+export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) =>
+  getHealthRecord(auth!, parseId(params.id)),
+);
 
 export const PATCH = apiRoute(
   { auth: 'required', body: healthRecordUpdateSchema, rateLimit: { name: 'general', by: 'user' } },

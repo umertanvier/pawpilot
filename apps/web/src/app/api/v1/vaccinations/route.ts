@@ -11,5 +11,6 @@ export const GET = apiRoute({ auth: 'required' }, async ({ auth, req }) => {
 
 export const POST = apiRoute(
   { auth: 'required', body: vaccinationCreateSchema, rateLimit: { name: 'general', by: 'user' } },
-  async ({ auth, body }) => NextResponse.json(await createVaccination(auth!, body), { status: 201 }),
+  async ({ auth, body }) =>
+    NextResponse.json(await createVaccination(auth!, body), { status: 201 }),
 );

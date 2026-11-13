@@ -69,12 +69,22 @@ export type ReminderRow = {
 /** postgres.js returns time[] as text like {08:00:00,20:00:00} in some setups. */
 export function timesOf(r: Pick<ReminderRow, 'times_of_day'>): string[] {
   const raw = r.times_of_day;
-  const list = Array.isArray(raw) ? raw : String(raw ?? '').replace(/[{}"]/g, '').split(',').filter(Boolean);
+  const list = Array.isArray(raw)
+    ? raw
+    : String(raw ?? '')
+        .replace(/[{}"]/g, '')
+        .split(',')
+        .filter(Boolean);
   return list.map((t) => t.slice(0, 5));
 }
 function exdatesOf(r: Pick<ReminderRow, 'exdates'>): string[] {
   const raw = r.exdates as unknown;
-  const list = Array.isArray(raw) ? raw : String(raw ?? '').replace(/[{}"]/g, '').split(',').filter(Boolean);
+  const list = Array.isArray(raw)
+    ? raw
+    : String(raw ?? '')
+        .replace(/[{}"]/g, '')
+        .split(',')
+        .filter(Boolean);
   return list.map((d) => new Date(d as string).toISOString());
 }
 
@@ -105,6 +115,9 @@ export async function saveReminder(tx: Tx, id: string | null, s: ReminderSpec): 
   }
   const newId = crypto.randomUUID();
   await tx`insert into public.reminders ${tx({ id: newId, ...cols })}`;
+  // Onboarding: "Set up basic reminders" is done once the person has made their first one.
+  await tx`update public.profiles set onboarding_state = onboarding_state || '{"set_reminders":"done"}'::jsonb
+            where id = (select auth.uid()) and not (onboarding_state ? 'set_reminders')`;
   return newId;
 }
 
@@ -144,7 +157,9 @@ export async function materializeReminders(opts: { reminderIds?: string[] } = {}
   let created = 0;
   for (const r of rows) {
     const maxLead = Math.max(0, ...r.lead_minutes);
-    const horizon = new Date(t.getTime() + Math.max(3 * 24 * HOUR, (maxLead + 3 * 24 * 60) * 60_000));
+    const horizon = new Date(
+      t.getTime() + Math.max(3 * 24 * HOUR, (maxLead + 3 * 24 * 60) * 60_000),
+    );
     const from = new Date(t.getTime() - 24 * HOUR);
     const moments = reminderMoments(r, from, horizon);
     await withService(async (tx) => {
@@ -174,11 +189,16 @@ export type OccurrenceRow = {
 
 /** Find (or create) the occurrence at that exact moment — only if the schedule really has one. */
 export async function occurrenceAt(r: ReminderRow, at: Date): Promise<OccurrenceRow> {
-  const exact = reminderMoments(r, new Date(at.getTime() - 60_000), new Date(at.getTime() + 60_000)).find(
-    (m) => m.getTime() === at.getTime(),
-  );
+  const exact = reminderMoments(
+    r,
+    new Date(at.getTime() - 60_000),
+    new Date(at.getTime() + 60_000),
+  ).find((m) => m.getTime() === at.getTime());
   const [existing] = await withService(
-    (tx) => tx<OccurrenceRow[]>`select * from public.reminder_occurrences where reminder_id = ${r.id} and scheduled_for = ${at}`,
+    (tx) =>
+      tx<
+        OccurrenceRow[]
+      >`select * from public.reminder_occurrences where reminder_id = ${r.id} and scheduled_for = ${at}`,
   );
   if (existing) return existing;
   if (!exact) throw new AppError('NOT_FOUND', 'That reminder isn’t scheduled at that time.');
@@ -213,23 +233,38 @@ export type OccurrenceAction = 'complete' | 'skip' | 'snooze' | 'reopen';
  */
 export async function actOnOccurrence(
   ctx: AuthContext,
-  input: { reminderId: string; scheduledFor: string; action: OccurrenceAction; snoozeMinutes?: number; note?: string | null },
+  input: {
+    reminderId: string;
+    scheduledFor: string;
+    action: OccurrenceAction;
+    snoozeMinutes?: number;
+    note?: string | null;
+  },
 ): Promise<{ occurrenceId: string; status: OccurrenceStatus }> {
   const r = await visibleReminder(ctx, input.reminderId);
-  if (!r.can_complete) throw new AppError('FORBIDDEN', 'You don’t have permission to update this reminder.');
+  if (!r.can_complete)
+    throw new AppError('FORBIDDEN', 'You don’t have permission to update this reminder.');
   const at = new Date(input.scheduledFor);
   if (Number.isNaN(at.getTime())) throw new AppError('VALIDATION_FAILED', 'Unknown time.');
   const occ = await occurrenceAt(r, at);
   const t = now();
 
-  if (r.source_type === 'medication_schedule' && (input.action === 'complete' || input.action === 'skip' || input.action === 'reopen')) {
+  if (
+    r.source_type === 'medication_schedule' &&
+    (input.action === 'complete' || input.action === 'skip' || input.action === 'reopen')
+  ) {
     await withUser(ctx, async (tx) => {
       const [med] = await tx<{ id: string; pet_id: string; household_id: string }[]>`
         select id, pet_id, household_id from public.medications where id = ${r.source_id}`;
       if (!med) throw new AppError('NOT_FOUND', 'That medication no longer exists.');
       if (input.action === 'reopen') {
-        const del = await tx`delete from public.medication_logs where occurrence_id = ${occ.id} returning id`;
-        if (!del.length) throw new AppError('FORBIDDEN', 'Only the person who logged this dose, or someone who can edit records, can undo it.');
+        const del =
+          await tx`delete from public.medication_logs where occurrence_id = ${occ.id} returning id`;
+        if (!del.length)
+          throw new AppError(
+            'FORBIDDEN',
+            'Only the person who logged this dose, or someone who can edit records, can undo it.',
+          );
       } else {
         await tx`
           insert into public.medication_logs (household_id, pet_id, medication_id, occurrence_id, status, administered_at, note, logged_by)
@@ -237,13 +272,22 @@ export async function actOnOccurrence(
                   ${input.action === 'complete' ? t : at}, ${input.note ?? null}, ${ctx.userId})`;
       }
     }).catch((e) => {
-      if ((e as { code?: string }).code === '23505') throw new AppError('CONFLICT', 'This dose was already logged.');
+      if ((e as { code?: string }).code === '23505')
+        throw new AppError('CONFLICT', 'This dose was already logged.');
       throw e;
     });
   }
 
   const status: OccurrenceStatus =
-    input.action === 'complete' ? 'completed' : input.action === 'skip' ? 'skipped' : input.action === 'reopen' ? (occ.scheduled_for <= t ? 'notified' : 'scheduled') : 'scheduled';
+    input.action === 'complete'
+      ? 'completed'
+      : input.action === 'skip'
+        ? 'skipped'
+        : input.action === 'reopen'
+          ? occ.scheduled_for <= t
+            ? 'notified'
+            : 'scheduled'
+          : 'scheduled';
   await withService(async (tx) => {
     if (input.action === 'snooze') {
       const minutes = Math.min(Math.max(input.snoozeMinutes ?? 15, 5), 24 * 60);

@@ -32,13 +32,16 @@ const KIND_LABEL: Record<string, string> = {
   lab_result: 'Lab result',
   condition: 'Condition',
 };
+/** Health details go to "Ready to add" on the pet's Health page; money details wait for Pet Wallet. */
+const READY_TO_ADD = new Set(['medication', 'vaccination', 'treatment', 'follow_up', 'lab_result', 'condition']);
+const APPLIED_TO: Record<string, string> = {
+  medications: 'Added to Medications',
+  vaccinations: 'Added to Vaccinations',
+  health_records: 'Added to the health timeline',
+  pet_weights: 'Added to weight history',
+  contacts: 'Saved to Vets and contacts',
+};
 const WAITING_FOR: Record<string, string> = {
-  medication: 'Medications (next update)',
-  vaccination: 'Vaccinations (next update)',
-  treatment: 'Health timeline (next update)',
-  follow_up: 'Reminders (next update)',
-  lab_result: 'Health timeline (next update)',
-  condition: 'Health timeline (next update)',
   line_item: 'Pet Wallet (coming later)',
   invoice_totals: 'Pet Wallet (coming later)',
   insurance: 'Insurance (coming later)',
@@ -316,13 +319,20 @@ export function DocumentDetail({
                     <span className="font-semibold text-ink">{KIND_LABEL[i.kind] ?? i.kind}</span>
                     <span className="block text-ink">{itemSummary(i.data) || (i.data.documentType ? DOCUMENT_TYPE_LABEL[i.data.documentType as keyof typeof DOCUMENT_TYPE_LABEL] : '')}</span>
                     <span className="block text-sm text-muted">
-                      {i.status === 'applied'
-                        ? i.kind === 'weight'
+                      {i.status === 'applied' ? (
+                        (i.appliedTable && APPLIED_TO[i.appliedTable]) ??
+                        (i.kind === 'weight'
                           ? 'Added to weight history'
                           : i.kind === 'clinic'
                             ? 'Saved to Vets and contacts'
-                            : 'Saved on this document'
-                        : `Saved — will be offered for ${WAITING_FOR[i.kind] ?? 'its section'}`}
+                            : 'Saved on this document')
+                      ) : READY_TO_ADD.has(i.kind) ? (
+                        <Link href={`/pets/${doc.petId}/health?tab=ready`} className="font-semibold text-primary-strong hover:underline">
+                          Ready to add — review it on the Health page
+                        </Link>
+                      ) : (
+                        `Saved — will be offered for ${WAITING_FOR[i.kind] ?? 'its section'}`
+                      )}
                     </span>
                   </li>
                 ))}

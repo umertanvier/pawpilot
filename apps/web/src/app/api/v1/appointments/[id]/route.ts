@@ -2,7 +2,9 @@ import { appointmentUpdateSchema } from '@pawpilot/shared';
 import { apiRoute, parseId } from '@/server/api';
 import { deleteAppointment, getAppointment, updateAppointment } from '@/server/services/care';
 
-export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => getAppointment(auth!, parseId(params.id)));
+export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) =>
+  getAppointment(auth!, parseId(params.id)),
+);
 
 export const PATCH = apiRoute(
   { auth: 'required', body: appointmentUpdateSchema, rateLimit: { name: 'general', by: 'user' } },

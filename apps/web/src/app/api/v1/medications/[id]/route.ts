@@ -2,7 +2,9 @@ import { medicationUpdateSchema } from '@pawpilot/shared';
 import { apiRoute, parseId } from '@/server/api';
 import { deleteMedication, getMedication, updateMedication } from '@/server/services/medications';
 
-export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => getMedication(auth!, parseId(params.id)));
+export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) =>
+  getMedication(auth!, parseId(params.id)),
+);
 
 export const PATCH = apiRoute(
   { auth: 'required', body: medicationUpdateSchema, rateLimit: { name: 'general', by: 'user' } },

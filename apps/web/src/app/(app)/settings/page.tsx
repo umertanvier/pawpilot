@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import {
+  Bell,
   ChevronRight,
   CreditCard,
   HelpCircle,
@@ -28,6 +29,13 @@ const sections = [
     tile: 'bg-mint',
     title: 'Household',
     body: 'Household name and time zone',
+  },
+  {
+    href: '/settings/notifications',
+    Icon: Bell,
+    tile: 'bg-peach',
+    title: 'Notifications',
+    body: 'Phone and email reminders, quiet hours, calendar link',
   },
   {
     href: '/settings/security',

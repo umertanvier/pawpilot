@@ -69,7 +69,9 @@ function normalizePrefs(row: (Partial<Prefs> & { channels?: unknown }) | undefin
     channels,
     quiet_hours_start: row?.quiet_hours_start ? String(row.quiet_hours_start).slice(0, 5) : null,
     quiet_hours_end: row?.quiet_hours_end ? String(row.quiet_hours_end).slice(0, 5) : null,
-    quiet_hours_bypass: row ? parseArray<NotificationCategory>(row.quiet_hours_bypass) : ['medication'],
+    quiet_hours_bypass: row
+      ? parseArray<NotificationCategory>(row.quiet_hours_bypass)
+      : ['medication'],
     missed_followup_minutes: row?.missed_followup_minutes ?? 60,
   };
 }
@@ -83,7 +85,9 @@ async function recipientsFor(
   only: string[] = [],
 ): Promise<Recipient[]> {
   const perm = PERM_FOR[category] ?? 'view';
-  const rows = await tx<(Recipient & { prefs: unknown; has_prefs: boolean } & Record<string, unknown>)[]>`
+  const rows = await tx<
+    (Recipient & { prefs: unknown; has_prefs: boolean } & Record<string, unknown>)[]
+  >`
     select m.user_id, pr.email::text as email, pr.timezone,
            unp.user_id is not null as has_prefs, unp.channels, unp.quiet_hours_start::text as quiet_hours_start,
            unp.quiet_hours_end::text as quiet_hours_end, unp.quiet_hours_bypass, unp.missed_followup_minutes
@@ -102,7 +106,14 @@ async function recipientsFor(
 }
 
 async function recipientById(tx: Tx, userId: string): Promise<Recipient | null> {
-  const [r] = await tx<(Record<string, unknown> & { user_id: string; email: string; timezone: string; has_prefs: boolean })[]>`
+  const [r] = await tx<
+    (Record<string, unknown> & {
+      user_id: string;
+      email: string;
+      timezone: string;
+      has_prefs: boolean;
+    })[]
+  >`
     select pr.id as user_id, pr.email::text as email, pr.timezone, unp.user_id is not null as has_prefs,
            unp.channels, unp.quiet_hours_start::text as quiet_hours_start, unp.quiet_hours_end::text as quiet_hours_end,
            unp.quiet_hours_bypass, unp.missed_followup_minutes
@@ -138,7 +149,11 @@ export interface NotificationInput {
  * Create one in-app notification per recipient and queue push/email deliveries according to
  * each person's preferences. Returns how many new notifications were created (duplicates are skipped).
  */
-export async function createNotifications(tx: Tx, recipients: Recipient[], n: NotificationInput): Promise<number> {
+export async function createNotifications(
+  tx: Tx,
+  recipients: Recipient[],
+  n: NotificationInput,
+): Promise<number> {
   const t = now();
   let created = 0;
   for (const who of recipients) {
@@ -165,7 +180,11 @@ export async function createNotifications(tx: Tx, recipients: Recipient[], n: No
           !who.prefs.quiet_hours_bypass.includes(n.category) &&
           who.prefs.quiet_hours_start &&
           who.prefs.quiet_hours_end &&
-          inQuietHours(localParts(t, who.timezone).time, who.prefs.quiet_hours_start, who.prefs.quiet_hours_end);
+          inQuietHours(
+            localParts(t, who.timezone).time,
+            who.prefs.quiet_hours_start,
+            who.prefs.quiet_hours_end,
+          );
         const sendAfter = quiet ? quietHoursEnd(t, who.timezone, who.prefs.quiet_hours_end!) : t;
         for (const tok of tokens) {
           await tx`insert into public.notification_deliveries (notification_id, user_id, channel, push_token_id, status, send_after, created_at)
@@ -215,11 +234,16 @@ function whenWords(at: Date, ref: Date, tz: string): string {
 
 const isoDates = (s: string) => s.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (d) => prettyDate(d));
 
-function deepLinkFor(r: Pick<ReminderRow, 'source_type' | 'source_id' | 'pet_id' | 'timezone'>, at: Date): string {
+function deepLinkFor(
+  r: Pick<ReminderRow, 'source_type' | 'source_id' | 'pet_id' | 'timezone'>,
+  at: Date,
+): string {
   switch (r.source_type) {
     case 'medication_schedule':
     case 'refill':
-      return r.pet_id && r.source_id ? `/pets/${r.pet_id}/health/medications/${r.source_id}` : '/calendar';
+      return r.pet_id && r.source_id
+        ? `/pets/${r.pet_id}/health/medications/${r.source_id}`
+        : '/calendar';
     case 'vaccination_due':
       return r.pet_id ? `/pets/${r.pet_id}/health?tab=vaccinations` : '/calendar';
     case 'preventive_care':
@@ -238,15 +262,21 @@ export function composeMessage(
   ref: Date,
 ): { title: string; body: string } {
   const body = r.body ? isoDates(r.body) : '';
-  const dateOnly = r.source_type === 'vaccination_due' || r.source_type === 'refill' || r.source_type === 'preventive_care';
-  const when = dateOnly ? dayWords(localParts(at, r.timezone).date, ref, r.timezone) : whenWords(at, ref, r.timezone);
+  const dateOnly =
+    r.source_type === 'vaccination_due' ||
+    r.source_type === 'refill' ||
+    r.source_type === 'preventive_care';
+  const when = dateOnly
+    ? dayWords(localParts(at, r.timezone).date, ref, r.timezone)
+    : whenWords(at, ref, r.timezone);
   if (stage.kind === 'followup') {
     return {
       title: 'Nobody has logged this dose yet',
       body: `${r.title} was due ${whenWords(at, ref, r.timezone)}. If it was given, log it so everyone in your household knows.`,
     };
   }
-  if (stage.kind === 'snooze') return { title: `Reminder: ${r.title}`, body: body || `Scheduled ${when}.` };
+  if (stage.kind === 'snooze')
+    return { title: `Reminder: ${r.title}`, body: body || `Scheduled ${when}.` };
   const upcoming = stage.lead > 0 && at.getTime() > ref.getTime();
   switch (r.source_type) {
     case 'medication_schedule':
@@ -254,7 +284,10 @@ export function composeMessage(
         ? { title: `Coming up: ${r.title}`, body: `Due ${when}. ${body}`.trim() }
         : { title: `Time for ${r.title}`, body: body || 'Log it once it’s given.' };
     case 'vaccination_due':
-      return { title: r.title, body: `Due ${when}. ${body ? body.replace(/^Due [^(]*/, '').trim() : ''}`.trim() };
+      return {
+        title: r.title,
+        body: `Due ${when}. ${body ? body.replace(/^Due [^(]*/, '').trim() : ''}`.trim(),
+      };
     case 'refill':
       return { title: r.title, body: body || `Due ${when}.` };
     case 'preventive_care':
@@ -323,13 +356,23 @@ export async function dispatchDue(): Promise<number> {
       }
     }
     // Never alert for moments that already passed when the schedule was created, or after an outage.
-    const createdLate = new Date(o.occ_created_at).getTime() > fireAt + 5 * MIN && stage?.kind === 'lead';
+    const createdLate =
+      new Date(o.occ_created_at).getTime() > fireAt + 5 * MIN && stage?.kind === 'lead';
     const stale = t.getTime() - fireAt > STALE_AFTER;
     await withService(async (tx) => {
       if (stage && !createdLate && !stale) {
-        const recipients = await recipientsFor(tx, o.household_id, o.pet_id, o.category, parseArray<string>(o.recipients));
+        const recipients = await recipientsFor(
+          tx,
+          o.household_id,
+          o.pet_id,
+          o.category,
+          parseArray<string>(o.recipients),
+        );
         const msg = composeMessage(o, at, stage, t);
-        const key = stage.kind === 'snooze' ? `occ:${o.occ_id}:S${stage.n}` : `occ:${o.occ_id}:L${(stage as { lead: number }).lead}`;
+        const key =
+          stage.kind === 'snooze'
+            ? `occ:${o.occ_id}:S${stage.n}`
+            : `occ:${o.occ_id}:L${(stage as { lead: number }).lead}`;
         created += await createNotifications(tx, recipients, {
           householdId: o.household_id,
           category: o.category,
@@ -393,8 +436,16 @@ export async function detectUnanswered(): Promise<{ marked: number; followups: n
     const at = new Date(o.scheduled_for);
     if (new Date(o.occ_created_at).getTime() > at.getTime()) continue;
     await withService(async (tx) => {
-      const everyone = await recipientsFor(tx, o.household_id, o.pet_id, 'medication', parseArray<string>(o.recipients));
-      const due = everyone.filter((w) => at.getTime() + w.prefs.missed_followup_minutes * MIN <= t.getTime());
+      const everyone = await recipientsFor(
+        tx,
+        o.household_id,
+        o.pet_id,
+        'medication',
+        parseArray<string>(o.recipients),
+      );
+      const due = everyone.filter(
+        (w) => at.getTime() + w.prefs.missed_followup_minutes * MIN <= t.getTime(),
+      );
       if (!due.length) return;
       const msg = composeMessage(o, at, { kind: 'followup' }, t);
       followups += await createNotifications(tx, due, {
@@ -445,7 +496,9 @@ function backoff(attempts: number): Date {
   return new Date(now().getTime() + Math.min(60, 2 ** attempts) * MIN);
 }
 
-export async function sendQueuedDeliveries(limit = 200): Promise<{ sent: number; failed: number; held: number }> {
+export async function sendQueuedDeliveries(
+  limit = 200,
+): Promise<{ sent: number; failed: number; held: number }> {
   const t = now();
   const batch = await withService(
     (tx) => tx<QueuedDelivery[]>`
@@ -474,7 +527,11 @@ export async function sendQueuedDeliveries(limit = 200): Promise<{ sent: number;
   let failed = 0;
   let held = 0;
 
-  const finish = (id: string, status: string, extra: { providerId?: string; error?: string; retryAt?: Date } = {}) =>
+  const finish = (
+    id: string,
+    status: string,
+    extra: { providerId?: string; error?: string; retryAt?: Date } = {},
+  ) =>
     withService((tx) =>
       extra.retryAt
         ? tx`update public.notification_deliveries set status = 'queued', send_after = ${extra.retryAt}, error = ${extra.error?.slice(0, 500) ?? null} where id = ${id}`
@@ -488,7 +545,9 @@ export async function sendQueuedDeliveries(limit = 200): Promise<{ sent: number;
   const pushes: { d: QueuedDelivery; msg: PushMessage }[] = [];
   for (const d of batch) {
     const handled =
-      d.read_at || d.archived_at || (d.occ_status && ['completed', 'skipped', 'cancelled'].includes(d.occ_status));
+      d.read_at ||
+      d.archived_at ||
+      (d.occ_status && ['completed', 'skipped', 'cancelled'].includes(d.occ_status));
     if (handled) {
       // Someone already dealt with it while it was held for quiet hours — don't wake anyone up for it.
       await finish(d.id, d.deferred ? 'suppressed_quiet_hours' : 'deduplicated');
@@ -515,7 +574,12 @@ export async function sendQueuedDeliveries(limit = 200): Promise<{ sent: number;
           data: {
             url: d.deep_link,
             notificationId: d.notification_id,
-            ...(dose ? { reminderId: d.reminder_id, scheduledFor: new Date(d.scheduled_for!).toISOString() } : {}),
+            ...(dose
+              ? {
+                  reminderId: d.reminder_id,
+                  scheduledFor: new Date(d.scheduled_for!).toISOString(),
+                }
+              : {}),
           },
         },
       });
@@ -528,14 +592,19 @@ export async function sendQueuedDeliveries(limit = 200): Promise<{ sent: number;
           body: d.body,
           actionLabel: 'Open PawPilot',
           actionUrl: d.deep_link ? `${env.appBaseUrl}${d.deep_link}` : env.appBaseUrl,
-          footer: 'You get this email because email reminders are on. Change this in PawPilot → Settings → Notifications.',
+          footer:
+            'You get this email because email reminders are on. Change this in PawPilot → Settings → Notifications.',
           idempotencyKey: `delivery-${d.id}`,
         });
         await finish(d.id, 'sent', { providerId: res.id });
         sent++;
       } catch (e) {
         const retry = e instanceof EmailServiceError ? e.retryable : true;
-        if (retry && d.attempts < MAX_ATTEMPTS) await finish(d.id, 'queued', { error: (e as Error).message, retryAt: backoff(d.attempts) });
+        if (retry && d.attempts < MAX_ATTEMPTS)
+          await finish(d.id, 'queued', {
+            error: (e as Error).message,
+            retryAt: backoff(d.attempts),
+          });
         else {
           await finish(d.id, 'failed', { error: (e as Error).message });
           failed++;
@@ -560,14 +629,20 @@ export async function sendQueuedDeliveries(limit = 200): Promise<{ sent: number;
           if (code === 'MessageRateExceeded' && d.attempts < MAX_ATTEMPTS)
             await finish(d.id, 'queued', { error: ticket?.message, retryAt: backoff(d.attempts) });
           else {
-            await finish(d.id, 'failed', { error: `${code ?? 'Error'}: ${ticket?.message ?? 'no ticket'}` });
+            await finish(d.id, 'failed', {
+              error: `${code ?? 'Error'}: ${ticket?.message ?? 'no ticket'}`,
+            });
             failed++;
           }
         }
       }
     } catch (e) {
       for (const { d } of chunk) {
-        if (d.attempts < MAX_ATTEMPTS) await finish(d.id, 'queued', { error: (e as Error).message, retryAt: backoff(d.attempts) });
+        if (d.attempts < MAX_ATTEMPTS)
+          await finish(d.id, 'queued', {
+            error: (e as Error).message,
+            retryAt: backoff(d.attempts),
+          });
         else {
           await finish(d.id, 'failed', { error: (e as Error).message });
           failed++;
@@ -580,7 +655,8 @@ export async function sendQueuedDeliveries(limit = 200): Promise<{ sent: number;
 
 async function invalidateToken(tokenId: string) {
   await withService(
-    (tx) => tx`update public.push_tokens set invalidated_at = coalesce(invalidated_at, now()) where id = ${tokenId}`,
+    (tx) =>
+      tx`update public.push_tokens set invalidated_at = coalesce(invalidated_at, now()) where id = ${tokenId}`,
   );
 }
 
@@ -605,14 +681,16 @@ export async function checkPushReceipts(): Promise<{ delivered: number; failed: 
     if (!rec) continue; // not ready yet
     if (rec.status === 'ok') {
       await withService(
-        (tx) => tx`update public.notification_deliveries set status = 'delivered', delivered_at = ${t} where id = ${r.id}`,
+        (tx) =>
+          tx`update public.notification_deliveries set status = 'delivered', delivered_at = ${t} where id = ${r.id}`,
       );
       delivered++;
     } else {
       const code = rec.details?.error ?? 'Error';
       if (code === 'DeviceNotRegistered' && r.push_token_id) await invalidateToken(r.push_token_id);
       await withService(
-        (tx) => tx`update public.notification_deliveries set status = 'failed', error = ${`${code}: ${rec.message}`.slice(0, 500)} where id = ${r.id}`,
+        (tx) =>
+          tx`update public.notification_deliveries set status = 'failed', error = ${`${code}: ${rec.message}`.slice(0, 500)} where id = ${r.id}`,
       );
       failed++;
     }
@@ -657,4 +735,3 @@ export function runNotificationCycle(): Promise<NotificationCycleResult> {
   });
   return cycle;
 }
-

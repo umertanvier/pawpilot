@@ -1,5 +1,15 @@
 import type { Metadata } from 'next';
-import { Cake, Hash, Pencil, Phone, Scale, Venus, Mars, HelpCircle } from 'lucide-react';
+import {
+  Cake,
+  Hash,
+  HeartPulse,
+  Pencil,
+  Phone,
+  Scale,
+  Venus,
+  Mars,
+  HelpCircle,
+} from 'lucide-react';
 import Link from 'next/link';
 import {
   DOCUMENT_TYPE_LABEL,
@@ -132,11 +142,18 @@ export default async function PetPage({
           </div>
           <PhotoUploader pet={pet} />
         </div>
-        {pet.permissions.editRecords && (
-          <ButtonLink href={`/pets/${pet.id}/edit`} variant="secondary" className="self-start">
-            <Pencil className="size-4" aria-hidden /> Edit profile
-          </ButtonLink>
-        )}
+        <div className="flex flex-wrap gap-2 self-start sm:flex-col">
+          {pet.permissions.viewHealth && (
+            <ButtonLink href={`/pets/${pet.id}/health`} className="self-start">
+              <HeartPulse className="size-4" aria-hidden /> Health and care
+            </ButtonLink>
+          )}
+          {pet.permissions.editRecords && (
+            <ButtonLink href={`/pets/${pet.id}/edit`} variant="secondary" className="self-start">
+              <Pencil className="size-4" aria-hidden /> Edit profile
+            </ButtonLink>
+          )}
+        </div>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">

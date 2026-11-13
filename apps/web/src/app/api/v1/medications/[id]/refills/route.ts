@@ -9,5 +9,6 @@ export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => ({
 
 export const POST = apiRoute(
   { auth: 'required', body: refillSchema, rateLimit: { name: 'general', by: 'user' } },
-  async ({ auth, body, params }) => NextResponse.json(await addRefill(auth!, parseId(params.id), body), { status: 201 }),
+  async ({ auth, body, params }) =>
+    NextResponse.json(await addRefill(auth!, parseId(params.id), body), { status: 201 }),
 );

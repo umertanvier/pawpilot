@@ -92,6 +92,7 @@ describe('pets', () => {
       viewInsurance: true,
       viewDocuments: true,
       manageDocuments: true,
+      completeTasks: true,
       delete: true,
     });
     const [p] = await db()`select onboarding_state from public.profiles where id = ${o.id}`;
@@ -473,6 +474,7 @@ describe('permissions for non-owners', () => {
       viewInsurance: false,
       viewDocuments: false,
       manageDocuments: false,
+      completeTasks: false,
       delete: false,
     });
     expect(

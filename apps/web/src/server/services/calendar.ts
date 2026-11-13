@@ -15,11 +15,21 @@ import {
   type OccurrenceStatus,
 } from '@pawpilot/shared';
 import type { z } from 'zod';
-import type { calendarEventCreateSchema, calendarEventUpdateSchema, calendarQuerySchema } from '@pawpilot/shared';
+import type {
+  calendarEventCreateSchema,
+  calendarEventUpdateSchema,
+  calendarQuerySchema,
+} from '@pawpilot/shared';
 import type { AuthContext } from '../auth';
 import { now } from '../clock';
 import { withUser, type Tx } from '../db';
-import { materializeReminders, reminderMoments, saveReminder, timesOf, type ReminderRow } from './reminders';
+import {
+  materializeReminders,
+  reminderMoments,
+  saveReminder,
+  timesOf,
+  type ReminderRow,
+} from './reminders';
 
 /**
  * The shared care calendar (Module 11): appointments, medication doses, vaccinations due,
@@ -68,15 +78,22 @@ const evtDto = (e: EventRow): CalendarEventDto => ({
   canEdit: e.can_edit,
 });
 const exList = (e: Pick<EventRow, 'exdates'>) =>
-  (Array.isArray(e.exdates) ? e.exdates : String(e.exdates ?? '').replace(/[{}"]/g, '').split(',').filter(Boolean)).map((d) =>
-    new Date(d as string).toISOString(),
-  );
+  (Array.isArray(e.exdates)
+    ? e.exdates
+    : String(e.exdates ?? '')
+        .replace(/[{}"]/g, '')
+        .split(',')
+        .filter(Boolean)
+  ).map((d) => new Date(d as string).toISOString());
 
 async function household(tx: Tx, ctx: AuthContext, petId: string | null | undefined) {
   if (petId) {
     const [p] = await tx<{ household_id: string; timezone: string }[]>`
       select p.household_id, h.timezone from public.pets p join public.households h on h.id = p.household_id where p.id = ${petId}`;
-    if (!p) throw new AppError('VALIDATION_FAILED', undefined, { fields: { petId: 'Please choose one of your pets.' } });
+    if (!p)
+      throw new AppError('VALIDATION_FAILED', undefined, {
+        fields: { petId: 'Please choose one of your pets.' },
+      });
     return p;
   }
   const [h] = await tx<{ household_id: string; timezone: string }[]>`
@@ -87,7 +104,9 @@ async function household(tx: Tx, ctx: AuthContext, petId: string | null | undefi
 }
 
 async function syncEventReminder(tx: Tx, e: EventRow, lead: number[]) {
-  const petName = e.pet_id ? (await tx<{ name: string }[]>`select name from public.pets where id = ${e.pet_id}`)[0]?.name : null;
+  const petName = e.pet_id
+    ? (await tx<{ name: string }[]>`select name from public.pets where id = ${e.pet_id}`)[0]?.name
+    : null;
   const id = await saveReminder(tx, e.reminder_id, {
     householdId: e.household_id,
     petId: e.pet_id,
@@ -105,7 +124,8 @@ async function syncEventReminder(tx: Tx, e: EventRow, lead: number[]) {
     exdates: exList(e),
     active: e.status === 'scheduled',
   });
-  if (id !== e.reminder_id) await tx`update public.calendar_events set reminder_id = ${id} where id = ${e.id}`;
+  if (id !== e.reminder_id)
+    await tx`update public.calendar_events set reminder_id = ${id} where id = ${e.id}`;
   return id;
 }
 
@@ -117,10 +137,16 @@ export async function getEvent(ctx: AuthContext, id: string): Promise<CalendarEv
   });
 }
 
-export async function createEvent(ctx: AuthContext, input: z.output<typeof calendarEventCreateSchema>, parent?: { id: string; recurrenceId: Date | null }): Promise<CalendarEventDto> {
+export async function createEvent(
+  ctx: AuthContext,
+  input: z.output<typeof calendarEventCreateSchema>,
+  parent?: { id: string; recurrenceId: Date | null },
+): Promise<CalendarEventDto> {
   const { id, reminder } = await withUser(ctx, async (tx) => {
     const h = await household(tx, ctx, input.petId);
-    const [ok] = await tx<{ ok: boolean }[]>`select public.pp_can_household_item(${h.household_id}, ${input.petId ?? null}, 'edit_records') as ok`;
+    const [ok] = await tx<
+      { ok: boolean }[]
+    >`select public.pp_can_household_item(${h.household_id}, ${input.petId ?? null}, 'edit_records') as ok`;
     if (!ok?.ok) throw new AppError('FORBIDDEN', 'You don’t have permission to add events here.');
     const id = crypto.randomUUID();
     await tx`insert into public.calendar_events ${tx({
@@ -156,17 +182,23 @@ function patchCols(input: EventPatch): Record<string, unknown> {
   if (input.date !== undefined) cols.start_date = input.date;
   if (input.time !== undefined) cols.local_time = input.time;
   if (input.durationMinutes !== undefined) cols.duration_minutes = input.durationMinutes;
-  if (input.recurrence !== undefined) cols.rrule = input.recurrence ? toRRule(input.recurrence) : null;
+  if (input.recurrence !== undefined)
+    cols.rrule = input.recurrence ? toRRule(input.recurrence) : null;
   return cols;
 }
 
 /** Change one occurrence, this-and-following, or the whole series. */
-export async function updateEvent(ctx: AuthContext, id: string, input: z.output<typeof calendarEventUpdateSchema>): Promise<CalendarEventDto> {
+export async function updateEvent(
+  ctx: AuthContext,
+  id: string,
+  input: z.output<typeof calendarEventUpdateSchema>,
+): Promise<CalendarEventDto> {
   const { scope, occurrence, ...patch } = input;
   const before = await withUser(ctx, async (tx) => {
     const [e] = await tx<EventRow[]>`${EVT(tx)} where e.id = ${id}`;
     if (!e) throw new AppError('NOT_FOUND', 'We couldn’t find that event.');
-    if (!e.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to change this event.');
+    if (!e.can_edit)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this event.');
     return e;
   });
   const recurring = Boolean(before.rrule);
@@ -175,13 +207,19 @@ export async function updateEvent(ctx: AuthContext, id: string, input: z.output<
     throw new AppError('VALIDATION_FAILED', 'Choose which occurrence to change.');
   const occ = occurrence ? new Date(occurrence) : null;
   const occLocal = occ ? localParts(occ, before.timezone) : null;
-  if (occ && !eventMoments(before, new Date(occ.getTime() - 60_000), new Date(occ.getTime() + 60_000)).some((m) => m.getTime() === occ.getTime()))
+  if (
+    occ &&
+    !eventMoments(before, new Date(occ.getTime() - 60_000), new Date(occ.getTime() + 60_000)).some(
+      (m) => m.getTime() === occ.getTime(),
+    )
+  )
     throw new AppError('VALIDATION_FAILED', 'That occurrence isn’t part of this event.');
 
   if (effective === 'all') {
     const reminder = await withUser(ctx, async (tx) => {
       const cols = patchCols(patch);
-      if (Object.keys(cols).length) await tx`update public.calendar_events set ${tx(cols)} where id = ${id}`;
+      if (Object.keys(cols).length)
+        await tx`update public.calendar_events set ${tx(cols)} where id = ${id}`;
       const [e] = await tx<EventRow[]>`${EVT(tx)} where e.id = ${id}`;
       return syncEventReminder(tx, e!, patch.leadMinutes ?? before.lead ?? [0]);
     });
@@ -194,8 +232,14 @@ export async function updateEvent(ctx: AuthContext, id: string, input: z.output<
     eventType: (patch.eventType ?? before.event_type) as CalendarEventDto['eventType'],
     title: patch.title ?? before.title,
     description: patch.description !== undefined ? patch.description : before.description,
-    time: patch.time !== undefined ? patch.time : before.local_time ? String(before.local_time).slice(0, 5) : null,
-    durationMinutes: patch.durationMinutes !== undefined ? patch.durationMinutes : before.duration_minutes,
+    time:
+      patch.time !== undefined
+        ? patch.time
+        : before.local_time
+          ? String(before.local_time).slice(0, 5)
+          : null,
+    durationMinutes:
+      patch.durationMinutes !== undefined ? patch.durationMinutes : before.duration_minutes,
     leadMinutes: patch.leadMinutes ?? before.lead ?? [0],
   };
 
@@ -207,36 +251,55 @@ export async function updateEvent(ctx: AuthContext, id: string, input: z.output<
       return syncEventReminder(tx, e!, before.lead ?? [0]);
     });
     await materializeReminders({ reminderIds: [reminder] });
-    return createEvent(ctx, { ...base, date: patch.date ?? occLocal!.date, recurrence: null }, { id, recurrenceId: occ });
+    return createEvent(
+      ctx,
+      { ...base, date: patch.date ?? occLocal!.date, recurrence: null },
+      { id, recurrenceId: occ },
+    );
   }
 
   // "This and following": end the old series the day before, start a new one from here.
   const rule = parseRRule(before.rrule)!;
   const reminder = await withUser(ctx, async (tx) => {
     const until = addDays(occLocal!.date, -1);
-    if (until < before.start_date) await tx`update public.calendar_events set status = 'cancelled' where id = ${id}`;
-    else await tx`update public.calendar_events set rrule = ${toRRule({ ...rule, until, count: null })} where id = ${id}`;
+    if (until < before.start_date)
+      await tx`update public.calendar_events set status = 'cancelled' where id = ${id}`;
+    else
+      await tx`update public.calendar_events set rrule = ${toRRule({ ...rule, until, count: null })} where id = ${id}`;
     const [e] = await tx<EventRow[]>`${EVT(tx)} where e.id = ${id}`;
     return syncEventReminder(tx, e!, before.lead ?? [0]);
   });
   await materializeReminders({ reminderIds: [reminder] });
   const newRule = patch.recurrence !== undefined ? patch.recurrence : { ...rule, count: null };
-  return createEvent(ctx, { ...base, date: patch.date ?? occLocal!.date, recurrence: newRule }, { id, recurrenceId: occ });
+  return createEvent(
+    ctx,
+    { ...base, date: patch.date ?? occLocal!.date, recurrence: newRule },
+    { id, recurrenceId: occ },
+  );
 }
 
-export async function cancelEvent(ctx: AuthContext, id: string, input: { scope: EditScope; occurrence?: string | null }) {
+export async function cancelEvent(
+  ctx: AuthContext,
+  id: string,
+  input: { scope: EditScope; occurrence?: string | null },
+) {
   const reminder = await withUser(ctx, async (tx) => {
     const [e] = await tx<EventRow[]>`${EVT(tx)} where e.id = ${id}`;
     if (!e) throw new AppError('NOT_FOUND', 'We couldn’t find that event.');
-    if (!e.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to change this event.');
+    if (!e.can_edit)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this event.');
     const scope = e.rrule ? input.scope : 'all';
-    if (scope !== 'all' && !input.occurrence) throw new AppError('VALIDATION_FAILED', 'Choose which occurrence to cancel.');
+    if (scope !== 'all' && !input.occurrence)
+      throw new AppError('VALIDATION_FAILED', 'Choose which occurrence to cancel.');
     const occ = input.occurrence ? new Date(input.occurrence) : null;
-    if (scope === 'this') await tx`update public.calendar_events set exdates = array_append(exdates, ${occ}) where id = ${id}`;
+    if (scope === 'this')
+      await tx`update public.calendar_events set exdates = array_append(exdates, ${occ}) where id = ${id}`;
     else if (scope === 'following') {
       const until = addDays(localParts(occ!, e.timezone).date, -1);
-      if (until < e.start_date) await tx`update public.calendar_events set status = 'cancelled' where id = ${id}`;
-      else await tx`update public.calendar_events set rrule = ${toRRule({ ...parseRRule(e.rrule)!, until, count: null })} where id = ${id}`;
+      if (until < e.start_date)
+        await tx`update public.calendar_events set status = 'cancelled' where id = ${id}`;
+      else
+        await tx`update public.calendar_events set rrule = ${toRRule({ ...parseRRule(e.rrule)!, until, count: null })} where id = ${id}`;
     } else await tx`update public.calendar_events set status = 'cancelled' where id = ${id}`;
     const [after] = await tx<EventRow[]>`${EVT(tx)} where e.id = ${id}`;
     return syncEventReminder(tx, after!, e.lead ?? [0]);
@@ -275,7 +338,10 @@ function eventMoments(e: EventRow, from: Date, to: Date): Date[] {
 }
 
 // ── The calendar ────────────────────────────────────────────────────────────
-export async function getCalendar(ctx: AuthContext, q: z.output<typeof calendarQuerySchema>): Promise<CalendarItemDto[]> {
+export async function getCalendar(
+  ctx: AuthContext,
+  q: z.output<typeof calendarQuerySchema>,
+): Promise<CalendarItemDto[]> {
   const from = new Date(q.from);
   const to = new Date(q.to);
   if (!(to > from) || to.getTime() - from.getTime() > 92 * 86_400_000)
@@ -288,7 +354,23 @@ export async function getCalendar(ctx: AuthContext, q: z.output<typeof calendarQ
     const petFilter = (col: string) => (q.petId ? tx`and ${tx(col)} = ${q.petId}` : tx``);
 
     if (want('appointment')) {
-      const rows = await tx<{ id: string; pet_id: string; pet_name: string; kind: string; title: string; starts_at: Date; ends_at: Date | null; timezone: string; status: string; reminder_id: string | null; provider: string | null; location: string | null; can_edit: boolean }[]>`
+      const rows = await tx<
+        {
+          id: string;
+          pet_id: string;
+          pet_name: string;
+          kind: string;
+          title: string;
+          starts_at: Date;
+          ends_at: Date | null;
+          timezone: string;
+          status: string;
+          reminder_id: string | null;
+          provider: string | null;
+          location: string | null;
+          can_edit: boolean;
+        }[]
+      >`
         select a.id, a.pet_id, p.name as pet_name, a.kind, a.title, a.starts_at, a.ends_at, a.timezone, a.status, a.reminder_id,
                c.name as provider, a.location, public.pp_has_pet_perm(a.pet_id, 'edit_records') as can_edit
           from public.appointments a join public.pets p on p.id = a.pet_id left join public.contacts c on c.id = a.provider_contact_id
@@ -327,9 +409,18 @@ export async function getCalendar(ctx: AuthContext, q: z.output<typeof calendarQ
       refill: 'refill',
       vaccination_due: 'vaccination',
     };
-    const sources = Object.entries(kinds).filter(([, k]) => want(k)).map(([s]) => s);
+    const sources = Object.entries(kinds)
+      .filter(([, k]) => want(k))
+      .map(([s]) => s);
     if (sources.length) {
-      const reminders = await tx<(ReminderRow & { pet_name: string | null; can_edit: boolean; can_complete: boolean; extra: Record<string, unknown> | null })[]>`
+      const reminders = await tx<
+        (ReminderRow & {
+          pet_name: string | null;
+          can_edit: boolean;
+          can_complete: boolean;
+          extra: Record<string, unknown> | null;
+        })[]
+      >`
         select r.*, p.name as pet_name,
                public.pp_can_household_item(r.household_id, r.pet_id, 'edit_records') as can_edit,
                public.pp_can_household_item(r.household_id, r.pet_id, 'complete_tasks') as can_complete,
@@ -343,26 +434,43 @@ export async function getCalendar(ctx: AuthContext, q: z.output<typeof calendarQ
           from public.reminders r left join public.pets p on p.id = r.pet_id
          where r.source_type = any(${sources}) ${petFilter('r.pet_id')}`;
       // Cancelled events disappear; stopped medications keep their past doses (history).
-      const visible = reminders.filter((r) => r.source_type !== 'calendar_event' || r.extra?.status !== 'cancelled');
+      const visible = reminders.filter(
+        (r) => r.source_type !== 'calendar_event' || r.extra?.status !== 'cancelled',
+      );
       const ids = visible.map((r) => r.id);
       const occ = ids.length
-        ? await tx<{ id: string; reminder_id: string; scheduled_for: Date; status: OccurrenceStatus }[]>`
+        ? await tx<
+            { id: string; reminder_id: string; scheduled_for: Date; status: OccurrenceStatus }[]
+          >`
             select id, reminder_id, scheduled_for, status from public.reminder_occurrences
              where reminder_id = any(${ids}) and scheduled_for between ${from} and ${to}`
         : [];
-      const occMap = new Map(occ.map((o) => [`${o.reminder_id}:${new Date(o.scheduled_for).toISOString()}`, o]));
+      const occMap = new Map(
+        occ.map((o) => [`${o.reminder_id}:${new Date(o.scheduled_for).toISOString()}`, o]),
+      );
       for (const r of visible) {
         const kind = kinds[r.source_type]!;
         // Inactive reminders still show their history (what was done) but no future items.
-        const moments = reminderMoments(r, from, r.active ? to : new Date(Math.min(to.getTime(), t.getTime())));
-        const allDay = kind === 'event' ? Boolean(r.extra?.allDay) : kind === 'vaccination' || kind === 'refill';
+        const moments = reminderMoments(
+          r,
+          from,
+          r.active ? to : new Date(Math.min(to.getTime(), t.getTime())),
+        );
+        const allDay =
+          kind === 'event' ? Boolean(r.extra?.allDay) : kind === 'vaccination' || kind === 'refill';
         for (const at of moments) {
           const o = occMap.get(`${r.id}:${at.toISOString()}`);
           if (!r.active && !o) continue;
           const lp = localParts(at, r.timezone);
-          const open = !o || ['scheduled', 'notified', 'acknowledged', 'unanswered'].includes(o.status);
-          const overdue = open && at < t && (kind === 'preventive' || kind === 'vaccination' || kind === 'refill');
-          let status: CalendarItemDto['status'] = o?.status ?? (at < t ? (kind === 'medication' ? 'unanswered' : 'scheduled') : 'scheduled');
+          const open =
+            !o || ['scheduled', 'notified', 'acknowledged', 'unanswered'].includes(o.status);
+          const overdue =
+            open &&
+            at < t &&
+            (kind === 'preventive' || kind === 'vaccination' || kind === 'refill');
+          let status: CalendarItemDto['status'] =
+            o?.status ??
+            (at < t ? (kind === 'medication' ? 'unanswered' : 'scheduled') : 'scheduled');
           if (overdue) status = 'overdue';
           const duration = kind === 'event' ? Number(r.extra?.duration ?? 0) : 0;
           items.push({
@@ -374,7 +482,12 @@ export async function getCalendar(ctx: AuthContext, q: z.output<typeof calendarQ
             petId: r.pet_id,
             petName: r.pet_name,
             title: (r.extra?.title as string | undefined) ?? r.title,
-            subtitle: kind === 'medication' ? ((r.extra?.dose as string) ?? r.body) : kind === 'preventive' ? ((r.extra?.product as string) ?? null) : r.body,
+            subtitle:
+              kind === 'medication'
+                ? ((r.extra?.dose as string) ?? r.body)
+                : kind === 'preventive'
+                  ? ((r.extra?.product as string) ?? null)
+                  : r.body,
             start: at.toISOString(),
             end: duration ? new Date(at.getTime() + duration * 60_000).toISOString() : null,
             allDay,
@@ -392,7 +505,17 @@ export async function getCalendar(ctx: AuthContext, q: z.output<typeof calendarQ
 
     // Vaccinations due without a reminder still show on their due date.
     if (want('vaccination')) {
-      const rows = await tx<{ id: string; pet_id: string; pet_name: string; vaccine_name: string; next_due_on: string; timezone: string; can_edit: boolean }[]>`
+      const rows = await tx<
+        {
+          id: string;
+          pet_id: string;
+          pet_name: string;
+          vaccine_name: string;
+          next_due_on: string;
+          timezone: string;
+          can_edit: boolean;
+        }[]
+      >`
         select v.id, v.pet_id, p.name as pet_name, v.vaccine_name, v.next_due_on, h.timezone, public.pp_has_pet_perm(v.pet_id, 'edit_records') as can_edit
           from public.vaccinations v join public.pets p on p.id = v.pet_id join public.households h on h.id = v.household_id
          where v.reminder_id is null and v.next_due_on is not null ${petFilter('v.pet_id')}`;
@@ -423,9 +546,34 @@ export async function getCalendar(ctx: AuthContext, q: z.output<typeof calendarQ
       }
     }
 
-    const done = (s: CalendarItemDto['status']) => s === 'completed' || s === 'skipped' || s === 'cancelled';
+    const done = (s: CalendarItemDto['status']) =>
+      s === 'completed' || s === 'skipped' || s === 'cancelled';
     return items
       .filter((i) => q.status === 'all' || (q.status === 'done' ? done(i.status) : !done(i.status)))
-      .sort((a, b) => (a.allDay === b.allDay ? a.start.localeCompare(b.start) : a.localDate === b.localDate ? (a.allDay ? -1 : 1) : a.start.localeCompare(b.start)));
+      .sort((a, b) =>
+        a.allDay === b.allDay
+          ? a.start.localeCompare(b.start)
+          : a.localDate === b.localDate
+            ? a.allDay
+              ? -1
+              : 1
+            : a.start.localeCompare(b.start),
+      );
+  });
+}
+
+/** The household's time zone (reminders and the calendar use it, not the viewer's). */
+export async function householdTimezone(
+  ctx: AuthContext,
+  householdId?: string,
+): Promise<{ id: string; timezone: string }> {
+  return withUser(ctx, async (tx) => {
+    const [h] = await tx<{ id: string; timezone: string }[]>`
+      select h.id, h.timezone from public.households h
+        join public.household_members m on m.household_id = h.id and m.user_id = ${ctx.userId} and m.status = 'active'
+       ${householdId ? tx`where h.id = ${householdId}` : tx``}
+       order by (m.role = 'owner') desc limit 1`;
+    if (!h) throw new AppError('NOT_FOUND', 'Set up your household first.');
+    return h;
   });
 }
