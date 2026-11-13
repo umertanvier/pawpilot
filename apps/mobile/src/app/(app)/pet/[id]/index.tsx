@@ -198,6 +198,12 @@ export default function PetScreen() {
         }}
       />
       {msg ? <Alert tone={msg.tone} message={msg.text} /> : null}
+      {p.permissions.viewHealth ? (
+        <Button
+          title="Health and care"
+          onPress={() => router.push({ pathname: '/pet/[id]/health', params: { id: p.id } })}
+        />
+      ) : null}
       {p.archivedAt ? (
         <Alert
           tone="info"

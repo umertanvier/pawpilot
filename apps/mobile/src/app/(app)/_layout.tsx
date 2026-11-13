@@ -1,8 +1,15 @@
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+import { listenForResponses, registerForPush } from '@/lib/notifications';
 import { fonts, useColors } from '@/theme';
 
 export default function AppLayout() {
   const c = useColors();
+  useEffect(() => {
+    // Re-register quietly if notifications are already allowed (tokens can change); never prompts here.
+    void registerForPush(false).catch(() => {});
+    return listenForResponses();
+  }, []);
   return (
     <Stack
       screenOptions={{
@@ -34,6 +41,37 @@ export default function AppLayout() {
       <Stack.Screen name="document/[id]/review" options={{ title: 'Review' }} />
       <Stack.Screen name="document/[id]/compare/[dupId]" options={{ title: 'Compare' }} />
       <Stack.Screen name="document-history" options={{ title: 'Upload history' }} />
+      <Stack.Screen name="assistant" options={{ title: 'Assistant' }} />
+      <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+      <Stack.Screen name="notification-settings" options={{ title: 'Notifications' }} />
+      <Stack.Screen name="pet/[id]/health" options={{ title: 'Health' }} />
+      <Stack.Screen name="medication/[id]" options={{ title: '' }} />
+      <Stack.Screen
+        name="medication/form"
+        options={{ title: 'Medication', presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="vaccination/form"
+        options={{ title: 'Vaccination', presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="preventive/form"
+        options={{ title: 'Preventive care', presentation: 'modal' }}
+      />
+      <Stack.Screen name="record/[id]" options={{ title: 'Health record' }} />
+      <Stack.Screen
+        name="record/form"
+        options={{ title: 'Health record', presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="event/form"
+        options={{ title: 'Reminder or event', presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="appointment/form"
+        options={{ title: 'Appointment', presentation: 'modal' }}
+      />
+      <Stack.Screen name="calendar-item" options={{ title: '', presentation: 'modal' }} />
     </Stack>
   );
 }

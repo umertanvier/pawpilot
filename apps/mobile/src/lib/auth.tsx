@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { api, ApiError } from './api';
 import { supabase } from './supabase';
+import { unregisterPush } from './notifications';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -63,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [status, refreshMe]);
 
   const signOut = useCallback(async () => {
+    await unregisterPush().catch(() => {});
     await supabase?.auth.signOut({ scope: 'local' });
     setMe(null);
   }, []);

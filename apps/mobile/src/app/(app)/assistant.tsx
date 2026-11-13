@@ -129,13 +129,15 @@ export default function Assistant() {
       <ScrollView
         ref={scroll}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
-        contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, gap: 14 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 16, gap: 14 }}
         keyboardShouldPersistTaps="handled"
       >
         <View
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
         >
-          <Text variant="h1">Assistant</Text>
+          <Text tone="muted" style={{ flex: 1 }}>
+            Ask about your pets’ confirmed records.
+          </Text>
           <View style={{ flexDirection: 'row', gap: 4 }}>
             <Pressable
               accessibilityRole="button"

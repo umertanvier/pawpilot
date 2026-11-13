@@ -50,6 +50,12 @@
             "backgroundColor": "#1A1612"
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#9E6236"
+        }
       ]
     ],
     "experiments": {

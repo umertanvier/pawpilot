@@ -1,7 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useColors } from '@/theme';
 
-/** Tabs. A Calendar tab is added when that feature ships. */
+/** Tabs. The assistant opens from Home; notifications from the bell on Home. */
 export default function TabsLayout() {
   const c = useColors();
   return (
@@ -22,16 +22,16 @@ export default function TabsLayout() {
           md="pets"
         />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="calendar">
+        <NativeTabs.Trigger.Label>Calendar</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'calendar', selected: 'calendar' }}
+          md="calendar_month"
+        />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="inbox">
         <NativeTabs.Trigger.Label>Inbox</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'tray', selected: 'tray.fill' }} md="inbox" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="assistant">
-        <NativeTabs.Trigger.Label>Assistant</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'sparkles', selected: 'sparkles' }}
-          md="auto_awesome"
-        />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>

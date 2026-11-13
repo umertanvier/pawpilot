@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import {
+  Bell,
   CreditCard,
   HelpCircle,
   Lock,
@@ -30,6 +31,13 @@ export default function Settings() {
           title="Profile"
           subtitle="Name, phone, time zone and units"
           onPress={() => router.push('/profile')}
+        />
+        <ListRow
+          icon={<Bell size={20} color={ic} />}
+          tile={c.tilePeach}
+          title="Notifications"
+          subtitle="Phone and email reminders, quiet hours, calendar link"
+          onPress={() => router.push('/notification-settings')}
         />
         <ListRow
           icon={<Lock size={20} color={ic} />}

@@ -186,6 +186,8 @@ export const meResponseSchema = z.object({
       name: z.string(),
       role: z.enum(['owner', 'family', 'caregiver', 'sitter']),
       plan: z.enum(PLAN_CODES),
+      /** Reminders and the calendar run on the household's time zone. */
+      timezone: z.string(),
     }),
   ),
   deletionScheduledAt: z.string().nullable(),

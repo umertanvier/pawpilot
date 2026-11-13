@@ -1,15 +1,19 @@
 import {
   PLANS,
   SAFETY_COPY,
+  addDays,
   todayIn,
+  zonedTimeToUtc,
+  type CalendarItemDto,
   type DocumentListItemDto,
   type PetDto,
 } from '@pawpilot/shared';
 import { router, useFocusEffect } from 'expo-router';
-import { PawPrint } from 'lucide-react-native';
+import { Bell, PawPrint } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ItemRow, openItem } from '@/components/calendar-ui';
 import { OnboardingList } from '@/components/onboarding-list';
 import { DocRow } from '@/components/doc-ui';
 import { PetRow } from '@/components/pet-row';
@@ -19,6 +23,7 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { healthApi } from '@/lib/health';
 import { useLoad } from '@/lib/pets';
 import { radius, useColors } from '@/theme';
 
@@ -47,11 +52,37 @@ export default function Home() {
     }>('/dashboard'),
   );
   const reloadDash = dash.reload;
+  const [todayItems, setTodayItems] = useState<CalendarItemDto[] | null>(null);
+  const [unread, setUnread] = useState(0);
+  const [readyCount, setReadyCount] = useState(0);
+  const [readyPet, setReadyPet] = useState<string | null>(null);
+  const tz = me?.households[0]?.timezone ?? me?.timezone ?? 'America/New_York';
+  const loadToday = useCallback(async () => {
+    const day = todayIn(tz);
+    const [items, n, ready] = await Promise.all([
+      healthApi
+        .calendar({
+          from: zonedTimeToUtc(day, '00:00', tz).toISOString(),
+          to: zonedTimeToUtc(addDays(day, 1), '00:00', tz).toISOString(),
+          status: 'all',
+        })
+        .catch(() => [] as CalendarItemDto[]),
+      healthApi.unread().catch(() => 0),
+      healthApi.ready().catch(() => []),
+    ]);
+    setTodayItems(
+      items.filter((i) => i.status !== 'cancelled').sort((a, b) => a.start.localeCompare(b.start)),
+    );
+    setUnread(n);
+    setReadyCount(ready.length);
+    setReadyPet(ready[0]?.petId ?? null);
+  }, [tz]);
   useFocusEffect(
     useCallback(() => {
       void refreshMe();
       void reloadDash();
-    }, [refreshMe, reloadDash]),
+      void loadToday();
+    }, [refreshMe, reloadDash, loadToday]),
   );
   if (!me) return null;
   const h = me.households[0]!;
@@ -70,17 +101,54 @@ export default function Home() {
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
-            await Promise.all([refreshMe(), reloadDash()]);
+            await Promise.all([refreshMe(), reloadDash(), loadToday()]);
             setRefreshing(false);
           }}
         />
       }
     >
-      <View>
-        <Text tone="muted" weight="medium">
-          {greeting(me.timezone)},
-        </Text>
-        <Text variant="display">{me.displayName || me.fullName.split(' ')[0] || 'there'}</Text>
+      <View
+        style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}
+      >
+        <View style={{ flex: 1 }}>
+          <Text tone="muted" weight="medium">
+            {greeting(me.timezone)},
+          </Text>
+          <Text variant="display">{me.displayName || me.fullName.split(' ')[0] || 'there'}</Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+          onPress={() => router.push('/notifications')}
+          hitSlop={8}
+          style={{ padding: 10 }}
+        >
+          <Bell size={26} color={c.text} />
+          {unread ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: 4,
+                right: 4,
+                minWidth: 18,
+                height: 18,
+                borderRadius: 9,
+                backgroundColor: c.danger,
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingHorizontal: 4,
+              }}
+            >
+              <Text
+                variant="caption"
+                weight="bold"
+                style={{ color: '#FFFFFF', fontSize: 11, lineHeight: 14 }}
+              >
+                {unread > 99 ? '99+' : unread}
+              </Text>
+            </View>
+          ) : null}
+        </Pressable>
       </View>
       {me.deletionScheduledAt ? <DeletionNotice at={me.deletionScheduledAt} /> : null}
       <OnboardingList state={me.onboarding} />
@@ -94,8 +162,37 @@ export default function Home() {
           <Button title="Review now" variant="secondary" onPress={() => router.push('/inbox')} />
         </View>
       ) : null}
-      {dash.data?.canUploadDocuments ? (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+      {dash.data && dash.data.pets.length > 0 ? (
+        <Card style={{ gap: 4 }}>
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+          >
+            <Text variant="h2">Today</Text>
+            <Button title="Calendar" variant="ghost" onPress={() => router.push('/calendar')} />
+          </View>
+          {todayItems === null ? (
+            <Text tone="muted">Loading…</Text>
+          ) : todayItems.length === 0 ? (
+            <Text tone="muted">Nothing scheduled today.</Text>
+          ) : (
+            todayItems.map((i) => <ItemRow key={i.key} item={i} onPress={() => openItem(i)} />)
+          )}
+          {readyCount > 0 ? (
+            <Button
+              title={`${readyCount} detail${readyCount === 1 ? '' : 's'} ready to add from documents`}
+              variant="ghost"
+              onPress={() =>
+                router.push({
+                  pathname: '/pet/[id]/health',
+                  params: { id: readyPet!, tab: 'ready' },
+                })
+              }
+            />
+          ) : null}
+        </Card>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {dash.data?.canUploadDocuments ? (
           <View style={{ flex: 1 }}>
             <Button
               title="Add a document"
@@ -103,15 +200,15 @@ export default function Home() {
               onPress={() => router.push('/add-document')}
             />
           </View>
-          <View style={{ flex: 1 }}>
-            <Button
-              title="Ask the assistant"
-              variant="secondary"
-              onPress={() => router.push('/assistant')}
-            />
-          </View>
+        ) : null}
+        <View style={{ flex: 1 }}>
+          <Button
+            title="Ask the assistant"
+            variant="secondary"
+            onPress={() => router.push('/assistant')}
+          />
         </View>
-      ) : null}
+      </View>
       <View style={{ gap: 12 }}>
         <View
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}

@@ -40,9 +40,10 @@ async function loadMe(tx: Tx, ctx: AuthContext): Promise<MeResponse> {
       name: string;
       role: MeResponse['households'][number]['role'];
       plan: MeResponse['households'][number]['plan'];
+      timezone: string;
     }[]
   >`
-    select h.id, h.name, m.role, public.pp_household_plan(h.id) as plan
+    select h.id, h.name, m.role, public.pp_household_plan(h.id) as plan, h.timezone
     from public.household_members m
     join public.households h on h.id = m.household_id
     where m.user_id = ${ctx.userId} and m.status = 'active'
@@ -72,7 +73,13 @@ async function loadMe(tx: Tx, ctx: AuthContext): Promise<MeResponse> {
       marketingEmailOptIn: pp.marketing_email_opt_in === true,
       analyticsOptIn: pp.analytics_opt_in === true,
     },
-    households: households.map((h) => ({ id: h.id, name: h.name, role: h.role, plan: h.plan })),
+    households: households.map((h) => ({
+      id: h.id,
+      name: h.name,
+      role: h.role,
+      plan: h.plan,
+      timezone: h.timezone,
+    })),
     deletionScheduledAt: del ? new Date(del.scheduled_purge_at).toISOString() : null,
   };
 }
