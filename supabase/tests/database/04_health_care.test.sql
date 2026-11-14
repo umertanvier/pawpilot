@@ -24,6 +24,7 @@ insert into ids select 'rex', id from public.pets where name = 'Rex';
 insert into ids select 'bobvet', id from public.contacts where name = 'Bob Vet';
 
 -- fam: sees health, can't edit. care: sees health, can log doses. peek: can see the pet only.
+update public.subscriptions set plan_code = 'family', current_period_end = now() + interval '30 days' where household_id = (select v from ids where k='h1');
 insert into public.household_members (household_id, user_id, role)
 select (select v from ids where k='h1'), v, r::public.pp_household_role
 from (values ('fam','family'), ('care','caregiver'), ('peek','caregiver')) x(n, r) join ids on ids.k = x.n;

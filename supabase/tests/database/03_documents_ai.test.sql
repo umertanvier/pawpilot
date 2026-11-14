@@ -24,6 +24,7 @@ insert into ids select 'rex', id from public.pets where name = 'Rex';
 insert into ids select 'bobcat', id from public.pets where name = 'Bobcat';
 insert into ids select 'bobvet', id from public.contacts where name = 'Bob Vet';
 
+update public.subscriptions set plan_code = 'family', current_period_end = now() + interval '30 days' where household_id = (select v from ids where k='h1');
 insert into public.household_members (household_id, user_id, role)
 select (select v from ids where k='h1'), v, r::public.pp_household_role
 from (values ('carol','family'), ('sam','sitter')) x(name, r) join ids on ids.k = x.name;
