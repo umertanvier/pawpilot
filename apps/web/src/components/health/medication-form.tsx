@@ -14,7 +14,14 @@ import { Alert } from '../ui/alert';
 import { Button, ButtonLink } from '../ui/button';
 import { CheckboxField, SelectField, TextField } from '../ui/field';
 import { TextAreaField } from '../ui/textarea';
-import { LeadPicker, RecurrencePicker, TimesEditor, type RecurrenceValue } from './bits';
+import {
+  DocumentSelect,
+  LeadPicker,
+  RecurrencePicker,
+  TimesEditor,
+  type DocOption,
+  type RecurrenceValue,
+} from './bits';
 
 /**
  * Add or edit a medication. Dose and frequency are kept exactly as typed (as on the label) —
@@ -25,12 +32,14 @@ export function MedicationForm({
   petName,
   today,
   contacts,
+  documents,
   med,
 }: {
   petId: string;
   petName: string;
   today: string;
   contacts: ContactDto[];
+  documents: DocOption[];
   med?: MedicationDto;
 }) {
   const router = useRouter();
@@ -82,6 +91,9 @@ export function MedicationForm({
           prescribingVetContactId: str('prescribingVetContactId'),
           prescribingVetName: str('prescribingVetName'),
           notes: str('notes'),
+          prescriptionDocumentId: documents.length
+            ? str('prescriptionDocumentId')
+            : (med?.prescriptionDocumentId ?? null),
           refillQuantity: str('refillQuantity'),
           refillsRemaining: num('refillsRemaining'),
           refillDueOn: str('refillDueOn'),
@@ -187,6 +199,12 @@ export function MedicationForm({
           rows={2}
           defaultValue={med?.notes ?? ''}
           error={fieldErrors.notes}
+        />
+        <DocumentSelect
+          label="Prescription (optional)"
+          name="prescriptionDocumentId"
+          documents={documents}
+          defaultValue={med?.prescriptionDocumentId}
         />
       </section>
 

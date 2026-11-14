@@ -52,7 +52,13 @@ describe('households', () => {
     const r = await call(me.GET, { user: id });
     expect(r.status).toBe(200);
     expect(r.json.households).toEqual([
-      { id: householdId, name: 'Garcia home', role: 'owner', plan: 'free' },
+      {
+        id: householdId,
+        name: 'Garcia home',
+        role: 'owner',
+        plan: 'free',
+        timezone: 'America/Chicago',
+      },
     ]);
     expect(r.json.onboarding.account).toBe('done');
   });

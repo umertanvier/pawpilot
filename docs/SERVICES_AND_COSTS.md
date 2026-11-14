@@ -160,6 +160,32 @@ Work normally starts right after each upload. A once-a-minute "safety net" call 
 - In Supabase: **Database → Extensions** → enable `pg_cron` and `pg_net`, then create a cron job (I'll give the exact clicks at deployment time, as Supabase's menus change): every minute, HTTP POST to `https://<your-site>/api/internal/jobs` with header `Authorization: Bearer <CRON_SECRET>`. (Vercel Cron also works, but per-minute schedules need a paid Vercel plan.)
 - Free on Supabase's free tier.
 
+### Step 6 — Phone notifications (needed to receive reminders on a real phone)
+Nothing here is needed for the website or for in-app notifications. Do these when you want to test on your own phone. **Costs: Apple Developer $99/year (only for iPhone); everything else is free.** I won't start any of it without your OK.
+
+**6a. Expo project (free) — required for both iPhone and Android**
+1. Sign in at **expo.dev** → **Projects → Create a project** → name `pawpilot` → **Create**.
+2. On the project page, copy the **Project ID** (a long code with dashes). It is not a secret.
+3. Give me the Project ID (it's safe to paste) — I add it to the app's settings (`extra.eas.projectId`). After that the app can ask for notification permission and register the phone.
+
+**6b. Android (free) — Firebase**
+1. Go to **console.firebase.google.com** → **Add project** → name `pawpilot` → turn Google Analytics **off** → **Create project**.
+2. **Project settings (gear icon) → Service accounts → Generate new private key** → a file downloads. **Do not send it to me or paste it anywhere.**
+3. In **expo.dev → your project → Credentials → Android → FCM V1 service account key → Upload** that file.
+4. Back in Firebase: **Project settings → General → Your apps → Add app → Android** → package name `com.pawpilot.app` → **Register** → download `google-services.json` (this one is not secret) and give it to me to place in the app.
+
+**6c. iPhone ($99/year) — Apple Developer**
+1. **developer.apple.com/programs → Enroll** with your Apple ID (approval can take 1–2 days).
+2. When we make the first iPhone build, Expo asks you to sign in to Apple in your own terminal and then creates the push key itself. You type your Apple password yourself; I never see it.
+
+**6d. The every-minute scheduler** — reminders are sent by the same once-a-minute call as Step 5. Until it's set up on a real server, reminders appear only when that call runs (the tests trigger it by hand).
+
+### Step 7 — Email reminders (optional; free to start)
+1. Go to **resend.com** → **Sign up**.
+2. **Domains → Add domain** → enter a domain you own (for example `mail.yourdomain.com`) → Resend shows 3 DNS records → add them at your domain registrar (**DNS settings → Add record**, copy each Type/Name/Value) → back in Resend press **Verify**. You should see **Verified** within minutes to a few hours. (No domain yet? Skip email for now; nothing breaks.)
+3. **API Keys → Create API key** → name `pawpilot-server` → permission **Sending access** → copy it. **Do not paste it into this chat.** It goes into `RESEND_API_KEY` in `apps/web/.env.local` (and later the hosting settings), with `EMAIL_FROM="PawPilot <reminders@mail.yourdomain.com>"`.
+4. Free tier: 3,000 emails/month, 100/day — plenty for testing.
+
 ---
 
 ## 5. Environment variables (names only — values never committed)
@@ -174,7 +200,10 @@ OPENAI_BASE_URL=                           # leave empty (tests only)
 AI_MODEL_EXTRACT= / AI_MODEL_EXTRACT_STRONG= / AI_MODEL_ASSISTANT= / AI_MODEL_EMBEDDING=
 AI_DAILY_SPEND_LIMIT_USD= / AI_MONTHLY_SPEND_LIMIT_USD=
 CRON_SECRET=                               # SECRET
-RESEND_API_KEY=                           # SECRET
+RESEND_API_KEY=                           # SECRET (email reminders; optional)
+RESEND_BASE_URL=                          # leave empty (tests only)
+EXPO_ACCESS_TOKEN=                        # SECRET (optional; only with Expo "enhanced push security")
+EXPO_PUSH_URL=                            # leave empty (tests only)
 EMAIL_FROM=
 UPSTASH_REDIS_REST_URL= / UPSTASH_REDIS_REST_TOKEN=   # SECRET
 REVENUECAT_SECRET_API_KEY= / REVENUECAT_WEBHOOK_AUTH= # SECRET

@@ -1,6 +1,6 @@
 # PawPilot — Feature Checklist & Traceability Matrix
 
-> **Status:** updated after Phase 3 · **Date:** 2026-11-12 · Maintained every milestone.
+> **Status:** updated after Phase 4 · **Date:** 2026-11-14 · Maintained every milestone.
 > This file lists **every feature and sub-feature in the master command**, each with an ID, the build phase, where it is implemented (traceability), and its status.
 
 **Status values:** `Not started` · `In progress` · `Implemented` · `Tested` · `Verified complete` · `Blocked`
@@ -17,6 +17,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 **After Phase 2 (2026-11-12):** 34 more rows moved forward — M02 pet profiles (37 of 40 rows now Tested/Implemented; the rest are per-pet sections that belong to Phases 3–6), M03 dashboard pet overview and Add-pet quick action, M26-03 profile photo, PERF-05 image optimization, and the `pets`, `contacts` and `weight_measurements` tables. PERF-12 (Sentry) is now marked Blocked until you create a Sentry account. Still nothing "Verified complete": that needs real Supabase and real phones.
 
 **After Phase 3 (2026-11-12):** Care Inbox (M04), Paperwork Assistant (M05), the document & AI pipeline (PIPE), pagination/filtering/sorting, file access, AI limits, and 9 more database tables moved to Tested or Implemented. Everything AI-related was tested against a stand-in for OpenAI; how accurately the real model reads real vet paperwork is **not measured yet** (needs your OpenAI key with a spending cap, plus a few anonymized sample documents).
+
+**After Phase 4 (2026-11-14):** Health timeline (M06), Medications (M07), Vaccinations & preventive care (M08), Calendar (M11), Adherence history (M17), Notifications (M25) and notification settings (M26-12…16) moved to Tested or Implemented, with 10 more database tables. Push and email were tested against local stand-ins; **real phone delivery needs your Expo/EAS project (plus Apple Developer and Firebase), and real email needs a Resend key and a domain.** The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
 
 | Area | Checklist rows | Status |
 |---|---|---|
@@ -146,10 +148,10 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | ST-18 | AI confidence information | 3 | Not started |
 | ST-19 | AI usage tracking | 3 | Not started |
 | ST-20 | AI error handling | 3 | Not started |
-| ST-21 | Expo Notifications for push | 4 | Not started |
-| ST-22 | In-app notification center | 4 | Not started |
-| ST-23 | Email notifications where appropriate | 4 | Not started |
-| ST-24 | User-configurable notification preferences | 4 | Not started |
+| ST-21 | Expo Notifications for push | 4 | Implemented — server sends through Expo push (tested with a stand-in); phones register once your Expo/EAS project exists (Blocked: owner account) |
+| ST-22 | In-app notification center | 4 | Tested (API + web E2E) |
+| ST-23 | Email notifications where appropriate | 4 | Tested with a Resend stand-in — live sending needs your Resend key + domain |
+| ST-24 | User-configurable notification preferences | 4 | Tested (API + web E2E) |
 | ST-25 | RevenueCat for iOS/Android subscriptions | 8 | Not started |
 | ST-26 | Separate web billing integration if supported for business jurisdiction | 8 | **Blocked — needs decision D-006** |
 | ST-27 | Server-side subscription verification | 8 | Not started |
@@ -169,7 +171,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | ST-41 | Separation: authorization | 1 | Tested |
 | ST-42 | Separation: AI processing | 3 | Not started |
 | ST-43 | Separation: file processing | 3 | Not started |
-| ST-44 | Separation: notifications | 4 | Not started |
+| ST-44 | Separation: notifications | 4 | Implemented (server/notify: engine, push, email — separate from features) |
 | ST-45 | Separation: subscription verification | 8 | Not started |
 | ST-46 | Avoid unnecessary complexity without compromising security/maintainability | all | Implemented |
 
@@ -192,7 +194,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M01-11 | User profile | 1 | DB profiles · API GET /me | Tested |
 | M01-12 | Profile editing | 1 | PATCH /me | Tested |
 | M01-13 | Account security settings (password, sessions, sign out everywhere, MFA later) | 1, 10 | API §2 | In progress (password, email, sign-out-everywhere done; MFA in Phase 10) |
-| M01-14 | Notification preferences | 4 | DB user_notification_preferences | Not started |
+| M01-14 | Notification preferences | 4 | DB user_notification_preferences | Tested (API + web E2E) · mobile Implemented |
 | M01-15 | Privacy preferences (AI consent, marketing, analytics) | 1 | profiles.privacy_prefs | Tested |
 | M01-16 | Subscription information in account | 8 | API §19 | Not started |
 | M01-17 | Data export | 7 | POST /me/export · T: I | Not started |
@@ -205,7 +207,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M01-24 | Onboarding step: create account | 1 | | Tested |
 | M01-25 | Onboarding step: add first pet | 2 | | Not started |
 | M01-26 | Onboarding step: upload existing pet records | 3 | | Not started |
-| M01-27 | Onboarding step: configure basic reminders | 4 | | Not started |
+| M01-27 | Onboarding step: configure basic reminders | 4 | | Implemented — web/mobile step links to the calendar and completes itself when the first reminder is made |
 | M01-28 | Onboarding step: invite household members | 5 | | Not started |
 | M01-29 | Onboarding step: explain how PawPilot works | 2 | | Tested |
 | M01-30 | Skip nonessential steps & complete later (persistent onboarding card) | 2 | profiles.onboarding_state | Tested |
@@ -239,16 +241,16 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M02-23 | Insurance policy details (optional) | 2, 6 | insurance_policies | In progress — provider saved now; policy details arrive with Pet Wallet (Phase 6) |
 | M02-24 | Custom notes | 2 | | Implemented (web + mobile; covered by API tests) |
 | M02-25 | Per-pet dashboard | 2 | GET /pets/:id/dashboard | Implemented — the pet profile page/screen is the per-pet hub (GET /pets/:id); its sections fill in as Phases 3–6 ship |
-| M02-26 | Per-pet medical history | 4 | | Not started |
+| M02-26 | Per-pet medical history | 4 | | Tested (API + web E2E) · mobile Implemented |
 | M02-27 | Per-pet document collection | 3 | | Implemented (web + mobile) (documents card on the pet profile) |
-| M02-28 | Per-pet medication list | 4 | | Not started |
-| M02-29 | Per-pet vaccination history | 4 | | Not started |
-| M02-30 | Per-pet preventive-care schedule | 4 | | Not started |
-| M02-31 | Per-pet appointments | 4 | | Not started |
+| M02-28 | Per-pet medication list | 4 | | Tested (API + web E2E) · mobile Implemented |
+| M02-29 | Per-pet vaccination history | 4 | | Tested (API + web E2E) · mobile Implemented |
+| M02-30 | Per-pet preventive-care schedule | 4 | | Tested (API + web E2E) · mobile Implemented |
+| M02-31 | Per-pet appointments | 4 | | Tested (API + web E2E) · mobile Implemented |
 | M02-32 | Per-pet expenses | 6 | | Not started |
-| M02-33 | Per-pet care reminders | 4 | | Not started |
+| M02-33 | Per-pet care reminders | 4 | | Tested (API + web E2E) · mobile Implemented |
 | M02-34 | Per-pet caregivers & permissions | 5 | | Not started |
-| M02-35 | Per-pet health timeline | 4 | | Not started |
+| M02-35 | Per-pet health timeline | 4 | | Tested (API + web E2E) · mobile Implemented |
 | M02-36 | Add pet | 2 | | Tested (web E2E + API tests; mobile screen built) |
 | M02-37 | Edit pet | 2 | | Tested (partial edits never wipe other fields) |
 | M02-38 | Archive pet | 2 | | Tested (archive + restore; plan limit respected on restore) |
@@ -264,25 +266,25 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-03 | Pet selector | 2 | Implemented (pet cards on dashboard and My Pets open each pet; household switcher with Phase 5) |
 | M03-04 | Multi-pet overview | 2 | Tested (dashboard shows every active pet with breed, age, weight, vet) |
 | M03-05 | Today's care tasks | 5 | Not started |
-| M03-06 | Upcoming appointments | 4 | Not started |
-| M03-07 | Medication reminders | 4 | Not started |
-| M03-08 | Upcoming vaccinations | 4 | Not started |
-| M03-09 | Preventive-care reminders | 4 | Not started |
-| M03-10 | Missed or overdue tasks | 4–5 | Not started |
+| M03-06 | Upcoming appointments | 4 | Tested — dashboard “Today” card (web E2E) · mobile Home Today |
+| M03-07 | Medication reminders | 4 | Tested — doses in “Today” with Given/Skip (web E2E) · mobile Home |
+| M03-08 | Upcoming vaccinations | 4 | Implemented — vaccination due dates appear in Today and the calendar |
+| M03-09 | Preventive-care reminders | 4 | Implemented — preventive care due appears in Today and the calendar |
+| M03-10 | Missed or overdue tasks | 4–5 | In progress — overdue care and “Not logged” doses show in Today/calendar; caregiver task misses come with Phase 5 |
 | M03-11 | Recent uploaded documents | 3 | Tested (API + end-to-end, AI stand-in) |
-| M03-12 | Recent veterinary visits | 4 | Not started |
+| M03-12 | Recent veterinary visits | 4 | In progress — attended vet appointments appear on each pet’s health timeline; no separate dashboard card yet |
 | M03-13 | Family/caregiver activity | 5 | Not started |
 | M03-14 | Assigned tasks | 5 | Not started |
 | M03-15 | Monthly pet expenses | 6 | Not started |
-| M03-16 | Important alerts | 3–8 | In progress — “documents ready to review” alert live; more alerts in Phases 4–8 |
+| M03-16 | Important alerts | 3–8 | In progress — documents to review, details ready to add, notification bell; more alerts in Phases 5–8 |
 | M03-17 | Emergency information shortcut | 7 | Not started |
 | M03-18 | Quick actions container | 2 | Implemented (shows only actions that work today) |
 | M03-19 | Quick action: Add pet | 2 | Tested |
 | M03-20 | Quick action: Upload document | 3 | Tested (API + end-to-end, AI stand-in) |
-| M03-21 | Quick action: Add medication | 4 | Not started |
-| M03-22 | Quick action: Add appointment | 4 | Not started |
+| M03-21 | Quick action: Add medication | 4 | Implemented — “Add medication” quick action (web) · mobile via pet Health |
+| M03-22 | Quick action: Add appointment | 4 | Tested — “Add appointment or reminder” quick action → calendar (web E2E) · mobile Calendar + |
 | M03-23 | Quick action: Add expense | 6 | Not started |
-| M03-24 | Quick action: Create reminder | 4 | Not started |
+| M03-24 | Quick action: Create reminder | 4 | Tested — same quick action (web E2E) · mobile Calendar + |
 | M03-25 | Quick action: Invite caregiver | 5 | Not started |
 | M03-26 | Quick action: Open Pet Wallet | 6 | Not started |
 | M03-27 | Quick action: Open Vet Bill Rescue | 6 | Not started |
@@ -405,99 +407,99 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M06-01 | Chronological health timeline per pet | 4 | Not started |
-| M06-02 | Record: veterinary visits | 4 | Not started |
-| M06-03 | Record: vaccinations | 4 | Not started |
-| M06-04 | Record: medications | 4 | Not started |
-| M06-05 | Record: treatments | 4 | Not started |
-| M06-06 | Record: procedures | 4 | Not started |
-| M06-07 | Record: surgeries | 4 | Not started |
-| M06-08 | Record: lab reports | 4 | Not started |
-| M06-09 | Record: weight measurements | 4 | Not started |
-| M06-10 | Record: allergies | 4 | Not started |
-| M06-11 | Record: owner observations | 4 | Not started |
-| M06-12 | Record: follow-up instructions | 4 | Not started |
-| M06-13 | Record: other health events | 4 | Not started |
-| M06-14 | Field: pet association | 4 | Not started |
-| M06-15 | Field: record type | 4 | Not started |
-| M06-16 | Field: date | 4 | Not started |
-| M06-17 | Field: description | 4 | Not started |
-| M06-18 | Field: notes | 4 | Not started |
-| M06-19 | Field: related document | 4 | Not started |
-| M06-20 | Field: vet provider if applicable | 4 | Not started |
-| M06-21 | Field: created by | 4 | Not started |
-| M06-22 | Field: last updated | 4 | Not started |
-| M06-23 | Edit history where appropriate | 4 | Not started |
-| M06-24 | Timeline search | 4 | Not started |
-| M06-25 | Timeline filters | 4 | Not started |
-| M06-26 | Record editing | 4 | Not started |
-| M06-27 | Record deletion | 4 | Not started |
-| M06-28 | Document links | 4 | Not started |
-| M06-29 | Export (PDF/CSV) | 4/7 | Not started |
-| M06-30 | Distinguish confirmed / owner-entered / AI-extracted | 4 | Not started |
+| M06-01 | Chronological health timeline per pet | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-02 | Record: veterinary visits | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-03 | Record: vaccinations | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-04 | Record: medications | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-05 | Record: treatments | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-06 | Record: procedures | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-07 | Record: surgeries | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-08 | Record: lab reports | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-09 | Record: weight measurements | 4 | Tested (weights from Phase 2 appear on the timeline) |
+| M06-10 | Record: allergies | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-11 | Record: owner observations | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-12 | Record: follow-up instructions | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-13 | Record: other health events | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-14 | Field: pet association | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-15 | Field: record type | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-16 | Field: date | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-17 | Field: description | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-18 | Field: notes | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-19 | Field: related document | 4 | Tested (web: pick a related document; confirmed details link back) · mobile shows records, linking a document is web-only for now |
+| M06-20 | Field: vet provider if applicable | 4 | Implemented (web picker + API) · mobile web-only for now |
+| M06-21 | Field: created by | 4 | Implemented (shown in the record view) |
+| M06-22 | Field: last updated | 4 | Implemented (shown in the record view) |
+| M06-23 | Edit history where appropriate | 4 | Tested (database trigger keeps every change; history view on web and mobile) |
+| M06-24 | Timeline search | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-25 | Timeline filters | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-26 | Record editing | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-27 | Record deletion | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-28 | Document links | 4 | Tested (API + web E2E) · mobile Implemented |
+| M06-29 | Export (PDF/CSV) | 4/7 | Tested — PDF + CSV export of the (filtered) timeline (web; mobile share sheet). Full Health Passport is Phase 7 |
+| M06-30 | Distinguish confirmed / owner-entered / AI-extracted | 4 | Tested — every item labeled “Entered by your household” / “From a document you confirmed” |
 
 ## M07 — Medication management
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M07-01 | Field: pet | 4 | Not started |
-| M07-02 | Field: medication name | 4 | Not started |
-| M07-03 | Field: dosage as prescribed/entered | 4 | Not started |
-| M07-04 | Field: frequency | 4 | Not started |
-| M07-05 | Field: start date | 4 | Not started |
-| M07-06 | Field: end date | 4 | Not started |
-| M07-07 | Field: instructions | 4 | Not started |
-| M07-08 | Field: prescribing veterinarian | 4 | Not started |
-| M07-09 | Field: notes | 4 | Not started |
-| M07-10 | Field: prescription attachment | 4 | Not started |
-| M07-11 | Field: refill information | 4 | Not started |
-| M07-12 | Medication schedule | 4 | Not started |
-| M07-13 | Daily reminders | 4 | Not started |
-| M07-14 | Multiple daily reminders | 4 | Not started |
-| M07-15 | Start/end date handling | 4 | Not started |
-| M07-16 | Upcoming medication view | 4 | Not started |
-| M07-17 | Completed medication log | 4 | Not started |
-| M07-18 | Skipped medication log | 4 | Not started |
-| M07-19 | Missed reminder status | 4 | Not started |
-| M07-20 | Refill reminders | 4 | Not started |
-| M07-21 | Medication history | 4 | Not started |
-| M07-22 | Calendar view | 4 | Not started |
+| M07-01 | Field: pet | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-02 | Field: medication name | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-03 | Field: dosage as prescribed/entered | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-04 | Field: frequency | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-05 | Field: start date | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-06 | Field: end date | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-07 | Field: instructions | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-08 | Field: prescribing veterinarian | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-09 | Field: notes | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-10 | Field: prescription attachment | 4 | Implemented (web: pick the prescription document; API) · mobile web-only for now |
+| M07-11 | Field: refill information | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-12 | Medication schedule | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-13 | Daily reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-14 | Multiple daily reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-15 | Start/end date handling | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-16 | Upcoming medication view | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-17 | Completed medication log | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-18 | Skipped medication log | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-19 | Missed reminder status | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-20 | Refill reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-21 | Medication history | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-22 | Calendar view | 4 | Tested (doses on the shared calendar) |
 | M07-23 | Caregiver assignment | 5 | Not started |
-| M07-24 | Notification settings per medication | 4 | Not started |
-| M07-25 | Edit medication records | 4 | Not started |
-| M07-26 | Discontinue medication records | 4 | Not started |
-| M07-27 | Missed reminder ≠ proof medication not given (UI wording) | 4 | Not started |
-| M07-28 | Reminder status tracked separately from administration | 4 | Not started |
-| M07-29 | Never calculate/modify/recommend dosage | 4 | Not started |
+| M07-24 | Notification settings per medication | 4 | Tested — reminders on/off and “remind me before” per medication |
+| M07-25 | Edit medication records | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-26 | Discontinue medication records | 4 | Tested (API + web E2E) · mobile Implemented |
+| M07-27 | Missed reminder ≠ proof medication not given (UI wording) | 4 | Tested — “Not logged” wording; follow-up says “Nobody has logged this dose yet” (T-MED-04) |
+| M07-28 | Reminder status tracked separately from administration | 4 | Tested — reminder status and dose log stored and shown separately (T-MED-04) |
+| M07-29 | Never calculate/modify/recommend dosage | 4 | Tested — dose and frequency stored verbatim, never computed (T-MED-01) |
 
 ## M08 — Vaccination & preventive care
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M08-01 | Vaccination tracking | 4 | Not started |
-| M08-02 | Field: pet | 4 | Not started |
-| M08-03 | Field: vaccine name | 4 | Not started |
-| M08-04 | Field: date administered | 4 | Not started |
-| M08-05 | Field: confirmed next due date | 4 | Not started |
-| M08-06 | Field: veterinary clinic | 4 | Not started |
-| M08-07 | Field: related document | 4 | Not started |
-| M08-08 | Field: notes | 4 | Not started |
-| M08-09 | Preventive: flea prevention | 4 | Not started |
-| M08-10 | Preventive: tick prevention | 4 | Not started |
-| M08-11 | Preventive: heartworm prevention | 4 | Not started |
-| M08-12 | Preventive: grooming | 4 | Not started |
-| M08-13 | Preventive: dental care | 4 | Not started |
-| M08-14 | Preventive: routine vet checkups | 4 | Not started |
-| M08-15 | Preventive: custom owner reminders | 4 | Not started |
-| M08-16 | Recurring reminders | 4 | Not started |
-| M08-17 | Upcoming reminders | 4 | Not started |
-| M08-18 | Overdue reminders | 4 | Not started |
-| M08-19 | Completed status | 4 | Not started |
-| M08-20 | History | 4 | Not started |
-| M08-21 | Attachments | 4 | Not started |
-| M08-22 | Calendar integration | 4 | Not started |
-| M08-23 | Never invent vaccination schedules/due dates | 4 | Not started |
-| M08-24 | Only owner-entered or explicitly confirmed dates | 4 | Not started |
+| M08-01 | Vaccination tracking | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-02 | Field: pet | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-03 | Field: vaccine name | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-04 | Field: date administered | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-05 | Field: confirmed next due date | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-06 | Field: veterinary clinic | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-07 | Field: related document | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-08 | Field: notes | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-09 | Preventive: flea prevention | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-10 | Preventive: tick prevention | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-11 | Preventive: heartworm prevention | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-12 | Preventive: grooming | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-13 | Preventive: dental care | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-14 | Preventive: routine vet checkups | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-15 | Preventive: custom owner reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-16 | Recurring reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-17 | Upcoming reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-18 | Overdue reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-19 | Completed status | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-20 | History | 4 | Tested (API + web E2E) · mobile Implemented |
+| M08-21 | Attachments | 4 | Implemented (web: link a certificate/attachment; API) · mobile web-only for now |
+| M08-22 | Calendar integration | 4 | Tested (due dates on the calendar and the private calendar link) |
+| M08-23 | Never invent vaccination schedules/due dates | 4 | Tested — no due date unless entered or confirmed (database rule + test) |
+| M08-24 | Only owner-entered or explicitly confirmed dates | 4 | Tested — provenance required on every next due date (pgTAP + API test) |
 
 ## M09 — Family & caregiver management
 
@@ -568,31 +570,31 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M11-01 | Shared care calendar | 4 | Not started |
-| M11-02 | Event: vet appointments | 4 | Not started |
-| M11-03 | Event: medication schedules | 4 | Not started |
-| M11-04 | Event: vaccinations | 4 | Not started |
-| M11-05 | Event: preventive-care tasks | 4 | Not started |
-| M11-06 | Event: grooming appointments | 4 | Not started |
+| M11-01 | Shared care calendar | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-02 | Event: vet appointments | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-03 | Event: medication schedules | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-04 | Event: vaccinations | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-05 | Event: preventive-care tasks | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-06 | Event: grooming appointments | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-07 | Event: recurring care tasks | 5 | Not started |
 | M11-08 | Event: sitter assignments | 5 | Not started |
-| M11-09 | Event: custom reminders | 4 | Not started |
-| M11-10 | Day view | 4 | Not started |
-| M11-11 | Week view | 4 | Not started |
-| M11-12 | Month view | 4 | Not started |
-| M11-13 | Filter: pet | 4 | Not started |
+| M11-09 | Event: custom reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-10 | Day view | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-11 | Week view | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-12 | Month view | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-13 | Filter: pet | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-14 | Filter: household member | 5 | Not started |
-| M11-15 | Filter: event type | 4 | Not started |
-| M11-16 | Filter: completion status | 4 | Not started |
-| M11-17 | Event creation | 4 | Not started |
-| M11-18 | Event editing | 4 | Not started |
-| M11-19 | Event cancellation | 4 | Not started |
-| M11-20 | Recurring events | 4 | Not started |
-| M11-21 | Reminder configuration | 4 | Not started |
-| M11-22 | Completion status | 4 | Not started |
-| M11-23 | Notifications | 4 | Not started |
-| M11-24 | Timezone support | 4 | Not started |
-| M11-25 | Correct recurring + DST handling | 4 | Not started |
+| M11-15 | Filter: event type | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-16 | Filter: completion status | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-17 | Event creation | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-18 | Event editing | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-19 | Event cancellation | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-20 | Recurring events | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-21 | Reminder configuration | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-22 | Completion status | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-23 | Notifications | 4 | Tested (API + web E2E) · mobile Implemented |
+| M11-24 | Timezone support | 4 | Tested — household time zone; changing it keeps local times (T-CAL-08) |
+| M11-25 | Correct recurring + DST handling | 4 | Tested — America/New_York March and November changes (T-CAL-02/03 + unit tests) |
 
 ## M12 — Pet Wallet: expenses & insurance
 
@@ -749,16 +751,16 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M17-01 | Adherence history view | 4 | Not started |
-| M17-02 | Scheduled reminders | 4 | Not started |
-| M17-03 | Reminder delivery status where available | 4 | Not started |
-| M17-04 | Completed confirmations | 4 | Not started |
-| M17-05 | Skipped confirmations | 4 | Not started |
-| M17-06 | Missed reminders | 4 | Not started |
-| M17-07 | Refill history | 4 | Not started |
-| M17-08 | Unanswered reminder not treated as "not given" | 4 | Not started |
-| M17-09 | Easy to review | 4 | Not started |
-| M17-10 | Export | 4/7 | Not started |
+| M17-01 | Adherence history view | 4 | Tested (API + web E2E) · mobile Implemented |
+| M17-02 | Scheduled reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M17-03 | Reminder delivery status where available | 4 | Tested — push delivery status from Expo receipts (stand-in) |
+| M17-04 | Completed confirmations | 4 | Tested (API + web E2E) · mobile Implemented |
+| M17-05 | Skipped confirmations | 4 | Tested (API + web E2E) · mobile Implemented |
+| M17-06 | Missed reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M17-07 | Refill history | 4 | Tested (API + web E2E) · mobile Implemented |
+| M17-08 | Unanswered reminder not treated as "not given" | 4 | Tested — “Not logged”, never “not given” (T-MED-04/08) |
+| M17-09 | Easy to review | 4 | Tested (API + web E2E) · mobile Implemented |
+| M17-10 | Export | 4/7 | Tested (API + web E2E) · mobile Implemented |
 
 ## M18 — Pet care handover report
 
@@ -849,12 +851,12 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M22-01 | Household & pet-care activity history | 1 (table), 5 (UI) | In progress (audit log tested; activity UI in Phase 5) |
 | M22-02 | Track document uploads | 3 | Not started |
 | M22-03 | Track document edits | 3 | Not started |
-| M22-04 | Track record creation | 4 | Not started |
-| M22-05 | Track record edits | 4 | Not started |
+| M22-04 | Track record creation | 4 | Implemented (audit triggers on health tables) |
+| M22-05 | Track record edits | 4 | Implemented (audit triggers + record edit history) |
 | M22-06 | Track task completion | 5 | Not started |
-| M22-07 | Track medication confirmation | 4 | Not started |
-| M22-08 | Track reminder changes | 4 | Not started |
-| M22-09 | Track appointment changes | 4 | Not started |
+| M22-07 | Track medication confirmation | 4 | Implemented (dose logs audited) |
+| M22-08 | Track reminder changes | 4 | Implemented (reminder/medication changes audited) |
+| M22-09 | Track appointment changes | 4 | Implemented (appointment changes audited) |
 | M22-10 | Track member invitations | 5 | Not started |
 | M22-11 | Track member removals | 5 | Not started |
 | M22-12 | Track sitter access creation | 5 | Not started |
@@ -1002,30 +1004,30 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M25-01 | Category: medication reminders | 4 | Not started |
-| M25-02 | Category: appointment reminders | 4 | Not started |
-| M25-03 | Category: vaccination reminders | 4 | Not started |
-| M25-04 | Category: preventive-care reminders | 4 | Not started |
+| M25-01 | Category: medication reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-02 | Category: appointment reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-03 | Category: vaccination reminders | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-04 | Category: preventive-care reminders | 4 | Tested (API + web E2E) · mobile Implemented |
 | M25-05 | Category: caregiver task reminders | 5 | Not started |
 | M25-06 | Category: missed task notifications | 5 | Not started |
 | M25-07 | Category: household invitations | 5 | Not started |
 | M25-08 | Category: sitter access notifications | 5 | Not started |
-| M25-09 | Category: document processing updates | 3 | Not started |
-| M25-10 | Category: important account alerts | 1/4 | Not started |
+| M25-09 | Category: document processing updates | 3 | Implemented — “Ready to review” / “We couldn’t read …” notification when reading finishes |
+| M25-10 | Category: important account alerts | 1/4 | In progress — category and settings exist; first alerts arrive with later security features |
 | M25-11 | Category: subscription alerts | 8 | Not started |
-| M25-12 | Push notifications | 4 | Not started |
-| M25-13 | In-app notifications | 4 | Not started |
-| M25-14 | Email notifications where appropriate | 4 | Not started |
-| M25-15 | Read/unread status | 4 | Not started |
-| M25-16 | Notification history | 4 | Not started |
-| M25-17 | User preferences | 4 | Not started |
-| M25-18 | Per-category settings | 4 | Not started |
-| M25-19 | Quiet hours | 4 | Not started |
-| M25-20 | Snooze | 4 | Not started |
-| M25-21 | Timezone handling | 4 | Not started |
-| M25-22 | Duplicate notification prevention | 4 | Not started |
-| M25-23 | No unnecessary repetitive notifications | 4 | Not started |
-| M25-24 | Respect user preferences | 4 | Not started |
+| M25-12 | Push notifications | 4 | Tested with an Expo stand-in (send, receipts, uninstalled-app cleanup) — real phones need your Expo/EAS project |
+| M25-13 | In-app notifications | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-14 | Email notifications where appropriate | 4 | Tested with a Resend stand-in — live sending needs your Resend key + domain |
+| M25-15 | Read/unread status | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-16 | Notification history | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-17 | User preferences | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-18 | Per-category settings | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-19 | Quiet hours | 4 | Tested — non-urgent push held until quiet hours end; medication can bypass |
+| M25-20 | Snooze | 4 | Tested — snooze 15 min / 1 hour |
+| M25-21 | Timezone handling | 4 | Tested (API + web E2E) · mobile Implemented |
+| M25-22 | Duplicate notification prevention | 4 | Tested — one notification per person per reminder stage (database unique key) |
+| M25-23 | No unnecessary repetitive notifications | 4 | Tested — no late alerts for moments that passed before the schedule existed; one follow-up only |
+| M25-24 | Respect user preferences | 4 | Tested (API + web E2E) · mobile Implemented |
 
 ## M26 — Global settings & support
 
@@ -1042,11 +1044,11 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M26-09 | Household: pet access | 5 | Not started |
 | M26-10 | Household: invitations | 5 | Not started |
 | M26-11 | Household: permissions | 5 | Not started |
-| M26-12 | Notifications: push preferences | 4 | Not started |
-| M26-13 | Notifications: email preferences | 4 | Not started |
-| M26-14 | Notifications: quiet hours | 4 | Not started |
-| M26-15 | Notifications: timezone | 4 | Not started |
-| M26-16 | Notifications: reminder settings | 4 | Not started |
+| M26-12 | Notifications: push preferences | 4 | Tested (API + web E2E) |
+| M26-13 | Notifications: email preferences | 4 | Tested (needs Resend live to actually send) |
+| M26-14 | Notifications: quiet hours | 4 | Tested (API + web E2E) |
+| M26-15 | Notifications: timezone | 4 | Implemented (uses your profile time zone) |
+| M26-16 | Notifications: reminder settings | 4 | Tested (API + web E2E) |
 | M26-17 | Subscription: current plan | 8 | Implemented (read-only plan view) |
 | M26-18 | Subscription: billing info where available | 8 | Not started |
 | M26-19 | Subscription: entitlements | 8 | Implemented (read-only) |
@@ -1075,15 +1077,15 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-01 | Flexible subscription system | 8 | Not started |
 | SUB-02 | Free: one pet | 8 (limits enforced from Phase 2 via config) | Tested (DB-enforced) |
 | SUB-03 | Free: basic pet profile | 2 | Not started |
-| SUB-04 | Free: basic manual health records | 4 | Not started |
-| SUB-05 | Free: basic reminders | 4 | Not started |
+| SUB-04 | Free: basic manual health records | 4 | Implemented (available on every plan today) |
+| SUB-05 | Free: basic reminders | 4 | Implemented (available on every plan today) |
 | SUB-06 | Free: limited document storage | 3 | Not started |
-| SUB-07 | Free: basic care management | 4 | Not started |
+| SUB-07 | Free: basic care management | 4 | Implemented (available on every plan today) |
 | SUB-08 | Plus: proposed $2.50/month | 8 | Blocked — price point check (D-007) |
 | SUB-09 | Plus: AI extraction allowance | 3/8 | Not started |
 | SUB-10 | Plus: AI assistant allowance | 3/8 | Not started |
 | SUB-11 | Plus: searchable document management | 3 | Not started |
-| SUB-12 | Plus: advanced reminders | 4 | Not started |
+| SUB-12 | Plus: advanced reminders | 4 | Not started — reminder features are on every plan until subscriptions (Phase 8) decide what is Plus-only |
 | SUB-13 | Plus: expense tracking | 6 | Not started |
 | SUB-14 | Plus: vet visit preparation | 7 | Not started |
 | SUB-15 | Plus: downloadable pet reports | 7 | Not started |
@@ -1150,21 +1152,21 @@ Per-table migration tracker (status updated per phase):
 | 7 | pet_documents | 3 | Tested | | 32 | vet_bill_analyses | 6 | Not started |
 | 8 | document_extractions | 3 | Tested | | 33 | estimate_comparisons | 6 | Not started |
 | 9 | extraction_review_events | 3 | Tested | | 34 | financial_assistance_programs | 6 | Not started |
-| 10 | health_records | 4 | Not started | | 35 | assistance_applications | 6 | Not started |
-| 11 | medications | 4 | Not started | | 36 | assistance_application_documents | 6 | Not started |
-| 12 | medication_schedules | 4 | Not started | | 37 | health_passports | 7 | Not started |
-| 13 | medication_logs | 4 | Not started | | 38 | share_links | 5 | Not started |
-| 14 | vaccinations | 4 | Not started | | 39 | emergency_cards | 7 | Not started |
-| 15 | preventive_care | 4 | Not started | | 40 | care_handover_reports | 5 | Not started |
-| 16 | appointments | 4 | Not started | | 41 | cost_forecasts | 6 | Not started |
-| 17 | calendar_events | 4 | Not started | | 42 | life_stage_checklists | 7 | Not started |
-| 18 | reminders | 4 | Not started | | 43 | checklist_items | 7 | Not started |
-| 19 | notifications | 4 | Not started | | 44 | audit_logs | 1 | Tested |
+| 10 | health_records | 4 | Tested (RLS pgTAP + API) | | 35 | assistance_applications | 6 | Not started |
+| 11 | medications | 4 | Tested (RLS pgTAP + API) | | 36 | assistance_application_documents | 6 | Not started |
+| 12 | medication_schedules | 4 | Tested (RLS pgTAP + API) | | 37 | health_passports | 7 | Not started |
+| 13 | medication_logs | 4 | Tested (RLS pgTAP + API) | | 38 | share_links | 5 | Not started |
+| 14 | vaccinations | 4 | Tested (RLS pgTAP + API) | | 39 | emergency_cards | 7 | Not started |
+| 15 | preventive_care | 4 | Tested (RLS pgTAP + API) | | 40 | care_handover_reports | 5 | Not started |
+| 16 | appointments | 4 | Tested (RLS pgTAP + API) | | 41 | cost_forecasts | 6 | Not started |
+| 17 | calendar_events | 4 | Tested (RLS pgTAP + API) | | 42 | life_stage_checklists | 7 | Not started |
+| 18 | reminders | 4 | Tested (RLS pgTAP + API) | | 43 | checklist_items | 7 | Not started |
+| 19 | notifications | 4 | Tested (RLS pgTAP + API) | | 44 | audit_logs | 1 | Tested |
 | 20 | care_tasks | 5 | Not started | | 45 | subscriptions | 1 | Tested |
 | 21 | task_assignments | 5 | Not started | | 46 | subscription_entitlements | 1 | Implemented |
 | 22 | task_completions | 5 | Not started | | 47 | ai_usage_logs | 3 | Tested |
 | 23 | sitter_access | 5 | Tested (table + time-window rules) | | 48 | support_requests | 1 | Tested |
-| 24 | sitter_instructions | 5 | Not started | | 49 | user_notification_preferences | 4 | Not started |
+| 24 | sitter_instructions | 5 | Not started | | 49 | user_notification_preferences | 4 | Tested (RLS pgTAP + API) |
 | 25 | expenses | 6 | Not started | | + | supporting tables: contacts, weight_measurements (Phase 2) · upload sessions, document_duplicates, confirmed_items, document_chunks, jobs, usage_counters, assistant conversations/messages (Phase 3) · reminder_occurrences, … (later) | per feature | Phase 2 + Phase 3 tables Tested; later ones Not started |
 
 ## SEC — Security & privacy (§22)
@@ -1210,9 +1212,9 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | UX-25 | Web nav: Dashboard | 2 | Not started |
 | UX-26 | Web nav: My Pets | 2 | Not started |
 | UX-27 | Web nav: Care Inbox | 3 | Not started |
-| UX-28 | Web nav: Health Records | 4 | Not started |
-| UX-29 | Web nav: Medications | 4 | Not started |
-| UX-30 | Web nav: Calendar | 4 | Not started |
+| UX-28 | Web nav: Health Records | 4 | Tested — “Health” in the web menu (per-pet health hub) |
+| UX-29 | Web nav: Medications | 4 | Tested — Medications live inside Health |
+| UX-30 | Web nav: Calendar | 4 | Tested — “Calendar” in the web menu; mobile Calendar tab |
 | UX-31 | Web nav: Family & Caregivers | 5 | Not started |
 | UX-32 | Web nav: Pet Wallet | 6 | Not started |
 | UX-33 | Web nav: Vet Bill Rescue | 6 | Not started |
@@ -1246,7 +1248,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | PIPE-13 | Allow corrections | 3 | Tested (API + end-to-end, AI stand-in) |
 | PIPE-14 | User confirms | 3 | Tested (API + end-to-end, AI stand-in) |
 | PIPE-15 | Create approved records | 3 | Tested (API tests, AI stand-in) |
-| PIPE-16 | Create reminders only when appropriate & confirmed | 3–4 | In progress — confirmed due dates and follow-ups are kept; reminders are created in Phase 4 |
+| PIPE-16 | Create reminders only when appropriate & confirmed | 3–4 | Tested — confirmed details wait in “Ready to add”; reminders are created only when the owner adds them |
 | PIPE-17 | Preserve source document reference | 3 | Tested (API tests, AI stand-in) |
 | PIPE-18 | Log processing status | 3 | Tested (API tests, AI stand-in) |
 | PIPE-19 | Status: Uploaded | 3 | Tested (API tests, AI stand-in) |
@@ -1306,7 +1308,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | PERF-08 | Retry handling | 3 | Tested (API tests, AI stand-in) |
 | PERF-09 | Graceful API failure states | 1+ | Tested |
 | PERF-10 | Background document processing | 3 | Tested (API tests, AI stand-in) |
-| PERF-11 | Notification deduplication | 4 | Not started |
+| PERF-11 | Notification deduplication | 4 | Tested (API + web E2E) |
 | PERF-12 | Monitoring & error reporting (Sentry) | 1 | Blocked — needs a Sentry account (owner step; see SERVICES_AND_COSTS) |
 | PERF-13 | Database backup strategy | 11 | Not started |
 | PERF-14 | Environment separation | 1 | Implemented |
@@ -1337,8 +1339,8 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | T-PET-01…05 | Create · Edit · Delete/archive · Multiple pets · Pet permissions | 2 | Tested (Phase 2 API + end-to-end) |
 | T-DOC-01…10 | Upload PDF · Upload image · Invalid file · Large file · Extraction success · Extraction failure · Human correction · Human confirmation · Duplicate detection · Private file access | 3 | Tested (21 API + 4 end-to-end tests, AI stand-in) |
 | T-AI-01…07 | Correct pet context · Source references · Missing info · Uncertain extraction · Prompt injection · Unauthorized data access · Medical safety boundaries | 3 | Tested with the AI stand-in (app-side checks). Evaluation with the real model on sample documents: Blocked — needs your OpenAI key (with budget) and anonymized samples |
-| T-MED-01…08 | Create · Schedule reminders · Mark completed · Mark skipped · Missed reminder · End date · Refill reminder · Caregiver permissions | 4–5 | Not started |
-| T-CAL-01…09 | Create appointment · Edit appointment · Recurring event · Timezone · DST transition · Notification delivery · Quiet hours · Snooze · Duplicate prevention | 4 | Not started |
+| T-MED-01…08 | Create · Schedule reminders · Mark completed · Mark skipped · Missed reminder · End date · Refill reminder · Caregiver permissions | 4–5 | Tested for Phase 4 (API integration T-MED-01…08 + web E2E); caregiver *assignment* parts come in Phase 5 |
+| T-CAL-01…09 | Create appointment · Edit appointment · Recurring event · Timezone · DST transition · Notification delivery · Quiet hours · Snooze · Duplicate prevention | 4 | Tested (API integration T-CAL-01…09, DST unit tests, web E2E) |
 | T-HH-01…08 | Invite · Accept · Revoke invite · Change role · Remove member · Pet-specific permissions · Expired sitter access · Immediate revocation | 5 | Not started |
 | T-FIN-01…08 | Add expense · Update expense · Category totals · Insurance info · Claim pack generation · Vet estimate extraction · Estimate comparison · Assistance application tracking | 6 | Not started |
 | T-EXP-01…07 | Vet Visit Prep PDF · Passport PDF · Emergency card · Handover report · Lost Pet pack · Share-link expiration · Share-link revocation | 5–7 | Not started |
@@ -1352,7 +1354,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | ID | Gate | Status |
 |---|---|---|
 | PH-00 | Phase 0 plan approved by owner | Approved by owner ("start building") |
-| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1–3 milestone reports delivered — Phase 3 awaiting owner review |
+| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1–4 milestone reports delivered — owner asked for Phase 5 next |
 | PH-12 | Verify store & payment policies before launch | Not started |
 | PH-13 | Fix all critical & high-priority issues (Phase 10) | Not started |
 | PH-14 | Phase 11 launch prep items (prod DB, env vars, web deploy, domain, builds, icons, splash, screenshots, store descriptions, privacy policy, terms, support info, App Store prep, Google Play prep, monitoring, backups, incident response) | Not started |

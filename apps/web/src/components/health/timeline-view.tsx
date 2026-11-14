@@ -10,6 +10,7 @@ import {
   PROVENANCE_LABEL,
   RECORD_TABLE_TYPES,
   healthRecordCreateSchema,
+  type ContactDto,
   type HealthRecordDto,
   type TimelineEntryDto,
 } from '@pawpilot/shared';
@@ -23,7 +24,7 @@ import { Dialog } from '../ui/dialog';
 import { EmptyState } from '../ui/empty-state';
 import { SelectField, TextField } from '../ui/field';
 import { TextAreaField } from '../ui/textarea';
-import { ProvenanceBadge } from './bits';
+import { DocumentSelect, ProvenanceBadge, type DocOption } from './bits';
 
 type Revision = {
   id: string;
@@ -62,6 +63,8 @@ export function TimelineView({
   entries,
   canEdit,
   today,
+  contacts,
+  documents,
   filters,
 }: {
   petId: string;
@@ -69,6 +72,8 @@ export function TimelineView({
   entries: TimelineEntryDto[];
   canEdit: boolean;
   today: string;
+  contacts: ContactDto[];
+  documents: DocOption[];
   filters: { type?: string; src?: string; q?: string; from?: string; to?: string };
 }) {
   const router = useRouter();
@@ -311,13 +316,24 @@ export function TimelineView({
         <RecordForm
           petId={petId}
           today={today}
+          contacts={contacts}
+          documents={documents}
           onSaved={() => {
             setAdding(false);
             router.refresh();
           }}
         />
       </Dialog>
-      {open && <RecordDialog id={open} petId={petId} today={today} onClose={() => setOpen(null)} />}
+      {open && (
+        <RecordDialog
+          id={open}
+          petId={petId}
+          today={today}
+          contacts={contacts}
+          documents={documents}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </div>
   );
 }
@@ -326,11 +342,15 @@ function RecordForm({
   petId,
   today,
   record,
+  contacts,
+  documents,
   onSaved,
 }: {
   petId: string;
   today: string;
   record?: HealthRecordDto;
+  contacts: ContactDto[];
+  documents: DocOption[];
   onSaved: () => void;
 }) {
   const { submit, pending, fieldErrors, formError } = useSubmit(
@@ -357,6 +377,8 @@ function RecordForm({
           title: String(f.get('title') ?? ''),
           description: String(f.get('description') ?? '') || null,
           notes: String(f.get('notes') ?? '') || null,
+          providerContactId: String(f.get('providerContactId') ?? '') || null,
+          sourceDocumentId: String(f.get('sourceDocumentId') ?? '') || null,
         });
         if (ok) onSaved();
       }}
@@ -405,6 +427,28 @@ function RecordForm({
         defaultValue={record?.notes ?? ''}
         error={fieldErrors.notes}
       />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {contacts.length > 0 && (
+          <SelectField
+            label="Vet or provider (optional)"
+            name="providerContactId"
+            defaultValue={record?.providerContactId ?? ''}
+          >
+            <option value="">Not chosen</option>
+            {contacts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </SelectField>
+        )}
+        <DocumentSelect
+          label="Related document (optional)"
+          name="sourceDocumentId"
+          documents={documents}
+          defaultValue={record?.sourceDocumentId}
+        />
+      </div>
       <div className="flex justify-end">
         <Button type="submit" loading={pending}>
           {record ? 'Save changes' : 'Add record'}
@@ -418,11 +462,15 @@ function RecordDialog({
   id,
   petId,
   today,
+  contacts,
+  documents,
   onClose,
 }: {
   id: string;
   petId: string;
   today: string;
+  contacts: ContactDto[];
+  documents: DocOption[];
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -448,6 +496,8 @@ function RecordDialog({
           petId={petId}
           today={today}
           record={record}
+          contacts={contacts}
+          documents={documents}
           onSaved={() => {
             onClose();
             router.refresh();
@@ -473,10 +523,43 @@ function RecordDialog({
                 <dd className="whitespace-pre-line">{record.notes}</dd>
               </>
             )}
+            {record.providerName && (
+              <>
+                <dt className="text-muted">Vet or provider</dt>
+                <dd>{record.providerName}</dd>
+              </>
+            )}
+            {record.sourceDocumentId && (
+              <>
+                <dt className="text-muted">Document</dt>
+                <dd>
+                  <Link
+                    href={`/inbox/${record.sourceDocumentId}`}
+                    className="font-semibold text-primary-strong hover:underline"
+                  >
+                    Open the document
+                  </Link>
+                </dd>
+              </>
+            )}
             <dt className="text-muted">Source</dt>
             <dd>
               <ProvenanceBadge provenance={record.provenance} />
             </dd>
+            <dt className="text-muted">Added</dt>
+            <dd>
+              {new Date(record.createdAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+              {record.createdBy ? ` by ${record.createdBy}` : ''}
+            </dd>
+            {record.updatedAt !== record.createdAt && (
+              <>
+                <dt className="text-muted">Last updated</dt>
+                <dd>
+                  {new Date(record.updatedAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+                  {record.updatedBy ? ` by ${record.updatedBy}` : ''}
+                </dd>
+              </>
+            )}
           </dl>
           <div className="flex flex-wrap gap-2">
             {record.canEdit && (

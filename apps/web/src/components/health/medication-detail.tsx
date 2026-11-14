@@ -170,6 +170,19 @@ export function MedicationDetail({
               <dd className="whitespace-pre-line">{med.notes}</dd>
             </div>
           )}
+          {med.prescriptionDocumentId && med.prescriptionDocumentId !== med.sourceDocumentId && (
+            <div>
+              <dt className="text-muted">Prescription</dt>
+              <dd>
+                <Link
+                  href={`/inbox/${med.prescriptionDocumentId}`}
+                  className="font-semibold text-primary-strong hover:underline"
+                >
+                  Open the prescription
+                </Link>
+              </dd>
+            </div>
+          )}
           {med.sourceDocumentId && (
             <div>
               <dt className="text-muted">From</dt>

@@ -12,6 +12,7 @@ import {
 } from '@pawpilot/shared';
 import { apiFetch } from '@/lib/api-client';
 import { weekdayShort } from '@/lib/format';
+import { SelectField } from '../ui/field';
 
 /** Where a piece of health information came from — shown on every item. */
 export function ProvenanceBadge({ provenance }: { provenance: Provenance }) {
@@ -324,4 +325,32 @@ export function useOccurrenceAction(onDone?: () => void) {
     busy.startsWith(`${reminderId}:${scheduledFor}:`) &&
     (!action || busy.endsWith(`:${action}`));
   return { act, isBusy, error, setError };
+}
+
+export type DocOption = { id: string; title: string; date: string | null };
+
+/** Optional link to one of the pet's documents (prescription, certificate, receipt…). */
+export function DocumentSelect({
+  label,
+  name,
+  documents,
+  defaultValue,
+}: {
+  label: string;
+  name: string;
+  documents: DocOption[];
+  defaultValue?: string | null;
+}) {
+  if (!documents.length) return null;
+  return (
+    <SelectField label={label} name={name} defaultValue={defaultValue ?? ''}>
+      <option value="">None</option>
+      {documents.map((d) => (
+        <option key={d.id} value={d.id}>
+          {d.title}
+          {d.date ? ` (${d.date})` : ''}
+        </option>
+      ))}
+    </SelectField>
+  );
 }

@@ -474,7 +474,7 @@ describe('permissions for non-owners', () => {
       viewInsurance: false,
       viewDocuments: false,
       manageDocuments: false,
-      completeTasks: false,
+      completeTasks: true, // caregivers may log care by default (can_complete_tasks defaults to true)
       delete: false,
     });
     expect(

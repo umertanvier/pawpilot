@@ -23,10 +23,12 @@ import { EmptyState } from '../ui/empty-state';
 import { SelectField, TextField } from '../ui/field';
 import { TextAreaField } from '../ui/textarea';
 import {
+  DocumentSelect,
   LeadPicker,
   RecurrencePicker,
   StatusPill,
   useOccurrenceAction,
+  type DocOption,
   type RecurrenceValue,
 } from './bits';
 
@@ -38,6 +40,7 @@ export function PreventivePanel({
   canComplete,
   timezone,
   today,
+  documents,
 }: {
   petId: string;
   petName: string;
@@ -46,6 +49,7 @@ export function PreventivePanel({
   canComplete: boolean;
   timezone: string;
   today: string;
+  documents: DocOption[];
 }) {
   const router = useRouter();
   const { act, isBusy, error } = useOccurrenceAction(() => router.refresh());
@@ -182,6 +186,14 @@ export function PreventivePanel({
                     </>
                   )}
                 </div>
+                {c.attachmentDocumentId && (
+                  <a
+                    href={`/inbox/${c.attachmentDocumentId}`}
+                    className="text-sm font-semibold text-primary-strong hover:underline"
+                  >
+                    View attachment
+                  </a>
+                )}
                 {c.history.some((h) => h.status === 'completed' || h.status === 'skipped') && (
                   <details className="text-sm">
                     <summary className="cursor-pointer font-semibold text-primary-strong">
@@ -215,6 +227,7 @@ export function PreventivePanel({
           <PreventiveForm
             petId={petId}
             today={today}
+            documents={documents}
             item={editing === 'new' ? undefined : editing}
             onSaved={() => {
               setEditing(null);
@@ -253,11 +266,13 @@ function PreventiveForm({
   petId,
   today,
   item,
+  documents,
   onSaved,
 }: {
   petId: string;
   today: string;
   item?: PreventiveDto;
+  documents: DocOption[];
   onSaved: () => void;
 }) {
   const rule = item ? parseRRule(item.rrule) : null;
@@ -302,6 +317,9 @@ function PreventiveForm({
           time: String(f.get('time') ?? '09:00'),
           leadMinutes: lead,
           notes: String(f.get('notes') ?? '').trim() || null,
+          attachmentDocumentId: documents.length
+            ? String(f.get('attachmentDocumentId') ?? '') || null
+            : (item?.attachmentDocumentId ?? null),
           active: item?.active ?? true,
         });
         if (ok) onSaved();
@@ -367,6 +385,12 @@ function PreventiveForm({
         rows={2}
         defaultValue={item?.notes ?? ''}
         error={fieldErrors.notes}
+      />
+      <DocumentSelect
+        label="Attachment (optional)"
+        name="attachmentDocumentId"
+        documents={documents}
+        defaultValue={item?.attachmentDocumentId}
       />
       <div className="flex justify-end">
         <Button type="submit" loading={pending}>

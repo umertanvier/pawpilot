@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import {
   CalendarDays,
+  CalendarPlus,
   FileText,
+  Pill,
   PawPrint,
   Plus,
   Sparkles,
@@ -99,6 +101,25 @@ export default async function DashboardPage({
             <ButtonLink href="/inbox?upload=1" size="sm" variant="secondary">
               <Upload className="size-4" aria-hidden /> Upload document
             </ButtonLink>
+          )}
+          {dash.pets.some((p) => p.permissions.editRecords) && (
+            <>
+              <ButtonLink href="/calendar?new=1" size="sm" variant="secondary">
+                <CalendarPlus className="size-4" aria-hidden /> Add appointment or reminder
+              </ButtonLink>
+              <ButtonLink
+                href={(() => {
+                  const editable = dash.pets.filter((p) => p.permissions.editRecords);
+                  return editable.length === 1
+                    ? `/pets/${editable[0]!.id}/health/medications/new`
+                    : '/health';
+                })()}
+                size="sm"
+                variant="secondary"
+              >
+                <Pill className="size-4" aria-hidden /> Add medication
+              </ButtonLink>
+            </>
           )}
           <ButtonLink href="/assistant" size="sm" variant="secondary">
             <Sparkles className="size-4" aria-hidden /> Ask the assistant

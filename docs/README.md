@@ -13,5 +13,5 @@ Read in this order:
 9. **API_SPEC.md** — every API endpoint and background job.
 10. **FEATURE_CHECKLIST.md** — every requirement with phase, traceability and status.
 
-Status: Phase 0 approved; Phase 1 (Foundation) built — see milestones/PHASE_1_REPORT.md.
-11. **milestones/PHASE_1_REPORT.md** — Phase 1 progress report.
+Status: Phases 1–4 built — see milestones/PHASE_1_REPORT.md … PHASE_4_REPORT.md.
+11. **milestones/** — one 9-point progress report per phase (Phase 1 foundation · 2 pets · 3 documents & AI · 4 health & care).

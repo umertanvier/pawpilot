@@ -144,47 +144,53 @@ Endpoints marked **[audit:action]** write an `audit_logs` entry in the same tran
 | `GET /assistant/conversations/:cid` · `DELETE` | Read / delete | own only |
 | `POST /assistant/conversations/:cid/messages` | Ask; **streams** answer (SSE). Response final event: `{answer, citations:[{type,id,title,deepLink,provenance}], uncertainty, emergency:boolean, safetyNotice?}` | quota:ai_messages; rate-limited; evidence restricted to caller's permissions |
 
-## 8. Health records & timeline (M06)
-| `GET /pets/:id/timeline?types=&from=&to=&q=&provenance=` | Unified chronological timeline (records, vaccines, meds start/stop, weights, visits, documents) | perm:view_health |
-| `POST /pets/:id/health-records` · `GET /health-records/:rid` · `PATCH` · `DELETE` | CRUD | edit_records [audit] |
-| `GET /health-records/:rid/revisions` | Edit history | |
-| `POST /pets/:id/timeline/export` | `{format:'pdf'|'csv', filters}` → 202 report job | plan:reports |
+## 8. Health records & timeline (M06) — **as built in Phase 4**
+| Method & path | Purpose | Permission |
+|---|---|---|
+| `GET /timeline?petId=&types=&provenance=&q=&from=&to=&limit=` | Unified timeline (records, vaccinations, medications, weights, attended vet visits), newest first | view_health |
+| `GET /timeline?…&format=csv\|pdf` | Same list as a download (CSV has formulas neutralized) | view_health |
+| `POST /health-records` · `GET /health-records/:id` · `PATCH` · `DELETE` | CRUD (`petId` in the body on create) | edit_records [audit] |
+| `GET /health-records/:id/revisions` | Edit history (trigger-written) | view_health |
 
-## 9. Medications & adherence (M07, M17)
+## 9. Medications & adherence (M07, M17) — as built
 | Method & path | Purpose |
 |---|---|
-| `GET /pets/:id/medications?status=` · `POST /pets/:id/medications` | List / create (dosage & frequency stored verbatim) |
-| `GET /medications/:mid` · `PATCH` · `DELETE` | Detail / edit / delete-mistake |
-| `POST /medications/:mid/discontinue` | `{reason?}` [audit] |
-| `PUT /medications/:mid/schedule` | `{timesOfDay[], rrule, timezone, startsOn, endsOn, assignedMemberIds[], leadMinutes[]}` (plan: multiple daily times → Plus) |
-| `GET /medications/upcoming?householdId=&from=&to=` | Upcoming doses (occurrences) |
-| `POST /occurrences/:oid/administration` | `{status:'given'|'skipped', administeredAt?, note?, skipReason?}` — perm:complete_tasks; Idempotency-Key [audit:medication.dose_logged] |
-| `POST /medications/:mid/logs` | Ad-hoc dose log (not tied to a reminder) |
-| `GET /medications/:mid/history` | Logs + occurrences |
-| `POST /medications/:mid/refills` · `GET` | Refill events |
-| `GET /pets/:id/adherence?from=&to=&medicationId=` | Adherence history rows: `{scheduledFor, reminderStatus, deliveryStatus, administration:{status,by,at}|null, label}` — label never says "not given" for unanswered |
-| `POST /pets/:id/adherence/export` | PDF/CSV |
+| `GET /medications?petId=&status=` · `POST /medications` | List / create. `dosageText` and `frequencyText` are required and stored verbatim. Optional `schedule {times[], recurrence, startsOn, endsOn, leadMinutes[], remind}` creates the reminder |
+| `GET /medications/:id` · `PATCH` · `DELETE` | Detail / edit (schedule included) / delete |
+| `POST /medications/:id/status` | `{status:'discontinued'\|'completed', reason?}` or `{status:'active'}` to restart [audit] |
+| `GET /medications/:id/logs?limit=` · `POST /medications/:id/logs` | Dose logs; ad-hoc log `{status:'given'\|'skipped', administeredAt?, note?, skipReason?}` (not in the future) — complete_tasks |
+| `DELETE /medication-logs/:id` | Undo a log (reopens its reminder moment) |
+| `GET /medications/:id/refills` · `POST` | Refill events `{refilledOn, quantity?, notes?, nextRefillDueOn?}` (decrements refills left) |
+| `GET /medications/:id/adherence?from=YYYY-MM-DD&to=YYYY-MM-DD[&format=csv]` | Rows `{at, scheduled, reminder, delivery, log}` for whole local days (≤ 1 year); unanswered is labeled "Not logged" |
+| `POST /occurrences/act` | `{reminderId, scheduledFor, action:'complete'\|'skip'\|'snooze'\|'reopen', snoozeMinutes?, note?}` — for doses this also writes the dose log; 409 if already logged; 404 if the moment isn't in the schedule — complete_tasks |
 
-## 10. Vaccinations & preventive care (M08)
-| `GET /pets/:id/vaccinations` · `POST` · `PATCH /vaccinations/:vid` · `DELETE` | `nextDueOn` accepted only with `nextDueProvenance` ∈ {owner_entered, document_confirmed} |
-| `GET /pets/:id/preventive-care` · `POST` · `PATCH /preventive-care/:id` · `DELETE` | Owner-chosen recurrence |
-| `POST /preventive-care/:id/complete` | Mark done (creates history + next occurrence) |
-| `GET /pets/:id/preventive-care/history` | |
+## 10. Vaccinations & preventive care (M08) — as built
+| Method & path | Purpose |
+|---|---|
+| `GET /vaccinations?petId=` · `POST` · `GET/PATCH/DELETE /vaccinations/:id` | `nextDueOn` is never computed; the database requires a provenance (owner_entered when you set it, document_confirmed via Ready to add). `remind`, `remindDaysBefore` |
+| `GET /preventive-care?petId=` · `POST` · `GET/PATCH/DELETE /preventive-care/:id` | Owner-chosen `recurrence` (or one-time), `nextDueOn`, `time`, `leadMinutes[]`, `active` (pause/resume), `attachmentDocumentId` |
+| Completion | via `POST /occurrences/act` (updates `lastCompletedOn`, history comes back in the DTO) |
+| `GET /ready-to-add?petId=` · `POST /ready-to-add/:id {fields}` · `DELETE /ready-to-add/:id` | Confirmed document details → medication / vaccination / health record, or dismiss |
 
-## 11. Appointments, calendar, reminders (M11)
-| `GET /calendar?householdId=&from=&to=&petIds=&memberIds=&types=&status=` | Unified feed (expanded recurrences in requested tz) |
-| `POST /appointments` · `GET/PATCH/DELETE /appointments/:id` · `POST /appointments/:id/cancel` · `/complete` | [audit:appointment.*] |
-| `POST /calendar-events` · `PATCH /calendar-events/:id?scope=this|following|all&occurrence=` · `DELETE ...?scope=` | Recurring edits |
-| `GET /reminders?petId=` · `POST /reminders` · `PATCH /reminders/:id` · `DELETE` | Custom reminders [audit:reminder.*] |
-| `POST /occurrences/:oid/snooze` | `{minutes}` |
-| `POST /occurrences/:oid/acknowledge` | Mark seen (distinct from administration) |
-| `POST /calendar/feeds` · `GET` · `DELETE /calendar/feeds/:id` | Private ICS subscription URL (revocable) |
-| `GET /ics/:token.ics` [token] | ICS feed (rate-limited) |
+## 11. Appointments, calendar, reminders (M11) — as built
+| Method & path | Purpose |
+|---|---|
+| `GET /calendar?from=&to=&petId=&kinds=&status=open\|done\|all` | Unified items (≤ 92 days) in the household time zone: appointments, doses, preventive, vaccination due, refills, events — each with `status`, `reminderId`, `canComplete` |
+| `GET /appointments?petId=&upcoming=` · `POST` · `GET/PATCH/DELETE /appointments/:id` | `date`+`startTime` in the household zone; `PATCH {status}` for attended/cancelled/scheduled [audit] |
+| `POST /calendar/events` · `GET/PATCH/DELETE /calendar/events/:id` · `POST /calendar/events/:id/cancel` | Custom reminders/events (pet or household). PATCH/cancel take `{scope:'this'\|'following'\|'all', occurrence}` for repeating events |
+| Snooze / acknowledge | via `POST /occurrences/act` (`snooze`, `reopen`) |
+| `GET /calendar/feeds` · `POST {householdId}` · `DELETE /calendar/feeds/:id` | Private ICS link (URL returned once; hash stored) |
+| `GET /calendar/feed/:token` [no auth, rate-limited] | `text/calendar`, 2 weeks back / 11 weeks ahead, only what the owner may see |
 
-## 12. Notifications (M25)
-| `GET /notifications?unread=&category=&cursor=` · `POST /notifications/read` (`{ids}|{all:true}`) · `POST /notifications/:id/archive` |
-| `GET /notification-preferences` · `PUT /notification-preferences` | channels per category, quiet hours, timezone, defaults |
-| `POST /push-tokens` · `DELETE /push-tokens/:id` | Register/unregister device |
+## 12. Notifications (M25) — as built
+| Method & path | Purpose |
+|---|---|
+| `GET /notifications?filter=all\|unread\|archived&before=&limit=` | Page `{items, unread, nextBefore}`; items carry the reminder moment so they can be acted on |
+| `GET /notifications/unread` | `{unread}` for the bell |
+| `POST /notifications/mark` | `{ids}` or `{all:true}` + `action: read\|unread\|archive\|unarchive` |
+| `GET /notifications/preferences` · `PATCH` | Channels per category, quiet hours (both or neither), bypass list, follow-up delay; account alerts can't be fully off |
+| `GET /push-tokens` · `POST {token, platform, deviceName?, appVersion?}` · `DELETE {id}\|{token}` | Phones; a token moves to whoever signs in on it |
+| `POST /api/internal/jobs` [CRON_SECRET] | Runs the notification cycle (materialize → dispatch → unanswered → send → receipts) and then document jobs |
 
 ## 13. Tasks, sitter mode, handover (M09, M10, M16, M18)
 | Method & path | Purpose |

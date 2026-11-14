@@ -20,7 +20,7 @@ import { Dialog } from '../ui/dialog';
 import { EmptyState } from '../ui/empty-state';
 import { CheckboxField, SelectField, TextField } from '../ui/field';
 import { TextAreaField } from '../ui/textarea';
-import { ProvenanceBadge, StatusPill } from './bits';
+import { DocumentSelect, ProvenanceBadge, StatusPill, type DocOption } from './bits';
 
 export function VaccinationsPanel({
   petId,
@@ -28,6 +28,7 @@ export function VaccinationsPanel({
   species,
   items,
   contacts,
+  documents,
   canEdit,
   today,
 }: {
@@ -36,6 +37,7 @@ export function VaccinationsPanel({
   species: 'dog' | 'cat';
   items: VaccinationDto[];
   contacts: ContactDto[];
+  documents: DocOption[];
   canEdit: boolean;
   today: string;
 }) {
@@ -152,6 +154,7 @@ export function VaccinationsPanel({
             petId={petId}
             species={species}
             contacts={contacts}
+            documents={documents}
             today={today}
             vac={editing === 'new' ? undefined : editing}
             onSaved={() => {
@@ -190,6 +193,7 @@ function VaccinationForm({
   petId,
   species,
   contacts,
+  documents,
   today,
   vac,
   onSaved,
@@ -197,6 +201,7 @@ function VaccinationForm({
   petId: string;
   species: 'dog' | 'cat';
   contacts: ContactDto[];
+  documents: DocOption[];
   today: string;
   vac?: VaccinationDto;
   onSaved: () => void;
@@ -229,6 +234,9 @@ function VaccinationForm({
           clinicContactId: str('clinicContactId'),
           lotNumber: str('lotNumber'),
           notes: str('notes'),
+          sourceDocumentId: documents.length
+            ? str('sourceDocumentId')
+            : (vac?.sourceDocumentId ?? null),
           remind,
           remindDaysBefore: Number(f.get('remindDaysBefore') ?? 14),
         });
@@ -293,6 +301,12 @@ function VaccinationForm({
         rows={2}
         defaultValue={vac?.notes ?? ''}
         error={fieldErrors.notes}
+      />
+      <DocumentSelect
+        label="Certificate or record (optional)"
+        name="sourceDocumentId"
+        documents={documents}
+        defaultValue={vac?.sourceDocumentId}
       />
       <CheckboxField
         label="Remind me before the next due date"

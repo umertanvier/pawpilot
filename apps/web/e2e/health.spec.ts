@@ -210,7 +210,13 @@ test.describe('health and care', () => {
 
     // Month view shows both; edit only tomorrow's ear drops.
     await page.goto(`/calendar?date=${now.date}`);
-    await expect(page.getByRole('button', { name: /Annual exam/ }).first()).toBeVisible();
+    // Desktop shows titles in each day cell; phones show one dot per item and a tap opens the day.
+    if (info.project.name === 'mobile') {
+      await expect(page.getByRole('button', { name: /^Open / }).first()).toBeVisible();
+      await expect(page.getByRole('button', { name: /: [12] items?$/ }).first()).toBeVisible();
+    } else {
+      await expect(page.getByRole('button', { name: /Annual exam/ }).first()).toBeVisible();
+    }
     await shot(page, 'calendar-month', info.project.name);
     const tomorrow = addDays(now.date, 1);
     await page.goto(`/calendar?view=day&date=${tomorrow}`);

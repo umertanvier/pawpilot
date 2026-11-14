@@ -21,6 +21,7 @@ import { dateTimeIn } from '@/lib/format';
 import { householdTimezone } from '@/server/services/calendar';
 import { listPreventive, listVaccinations } from '@/server/services/care';
 import { listContacts } from '@/server/services/contacts';
+import { listDocuments } from '@/server/services/documents';
 import { timeline } from '@/server/services/health';
 import { listReadyToAdd } from '@/server/services/imports';
 import { listMedications } from '@/server/services/medications';
@@ -65,9 +66,12 @@ export default async function HealthPage({
   }
 
   const ready = pet.permissions.editRecords ? await listReadyToAdd(auth, pet.id) : [];
-  const contacts =
-    pet.permissions.editRecords && (tab === 'vaccinations' || tab === 'medications')
-      ? await listContacts(auth)
+  const contacts = pet.permissions.editRecords && tab !== 'ready' ? await listContacts(auth) : [];
+  const documents =
+    pet.permissions.editRecords && pet.permissions.viewDocuments && tab !== 'ready'
+      ? (
+          await listDocuments(auth, { petId: pet.id, sort: 'document_date', page: 1, pageSize: 50 })
+        ).data.map((d) => ({ id: d.id, title: d.title, date: d.documentDate }))
       : [];
 
   let body: React.ReactNode = null;
@@ -89,6 +93,8 @@ export default async function HealthPage({
         entries={entries}
         canEdit={pet.permissions.editRecords}
         today={today}
+        contacts={contacts}
+        documents={documents}
         filters={{ type: sp.type, src: sp.src, q: sp.q, from: sp.from, to: sp.to }}
       />
     );
@@ -113,6 +119,7 @@ export default async function HealthPage({
         species={pet.species}
         items={items}
         contacts={contacts}
+        documents={documents}
         canEdit={pet.permissions.editRecords}
         today={today}
       />
@@ -128,6 +135,7 @@ export default async function HealthPage({
         canComplete={pet.permissions.completeTasks}
         timezone={hh.timezone}
         today={today}
+        documents={documents}
       />
     );
   } else {
