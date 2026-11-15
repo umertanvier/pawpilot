@@ -9,8 +9,10 @@ import {
   Sparkles,
   Stethoscope,
   Upload,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import {
   DOCUMENT_TYPE_LABEL,
   PLANS,
@@ -35,6 +37,8 @@ import { ButtonLink } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getDashboard } from '@/server/services/dashboard';
+import { PendingInvitations } from '@/components/family/pending-invitations';
+import { myPendingInvitations } from '@/server/services/members';
 import { requirePageUser } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Dashboard' };
@@ -57,8 +61,11 @@ export default async function DashboardPage({
 }) {
   const { auth, me } = await requirePageUser();
   const { notice } = await searchParams;
-  const dash = await getDashboard(auth);
-  const household = dash.household!;
+  if (me.households[0]?.role === 'sitter') redirect('/sitter');
+  const [dash, invitations] = await Promise.all([getDashboard(auth), myPendingInvitations(auth)]);
+  // The layout redirects too, but pages render in parallel with it.
+  if (!dash.household) redirect('/welcome');
+  const household = dash.household;
   const plan = PLANS[household.plan];
   const name = me.displayName || me.fullName.split(' ')[0] || 'there';
   const today = todayIn(me.timezone);
@@ -127,9 +134,14 @@ export default async function DashboardPage({
           <ButtonLink href="/contacts" size="sm" variant="secondary">
             <Stethoscope className="size-4" aria-hidden /> Vets and contacts
           </ButtonLink>
+          <ButtonLink href="/family" size="sm" variant="secondary">
+            <Users className="size-4" aria-hidden /> Family &amp; caregivers
+          </ButtonLink>
         </nav>
       </header>
       {notice === 'password_updated' && <Alert tone="success">Your password was updated.</Alert>}
+      {notice === 'joined' && <Alert tone="success">You’ve joined {household.name}. Welcome aboard.</Alert>}
+      <PendingInvitations invitations={invitations} />
 
       <OnboardingCard state={me.onboarding} />
       {dash.documentsToReview > 0 && (

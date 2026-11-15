@@ -10,6 +10,7 @@ import {
   PawPrint,
   Settings,
   Sparkles,
+  Users,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -21,15 +22,22 @@ import { NotificationBell } from '../notifications/notification-center';
 
 /**
  * Navigation shows only modules that are actually built. Later phases add:
- * Family & Caregivers, Pet Wallet, Vet Bill Rescue, Reports.
+ * Pet Wallet, Vet Bill Rescue, Reports.
  */
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', Icon: Home },
   { href: '/pets', label: 'My Pets', Icon: PawPrint },
   { href: '/health', label: 'Health', Icon: HeartPulse },
   { href: '/calendar', label: 'Calendar', Icon: CalendarDays },
+  { href: '/family', label: 'Family & Caregivers', Icon: Users },
   { href: '/inbox', label: 'Care Inbox', Icon: Inbox },
   { href: '/assistant', label: 'Assistant', Icon: Sparkles },
+  { href: '/settings', label: 'Settings', Icon: Settings },
+];
+/** A pet sitter sees one focused screen plus their own account settings. */
+const SITTER_NAV = [
+  { href: '/sitter', label: 'Sitter Mode', Icon: PawPrint },
+  { href: '/calendar', label: 'Calendar', Icon: CalendarDays },
   { href: '/settings', label: 'Settings', Icon: Settings },
 ];
 
@@ -37,10 +45,12 @@ export function AppShell({
   children,
   userName,
   householdName,
+  sitter = false,
 }: {
   children: React.ReactNode;
   userName: string;
   householdName: string;
+  sitter?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -56,7 +66,7 @@ export function AppShell({
 
   const nav = (
     <nav aria-label="App" className="flex flex-1 flex-col gap-1">
-      {NAV.map(({ href, label, Icon }) => {
+      {(sitter ? SITTER_NAV : NAV).map(({ href, label, Icon }) => {
         const active =
           href === '/health'
             ? pathname === '/health' || /^\/pets\/[^/]+\/health/.test(pathname)
@@ -107,14 +117,14 @@ export function AppShell({
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
       <aside className="hidden flex-col gap-8 bg-surface-muted/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start">
         <div className="flex items-center justify-between px-2">
-          <Logo href="/dashboard" />
+          <Logo href={sitter ? '/sitter' : '/dashboard'} />
           <NotificationBell />
         </div>
         {nav}
       </aside>
 
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">
-        <Logo href="/dashboard" />
+        <Logo href={sitter ? '/sitter' : '/dashboard'} />
         <div className="flex items-center gap-1">
           <NotificationBell onNavigate={() => setOpen(false)} />
           <button

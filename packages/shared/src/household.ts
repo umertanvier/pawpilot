@@ -26,6 +26,23 @@ export const ROLE_DESCRIPTION: Record<HouseholdRole, string> = {
   sitter: 'Temporary access to selected pets and instructions, only between the dates you set.',
 };
 
+/** Plain-English names for each per-pet permission, in the order the editor shows them. */
+export const PERMISSION_LABEL: Record<(typeof PET_PERMISSIONS)[number], string> = {
+  view: 'See this pet',
+  view_health: 'See health details',
+  complete_tasks: 'Log doses and mark tasks done',
+  edit_records: 'Add and edit records',
+  view_documents: 'See documents',
+  manage_documents: 'Upload and manage documents',
+  view_expenses: 'See expenses',
+  manage_expenses: 'Add and edit expenses',
+  view_insurance: 'See insurance details',
+  manage_sharing: 'Share records with vets',
+  invite: 'Invite other people',
+};
+/** The permissions that mean something today (expenses, insurance and sharing arrive in later phases). */
+export const EDITABLE_PERMISSIONS = ['view', 'view_health', 'complete_tasks', 'edit_records', 'view_documents', 'manage_documents', 'invite'] as const;
+
 export const permissionFlagsSchema = z.object(
   Object.fromEntries(PET_PERMISSIONS.map((p) => [p, z.boolean()])) as Record<(typeof PET_PERMISSIONS)[number], z.ZodBoolean>,
 ).partial();

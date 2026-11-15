@@ -14,7 +14,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const household = me.households[0];
   if (!household) redirect('/welcome');
   return (
-    <AppShell userName={me.displayName || me.fullName || me.email} householdName={household.name}>
+    <AppShell
+      userName={me.displayName || me.fullName || me.email}
+      householdName={household.name}
+      sitter={household.role === 'sitter'}
+    >
       {me.deletionScheduledAt && <DeletionBanner purgeAt={me.deletionScheduledAt} />}
       {children}
     </AppShell>

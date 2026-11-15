@@ -238,6 +238,17 @@ create table public.task_completions (
 );
 create unique index task_completions_occurrence_idx on public.task_completions (occurrence_id) where occurrence_id is not null;
 create index task_completions_task_idx on public.task_completions (care_task_id, completed_at desc);
+-- A sitter whose window hasn't opened (or has closed) can still read the household's name and
+-- time zone, so the app can say "your access opens on …" instead of asking them to set up a
+-- household of their own. Pets, records and everything else stay behind the window check.
+create policy "households: sitters read basics outside their window"
+  on public.households for select to authenticated
+  using (exists (
+    select 1 from public.household_members m
+     where m.household_id = households.id and m.user_id = (select auth.uid())
+       and m.status = 'active' and m.role = 'sitter'
+  ));
+
 -- Audit entries for care tasks keep the task title; completions resolve their pet and status
 -- so the activity feed can say "completed a task for Biscuit" even after the task is gone.
 create or replace function public.pp_audit_row_change()

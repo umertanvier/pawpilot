@@ -15,7 +15,7 @@ import { Button } from '../ui/button';
 import { CheckboxField, TextField } from '../ui/field';
 import { OAuthButtons } from './oauth-buttons';
 
-export function SignUpForm() {
+export function SignUpForm({ next = '/welcome' }: { next?: string }) {
   const router = useRouter();
   const [pw, setPw] = useState('');
   const strength = passwordStrength(pw);
@@ -25,7 +25,7 @@ export function SignUpForm() {
 
   return (
     <div className="flex flex-col gap-5">
-      <OAuthButtons next="/welcome" />
+      <OAuthButtons next={next} />
       <form
         noValidate
         className="flex flex-col gap-5"
@@ -103,7 +103,7 @@ export function SignUpForm() {
       </form>
       <p className="text-center text-[15px] text-muted">
         Already have an account?{' '}
-        <Link href="/sign-in" className="font-semibold text-primary-strong hover:underline">
+        <Link href={next === '/welcome' ? '/sign-in' : `/sign-in?next=${encodeURIComponent(next)}`} className="font-semibold text-primary-strong hover:underline">
           Sign in
         </Link>
       </p>

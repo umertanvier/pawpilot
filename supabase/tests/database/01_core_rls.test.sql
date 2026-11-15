@@ -187,7 +187,9 @@ select ok(not public.pp_has_pet_perm((select v from ids where k='rex'), 'view_do
 select ok(not public.pp_has_pet_perm((select v from ids where k='luna'), 'view'), 'sitter cannot see pets outside her assignment');
 select tests.login_as((select v from ids where k='sid'));
 select is((select count(*)::int from public.pets), 0, 'sitter whose access EXPIRED sees nothing');
-select is((select count(*)::int from public.households), 0, 'expired sitter cannot even see the household');
+-- Phase 5 (D-064): a sitter outside their window may still read the household's name and time zone
+-- (so the app can say "your access opens on …"); pets and records stay hidden.
+select is((select count(*)::int from public.households), 1, 'expired sitter still sees the household name only');
 select tests.login_as((select v from ids where k='fay'));
 select is((select count(*)::int from public.pets), 0, 'sitter whose window has NOT STARTED sees nothing');
 

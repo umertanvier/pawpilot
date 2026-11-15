@@ -2,14 +2,17 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Logo } from '@/components/logo';
 import { CreateHouseholdForm } from '@/components/app/create-household-form';
+import { PendingInvitations } from '@/components/family/pending-invitations';
+import { myPendingInvitations } from '@/server/services/members';
 import { requirePageUser } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Welcome', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function WelcomePage() {
-  const { me } = await requirePageUser();
+  const { auth, me } = await requirePageUser();
   if (me.households.length) redirect('/dashboard');
+  const invitations = await myPendingInvitations(auth);
   const first = (me.fullName || '').split(' ')[0];
   return (
     <div className="flex min-h-dvh flex-col">
@@ -21,8 +24,14 @@ export default async function WelcomePage() {
           Step 1 of 6 · Your account is ready
         </p>
         <h1 className="mt-2 text-[32px] font-extrabold leading-tight tracking-tight text-ink">
-          {first ? `Welcome, ${first}.` : 'Welcome.'} Let’s set up your household.
+          {first ? `Welcome, ${first}.` : 'Welcome.'} {invitations.length ? 'You’re invited.' : 'Let’s set up your household.'}
         </h1>
+        {invitations.length > 0 && (
+          <div className="mt-6">
+            <PendingInvitations invitations={invitations} standalone />
+            <p className="mt-6 text-[15px] text-muted">Or, if you’d rather run your own household:</p>
+          </div>
+        )}
         <p className="mt-3 text-[17px] leading-7 text-muted">
           A household is the private space where your pets, records and the people who help care for
           them live. Only people you invite can see inside.
