@@ -354,6 +354,7 @@ export const CALENDAR_ITEM_KINDS = [
   'preventive',
   'event',
   'refill',
+  'task',
 ] as const;
 export type CalendarItemKind = (typeof CALENDAR_ITEM_KINDS)[number];
 export const CALENDAR_ITEM_LABEL: Record<CalendarItemKind, string> = {
@@ -363,6 +364,7 @@ export const CALENDAR_ITEM_LABEL: Record<CalendarItemKind, string> = {
   preventive: 'Preventive care',
   event: 'Events & reminders',
   refill: 'Refills',
+  task: 'Care tasks',
 };
 export const calendarQuerySchema = z.object({
   from: z.iso.datetime({ offset: true }),

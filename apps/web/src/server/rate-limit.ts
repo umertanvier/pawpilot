@@ -22,6 +22,8 @@ export const LIMITS = {
   uploadChunk: { limit: 1200, windowSec: 3600 },
   aiRead: { limit: 30, windowSec: 3600 },
   assistant: { limit: 20, windowSec: 600 },
+  invite: { limit: 20, windowSec: 3600 },
+  share: { limit: 60, windowSec: 3600 },
   general: { limit: 300, windowSec: 60 },
 } as const;
 

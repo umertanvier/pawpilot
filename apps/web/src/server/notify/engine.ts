@@ -42,13 +42,12 @@ type Prefs = {
   missed_followup_minutes: number;
 };
 
-type Recipient = { user_id: string; email: string; timezone: string; prefs: Prefs };
+type Recipient = { user_id: string; email: string; timezone: string; role: string; prefs: Prefs };
 
 const PERM_FOR: Partial<Record<NotificationCategory, 'view' | 'view_health'>> = {
   medication: 'view_health',
   vaccination: 'view_health',
   preventive_care: 'view_health',
-  missed_task: 'view_health',
 };
 
 function parseArray<T extends string>(raw: unknown): T[] {
@@ -88,7 +87,7 @@ async function recipientsFor(
   const rows = await tx<
     (Recipient & { prefs: unknown; has_prefs: boolean } & Record<string, unknown>)[]
   >`
-    select m.user_id, pr.email::text as email, pr.timezone,
+    select m.user_id, m.role::text as role, pr.email::text as email, pr.timezone,
            unp.user_id is not null as has_prefs, unp.channels, unp.quiet_hours_start::text as quiet_hours_start,
            unp.quiet_hours_end::text as quiet_hours_end, unp.quiet_hours_bypass, unp.missed_followup_minutes
       from public.household_members m
@@ -101,6 +100,7 @@ async function recipientsFor(
     user_id: r.user_id,
     email: r.email,
     timezone: r.timezone,
+    role: r.role,
     prefs: normalizePrefs(r.has_prefs ? (r as unknown as Prefs) : undefined),
   }));
 }
@@ -109,12 +109,13 @@ async function recipientById(tx: Tx, userId: string): Promise<Recipient | null> 
   const [r] = await tx<
     (Record<string, unknown> & {
       user_id: string;
+      role: string;
       email: string;
       timezone: string;
       has_prefs: boolean;
     })[]
   >`
-    select pr.id as user_id, pr.email::text as email, pr.timezone, unp.user_id is not null as has_prefs,
+    select pr.id as user_id, 'owner'::text as role, pr.email::text as email, pr.timezone, unp.user_id is not null as has_prefs,
            unp.channels, unp.quiet_hours_start::text as quiet_hours_start, unp.quiet_hours_end::text as quiet_hours_end,
            unp.quiet_hours_bypass, unp.missed_followup_minutes
       from public.profiles pr
@@ -125,6 +126,7 @@ async function recipientById(tx: Tx, userId: string): Promise<Recipient | null> 
     user_id: r.user_id,
     email: r.email,
     timezone: r.timezone,
+    role: r.role,
     prefs: normalizePrefs(r.has_prefs ? (r as unknown as Prefs) : undefined),
   };
 }
@@ -248,6 +250,8 @@ function deepLinkFor(
       return r.pet_id ? `/pets/${r.pet_id}/health?tab=vaccinations` : '/calendar';
     case 'preventive_care':
       return r.pet_id ? `/pets/${r.pet_id}/health?tab=preventive` : '/calendar';
+    case 'care_task':
+      return r.source_id ? `/family/tasks?task=${r.source_id}` : '/family/tasks';
     default:
       return `/calendar?date=${localParts(at, r.timezone).date}`;
   }
@@ -270,6 +274,11 @@ export function composeMessage(
     ? dayWords(localParts(at, r.timezone).date, ref, r.timezone)
     : whenWords(at, ref, r.timezone);
   if (stage.kind === 'followup') {
+    if (r.source_type === 'care_task')
+      return {
+        title: 'Nobody has marked this task done yet',
+        body: `${r.title} was due ${whenWords(at, ref, r.timezone)}. If it’s done, mark it so everyone knows.`,
+      };
     return {
       title: 'Nobody has logged this dose yet',
       body: `${r.title} was due ${whenWords(at, ref, r.timezone)}. If it was given, log it so everyone in your household knows.`,
@@ -292,6 +301,10 @@ export function composeMessage(
       return { title: r.title, body: body || `Due ${when}.` };
     case 'preventive_care':
       return { title: r.title, body: [`Due ${when}.`, body].filter(Boolean).join(' ') };
+    case 'care_task':
+      return upcoming
+        ? { title: `Coming up: ${r.title}`, body: [`Due ${when}.`, body].filter(Boolean).join(' ') }
+        : { title: r.title, body: body || 'Mark it done once it’s finished.' };
     case 'appointment':
     case 'calendar_event':
     default: {
@@ -412,11 +425,12 @@ export async function detectUnanswered(): Promise<{ marked: number; followups: n
     (tx) => tx`
       update public.reminder_occurrences o set status = 'unanswered', unanswered_at = ${t}
         from public.reminders r
-       where r.id = o.reminder_id and r.source_type = 'medication_schedule'
+       where r.id = o.reminder_id and r.source_type in ('medication_schedule', 'care_task')
          and o.status in ('scheduled', 'notified')
          and (o.snoozed_until is null or o.snoozed_until <= ${new Date(t.getTime() - UNANSWERED_AFTER_MIN * MIN)})
          and o.scheduled_for <= ${new Date(t.getTime() - UNANSWERED_AFTER_MIN * MIN)}
-         and not exists (select 1 from public.medication_logs ml where ml.occurrence_id = o.id)`,
+         and not exists (select 1 from public.medication_logs ml where ml.occurrence_id = o.id)
+         and not exists (select 1 from public.task_completions tc where tc.occurrence_id = o.id)`,
   );
   // Follow-ups: only for doses people were actually reminded about, within the last day.
   const rows = await withService(
@@ -424,11 +438,12 @@ export async function detectUnanswered(): Promise<{ marked: number; followups: n
       select r.*, o.id as occ_id, o.scheduled_for, o.status::text as occ_status, o.snoozed_until, o.snooze_count,
              o.notified_at, o.created_at as occ_created_at
         from public.reminder_occurrences o
-        join public.reminders r on r.id = o.reminder_id and r.active and r.source_type = 'medication_schedule'
+        join public.reminders r on r.id = o.reminder_id and r.active and r.source_type in ('medication_schedule', 'care_task')
        where o.status in ('notified', 'unanswered')
          and o.notified_at is not null
          and o.scheduled_for between ${new Date(t.getTime() - 24 * HOUR)} and ${new Date(t.getTime() - 15 * MIN)}
          and not exists (select 1 from public.medication_logs ml where ml.occurrence_id = o.id)
+         and not exists (select 1 from public.task_completions tc where tc.occurrence_id = o.id)
        limit 500`,
   );
   let followups = 0;
@@ -436,13 +451,15 @@ export async function detectUnanswered(): Promise<{ marked: number; followups: n
     const at = new Date(o.scheduled_for);
     if (new Date(o.occ_created_at).getTime() > at.getTime()) continue;
     await withService(async (tx) => {
-      const everyone = await recipientsFor(
-        tx,
-        o.household_id,
-        o.pet_id,
-        'medication',
-        parseArray<string>(o.recipients),
-      );
+      const isTask = o.source_type === 'care_task';
+      const assigned = parseArray<string>(o.recipients);
+      // Doses: the people who were reminded. Tasks: the assignees plus the owner/family, so a
+      // missed task reaches someone who can step in.
+      const everyone = isTask
+        ? (await recipientsFor(tx, o.household_id, o.pet_id, 'missed_task')).filter(
+            (w) => !assigned.length || assigned.includes(w.user_id) || w.role === 'owner' || w.role === 'family',
+          )
+        : await recipientsFor(tx, o.household_id, o.pet_id, 'medication', assigned);
       const due = everyone.filter(
         (w) => at.getTime() + w.prefs.missed_followup_minutes * MIN <= t.getTime(),
       );
@@ -450,7 +467,7 @@ export async function detectUnanswered(): Promise<{ marked: number; followups: n
       const msg = composeMessage(o, at, { kind: 'followup' }, t);
       followups += await createNotifications(tx, due, {
         householdId: o.household_id,
-        category: 'medication',
+        category: isTask ? 'missed_task' : 'medication',
         title: msg.title,
         body: msg.body,
         deepLink: deepLinkFor(o, at),

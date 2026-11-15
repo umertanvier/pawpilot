@@ -408,6 +408,7 @@ export async function getCalendar(
       calendar_event: 'event',
       refill: 'refill',
       vaccination_due: 'vaccination',
+      care_task: 'task',
     };
     const sources = Object.entries(kinds)
       .filter(([, k]) => want(k))
@@ -430,6 +431,11 @@ export async function getCalendar(
                  when 'calendar_event' then (select jsonb_build_object('status', e.status, 'allDay', e.local_time is null, 'duration', e.duration_minutes, 'description', e.description, 'title', e.title) from public.calendar_events e where e.id = r.source_id)
                  when 'preventive_care' then (select jsonb_build_object('product', c.product_name, 'active', c.active, 'title', c.title) from public.preventive_care c where c.id = r.source_id)
                  when 'vaccination_due' then (select jsonb_build_object('title', v.vaccine_name || ' due') from public.vaccinations v where v.id = r.source_id)
+                 when 'care_task' then (select jsonb_build_object('title', ct.title, 'active', ct.active, 'allDay', ct.local_time is null, 'description', ct.instructions,
+                                          'assignees', (select string_agg(coalesce(nullif(mp.display_name, ''), mp.full_name), ', ')
+                                                          from public.task_assignments ta join public.household_members hm on hm.id = ta.member_id
+                                                          left join public.member_profiles mp on mp.id = hm.user_id where ta.care_task_id = ct.id))
+                                         from public.care_tasks ct where ct.id = r.source_id)
                end as extra
           from public.reminders r left join public.pets p on p.id = r.pet_id
          where r.source_type = any(${sources}) ${petFilter('r.pet_id')}`;
@@ -457,7 +463,9 @@ export async function getCalendar(
           r.active ? to : new Date(Math.min(to.getTime(), t.getTime())),
         );
         const allDay =
-          kind === 'event' ? Boolean(r.extra?.allDay) : kind === 'vaccination' || kind === 'refill';
+          kind === 'event' || kind === 'task'
+            ? Boolean(r.extra?.allDay)
+            : kind === 'vaccination' || kind === 'refill';
         for (const at of moments) {
           const o = occMap.get(`${r.id}:${at.toISOString()}`);
           if (!r.active && !o) continue;
@@ -467,7 +475,7 @@ export async function getCalendar(
           const overdue =
             open &&
             at < t &&
-            (kind === 'preventive' || kind === 'vaccination' || kind === 'refill');
+            (kind === 'preventive' || kind === 'vaccination' || kind === 'refill' || kind === 'task');
           let status: CalendarItemDto['status'] =
             o?.status ??
             (at < t ? (kind === 'medication' ? 'unanswered' : 'scheduled') : 'scheduled');
@@ -487,7 +495,9 @@ export async function getCalendar(
                 ? ((r.extra?.dose as string) ?? r.body)
                 : kind === 'preventive'
                   ? ((r.extra?.product as string) ?? null)
-                  : r.body,
+                  : kind === 'task'
+                    ? ((r.extra?.assignees as string) ?? null)
+                    : r.body,
             start: at.toISOString(),
             end: duration ? new Date(at.getTime() + duration * 60_000).toISOString() : null,
             allDay,

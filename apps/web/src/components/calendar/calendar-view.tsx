@@ -47,6 +47,7 @@ export const KIND_STYLE: Record<CalendarItemKind, { dot: string; chip: string }>
   vaccination: { dot: 'bg-[#c4693a]', chip: 'bg-peach' },
   refill: { dot: 'bg-[#a3782b]', chip: 'bg-peach' },
   event: { dot: 'bg-[#5d6b63]', chip: 'bg-surface-muted' },
+  task: { dot: 'bg-[#b8563d]', chip: 'bg-peach' },
 };
 
 function rangeFor(view: View, date: string): { start: string; days: number } {

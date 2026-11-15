@@ -137,6 +137,8 @@ async function addMember(
   },
 ) {
   const user = await createUser(uniqueEmail(role));
+  // Extra members need the Family plan (Phase 5 enforces the member limit in the database).
+  await db()`update public.subscriptions set plan_code = 'family' where household_id = ${householdId}`;
   const [m] = await db()<{ id: string }[]>`
     insert into public.household_members (household_id, user_id, role) values (${householdId}, ${user}, ${role}) returning id`;
   await db()`insert into public.pet_permissions (household_id, pet_id, member_id, can_view, can_view_health, can_complete_tasks, can_edit_records)

@@ -10,3 +10,4 @@ export * from './documents';
 export * from './ai-safety';
 export * from './schedule';
 export * from './health';
+export * from './household';

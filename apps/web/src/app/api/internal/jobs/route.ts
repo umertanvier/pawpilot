@@ -4,6 +4,7 @@ import { apiRoute } from '@/server/api';
 import { env } from '@/server/env';
 import { runJobs, sweepExpiredUploads } from '@/server/jobs/runner';
 import { runNotificationCycle } from '@/server/notify/engine';
+import { processSitterWindows } from '@/server/services/sitter';
 
 export const maxDuration = 60;
 
@@ -25,8 +26,9 @@ async function run(req: Request) {
   const expiredUploads = await sweepExpiredUploads();
   // Reminders first: they are time-sensitive, document reading is not.
   const notifications = await runNotificationCycle();
+  const sitters = await processSitterWindows();
   const processed = await runJobs({ timeBudgetMs: 40_000, worker: 'cron' });
-  return { processed, expiredUploads, notifications };
+  return { processed, expiredUploads, notifications, sitters };
 }
 
 export const GET = apiRoute({ auth: 'none' }, async ({ req }) => run(req));

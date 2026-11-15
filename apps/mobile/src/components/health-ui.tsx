@@ -24,6 +24,7 @@ export function kindColor(c: Colors, kind: CalendarItemKind): { dot: string; til
     vaccination: { dot: '#c4693a', tile: c.tilePeach },
     refill: { dot: '#a3782b', tile: c.tilePeach },
     event: { dot: '#5d6b63', tile: c.surfaceMuted },
+    task: { dot: '#b8563d', tile: c.tilePeach },
   }[kind];
 }
 

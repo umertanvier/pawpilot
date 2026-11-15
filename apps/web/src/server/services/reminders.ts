@@ -23,7 +23,8 @@ export type ReminderSource =
   | 'calendar_event'
   | 'vaccination_due'
   | 'refill'
-  | 'custom';
+  | 'custom'
+  | 'care_task';
 
 export interface ReminderSpec {
   householdId: string;
@@ -42,6 +43,8 @@ export interface ReminderSpec {
   leadMinutes: number[];
   active?: boolean;
   exdates?: string[];
+  /** Only these people are reminded (empty = everyone who can see the pet). */
+  recipients?: string[];
 }
 
 export type ReminderRow = {
@@ -106,6 +109,7 @@ export async function saveReminder(tx: Tx, id: string | null, s: ReminderSpec): 
     lead_minutes: s.leadMinutes.length ? s.leadMinutes : [0],
     exdates: s.exdates ?? [],
     active: s.active ?? true,
+    recipients: s.recipients ?? [],
   };
   if (id) {
     const { household_id: _h, ...rest } = cols;
@@ -274,6 +278,31 @@ export async function actOnOccurrence(
     }).catch((e) => {
       if ((e as { code?: string }).code === '23505')
         throw new AppError('CONFLICT', 'This dose was already logged.');
+      throw e;
+    });
+  }
+
+  if (
+    r.source_type === 'care_task' &&
+    (input.action === 'complete' || input.action === 'skip' || input.action === 'reopen')
+  ) {
+    await withUser(ctx, async (tx) => {
+      const [task] = await tx<{ id: string; household_id: string; requires_photo_proof: boolean }[]>`
+        select id, household_id, requires_photo_proof from public.care_tasks where id = ${r.source_id}`;
+      if (!task) throw new AppError('NOT_FOUND', 'That task no longer exists.');
+      if (input.action === 'reopen') {
+        const del = await tx`delete from public.task_completions where occurrence_id = ${occ.id} returning id`;
+        if (!del.length)
+          throw new AppError('FORBIDDEN', 'Only the person who completed this, or a family member, can undo it.');
+      } else {
+        await tx`
+          insert into public.task_completions (household_id, care_task_id, occurrence_id, status, completed_at, note, completed_by)
+          values (${task.household_id}, ${task.id}, ${occ.id}, ${input.action === 'complete' ? 'completed' : 'skipped'},
+                  ${t}, ${input.note ?? null}, ${ctx.userId})`;
+      }
+    }).catch((e) => {
+      if ((e as { code?: string }).code === '23505')
+        throw new AppError('CONFLICT', 'This task was already marked.');
       throw e;
     });
   }

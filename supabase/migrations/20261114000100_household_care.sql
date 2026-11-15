@@ -238,6 +238,74 @@ create table public.task_completions (
 );
 create unique index task_completions_occurrence_idx on public.task_completions (occurrence_id) where occurrence_id is not null;
 create index task_completions_task_idx on public.task_completions (care_task_id, completed_at desc);
+-- Audit entries for care tasks keep the task title; completions resolve their pet and status
+-- so the activity feed can say "completed a task for Biscuit" even after the task is gone.
+create or replace function public.pp_audit_row_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_entity text := tg_argv[0];
+  v_changed text[];
+  v_row jsonb;
+  v_household uuid;
+  v_pet uuid;
+  v_details jsonb := '{}'::jsonb;
+begin
+  v_row := to_jsonb(coalesce(new, old));
+  v_household := (v_row ->> 'household_id')::uuid;
+  v_pet := case
+             when tg_table_name = 'pets' then (v_row ->> 'id')::uuid
+             else nullif(v_row ->> 'pet_id', '')::uuid
+           end;
+
+  if tg_op = 'UPDATE' then
+    select array_agg(key order by key) into v_changed
+    from jsonb_each(to_jsonb(new)) n
+    where key not in ('updated_at', 'updated_by')
+      and n.value is distinct from (to_jsonb(old) -> key);
+    if v_changed is null then
+      return new;
+    end if;
+    v_details := jsonb_build_object('changed_fields', to_jsonb(v_changed));
+  end if;
+
+  if tg_table_name = 'pets' then
+    v_details := v_details || jsonb_build_object('pet_name', v_row ->> 'name');
+  end if;
+  if tg_table_name = 'pet_documents' or tg_table_name = 'care_tasks' or tg_table_name = 'care_handover_reports' then
+    v_details := v_details || jsonb_build_object('title', v_row ->> 'title');
+  end if;
+  if tg_table_name = 'task_completions' then
+    select t.pet_id, v_details || jsonb_build_object('title', t.title, 'status', v_row ->> 'status', 'has_note', (v_row ->> 'note') is not null)
+      into v_pet, v_details
+      from public.care_tasks t where t.id = (v_row ->> 'care_task_id')::uuid;
+  end if;
+
+  -- When a whole household is being deleted, its audit rows go too; skip logging.
+  if tg_op = 'DELETE' and not exists (select 1 from public.households where id = v_household) then
+    return old;
+  end if;
+  -- Child rows removed because their pet was deleted are covered by the pet's own entry.
+  if tg_op = 'DELETE' and tg_table_name <> 'pets' and v_pet is not null
+     and not exists (select 1 from public.pets where id = v_pet) then
+    return old;
+  end if;
+
+  perform public.pp_audit(
+    v_household,
+    v_entity || '.' || case tg_op when 'INSERT' then 'created' when 'UPDATE' then 'updated' else 'deleted' end,
+    v_entity,
+    (v_row ->> 'id')::uuid,
+    case when tg_op = 'DELETE' and tg_table_name = 'pets' then null else v_pet end,
+    v_details
+  );
+  return coalesce(new, old);
+end;
+$$;
+
 create trigger task_completions_audit after insert or delete on public.task_completions
   for each row execute function public.pp_audit_row_change('task_completion');
 
