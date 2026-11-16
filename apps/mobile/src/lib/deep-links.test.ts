@@ -25,6 +25,17 @@ describe('notification links open the right app screen', () => {
       params: { date: '2026-11-20' },
     });
     expect(appPathFor('/something/else')).toBe('/notifications');
+  });
+  it('maps Phase 5 household links', () => {
+    expect(appPathFor('/family/tasks?task=t1')).toEqual({ pathname: '/task/[id]', params: { id: 't1' } });
+    expect(appPathFor('/family/tasks')).toBe('/tasks');
+    expect(appPathFor('/family')).toBe('/family');
+    expect(appPathFor('/family/sitter')).toBe('/sitter-access');
+    expect(appPathFor('/sitter')).toBe('/sitter');
+    expect(appPathFor('/invite/abcdefghijklmnopqrstuvwxyz0123456789')).toEqual({
+      pathname: '/invitations',
+      params: { token: 'abcdefghijklmnopqrstuvwxyz0123456789' },
+    });
     expect(appPathFor(null)).toBeNull();
   });
 });

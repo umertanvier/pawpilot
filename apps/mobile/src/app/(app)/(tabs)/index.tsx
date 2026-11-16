@@ -24,6 +24,7 @@ import { Text } from '@/components/ui/text';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { healthApi } from '@/lib/health';
+import { householdApi } from '@/lib/household';
 import { useLoad } from '@/lib/pets';
 import { radius, useColors } from '@/theme';
 
@@ -56,10 +57,11 @@ export default function Home() {
   const [unread, setUnread] = useState(0);
   const [readyCount, setReadyCount] = useState(0);
   const [readyPet, setReadyPet] = useState<string | null>(null);
+  const [invites, setInvites] = useState(0);
   const tz = me?.households[0]?.timezone ?? me?.timezone ?? 'America/New_York';
   const loadToday = useCallback(async () => {
     const day = todayIn(tz);
-    const [items, n, ready] = await Promise.all([
+    const [items, n, ready, inv] = await Promise.all([
       healthApi
         .calendar({
           from: zonedTimeToUtc(day, '00:00', tz).toISOString(),
@@ -69,7 +71,9 @@ export default function Home() {
         .catch(() => [] as CalendarItemDto[]),
       healthApi.unread().catch(() => 0),
       healthApi.ready().catch(() => []),
+      householdApi.mine().catch(() => []),
     ]);
+    setInvites(inv.length);
     setTodayItems(
       items.filter((i) => i.status !== 'cancelled').sort((a, b) => a.start.localeCompare(b.start)),
     );
@@ -152,6 +156,12 @@ export default function Home() {
       </View>
       {me.deletionScheduledAt ? <DeletionNotice at={me.deletionScheduledAt} /> : null}
       <OnboardingList state={me.onboarding} />
+      {invites > 0 ? (
+        <View style={{ gap: 8 }}>
+          <Alert tone="info" title={`You’ve been invited to ${invites === 1 ? 'a household' : `${invites} households`}`} message="Someone wants your help caring for their pets." />
+          <Button title="See the invitation" variant="secondary" onPress={() => router.push('/invitations')} />
+        </View>
+      ) : null}
       {dash.data && dash.data.documentsToReview > 0 ? (
         <View style={{ gap: 8 }}>
           <Alert
@@ -288,13 +298,18 @@ export default function Home() {
           ))}
         </View>
       ) : null}
-      <Card>
-        <Text variant="h3">{h.name}</Text>
-        <Text tone="muted">
-          {h.role === 'owner' ? 'You’re the owner' : 'You’re a member'} · {plan.name} plan · up to{' '}
-          {plan.limits.maxPets === 1 ? '1 pet' : `${plan.limits.maxPets} pets`}
-        </Text>
-      </Card>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${h.name}: family and caregivers`} onPress={() => router.push('/family')}>
+        <Card>
+          <Text variant="h3">{h.name}</Text>
+          <Text tone="muted">
+            {h.role === 'owner' ? 'You’re the owner' : 'You’re a member'} · {plan.name} plan · up to{' '}
+            {plan.limits.maxPets === 1 ? '1 pet' : `${plan.limits.maxPets} pets`}
+          </Text>
+          <Text tone="primary" weight="semibold">
+            Family & caregivers
+          </Text>
+        </Card>
+      </Pressable>
       <Text variant="bodySm" tone="muted">
         {SAFETY_COPY.emergency}
       </Text>

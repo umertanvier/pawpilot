@@ -27,7 +27,13 @@ export default function Index() {
   }
   if (status === 'signedOut') return <Redirect href="/sign-in" />;
   if (status === 'signedIn' && me)
-    return <Redirect href={me.households.length ? '/(app)/(tabs)' : '/welcome'} />;
+    return (
+      <Redirect
+        href={
+          me.households.length ? (me.households[0]!.role === 'sitter' ? '/sitter' : '/(app)/(tabs)') : '/welcome'
+        }
+      />
+    );
   if (status === 'signedIn' && meError) {
     return (
       <Screen>

@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Trash2,
   User,
+  Users,
 } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Card } from '@/components/ui/card';
@@ -31,6 +32,13 @@ export default function Settings() {
           title="Profile"
           subtitle="Name, phone, time zone and units"
           onPress={() => router.push('/profile')}
+        />
+        <ListRow
+          icon={<Users size={20} color={ic} />}
+          tile={c.tileMint}
+          title="Family & caregivers"
+          subtitle="Who helps, care tasks, Sitter Mode, handover"
+          onPress={() => router.push('/family')}
         />
         <ListRow
           icon={<Bell size={20} color={ic} />}
