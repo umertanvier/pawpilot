@@ -57,11 +57,19 @@ export default function ActivityScreen() {
     >
       <Stack.Screen options={{ title: 'Activity' }} />
       {error ? <Alert tone="danger" message={error} /> : null}
-      <ChoiceChips label="Show" options={ACTIVITY_FILTERS.map((f) => ({ value: f.value, label: f.label }))} value={filter} onChange={setFilter} />
+      <ChoiceChips
+        label="Show"
+        options={ACTIVITY_FILTERS.map((f) => ({ value: f.value, label: f.label }))}
+        value={filter}
+        onChange={setFilter}
+      />
       {items === null ? <Text tone="muted">Loading…</Text> : null}
       {items && items.length === 0 ? <Text tone="muted">Nothing here yet.</Text> : null}
       {items?.map((i) => (
-        <View key={i.id} style={{ gap: 2, borderBottomWidth: 1, borderBottomColor: c.border, paddingBottom: 10 }}>
+        <View
+          key={i.id}
+          style={{ gap: 2, borderBottomWidth: 1, borderBottomColor: c.border, paddingBottom: 10 }}
+        >
           <Text variant="bodySm" tone="muted">
             {when(i.at, h.timezone)}
           </Text>
@@ -78,7 +86,10 @@ export default function ActivityScreen() {
           onPress={async () => {
             setBusy(true);
             try {
-              const r = await householdApi.activity(h.id, { action: filter || undefined, before: nextBefore });
+              const r = await householdApi.activity(h.id, {
+                action: filter || undefined,
+                before: nextBefore,
+              });
               setItems((x) => [...(x ?? []), ...r.items]);
               setNextBefore(r.nextBefore);
             } catch (e) {

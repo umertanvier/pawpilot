@@ -1,4 +1,10 @@
-import { PLANS, ROLE_LABELS, normalizePermissions, type InvitationDto, type MemberDto } from '@pawpilot/shared';
+import {
+  PLANS,
+  ROLE_LABELS,
+  normalizePermissions,
+  type InvitationDto,
+  type MemberDto,
+} from '@pawpilot/shared';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { Activity, ClipboardList, FileText, Mail, Moon } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
@@ -94,22 +100,51 @@ export default function FamilyScreen() {
       {error ? <Alert tone="danger" message={error} /> : null}
 
       <Card style={{ gap: 0, paddingVertical: 6 }}>
-        <ListRow icon={<ClipboardList size={20} color={ic} />} tile={c.tilePeach} title="Care tasks" subtitle="Who does what, and when" onPress={() => router.push('/tasks')} />
-        <ListRow icon={<Moon size={20} color={ic} />} tile={c.tileSky} title="Sitter Mode" subtitle="Time-limited access for a pet sitter" onPress={() => router.push('/sitter-access')} />
+        <ListRow
+          icon={<ClipboardList size={20} color={ic} />}
+          tile={c.tilePeach}
+          title="Care tasks"
+          subtitle="Who does what, and when"
+          onPress={() => router.push('/tasks')}
+        />
+        <ListRow
+          icon={<Moon size={20} color={ic} />}
+          tile={c.tileSky}
+          title="Sitter Mode"
+          subtitle="Time-limited access for a pet sitter"
+          onPress={() => router.push('/sitter-access')}
+        />
         {h.role !== 'caregiver' ? (
-          <ListRow icon={<FileText size={20} color={ic} />} tile={c.tileLavender} title="Handover reports" subtitle="Everything a helper needs, shareable" onPress={() => router.push('/handover')} />
+          <ListRow
+            icon={<FileText size={20} color={ic} />}
+            tile={c.tileLavender}
+            title="Handover reports"
+            subtitle="Everything a helper needs, shareable"
+            onPress={() => router.push('/handover')}
+          />
         ) : null}
-        <ListRow icon={<Activity size={20} color={ic} />} tile={c.tileMint} title="Activity" subtitle="Who did what, and when" onPress={() => router.push('/activity')} />
+        <ListRow
+          icon={<Activity size={20} color={ic} />}
+          tile={c.tileMint}
+          title="Activity"
+          subtitle="Who did what, and when"
+          onPress={() => router.push('/activity')}
+        />
       </Card>
 
       <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        >
           <Text variant="h2">People</Text>
-          {isOwner ? <Button title="Invite" variant="ghost" onPress={() => router.push('/invite')} /> : null}
+          {isOwner ? (
+            <Button title="Invite" variant="ghost" onPress={() => router.push('/invite')} />
+          ) : null}
         </View>
         {isOwner ? (
           <Text variant="bodySm" tone="muted">
-            {seats} of {plan.limits.maxMembers} {plan.limits.maxMembers === 1 ? 'seat' : 'seats'} used on the {plan.name} plan.
+            {seats} of {plan.limits.maxMembers} {plan.limits.maxMembers === 1 ? 'seat' : 'seats'}{' '}
+            used on the {plan.name} plan.
           </Text>
         ) : null}
         {members === null ? (
@@ -124,7 +159,9 @@ export default function FamilyScreen() {
               disabled={!(isOwner || m.isYou) || m.role === 'owner'}
             >
               <Card style={{ gap: 4 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <View
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}
+                >
                   <Text weight="semibold">
                     {m.name}
                     {m.isYou ? ' (you)' : ''}
@@ -149,8 +186,11 @@ export default function FamilyScreen() {
         )}
         {members && members.length === 1 && isOwner ? (
           <Text tone="muted">
-            Invite a partner, a family member, a dog walker or a sitter. Each person gets only the access you choose.
-            {plan.limits.maxMembers <= 1 ? ' The Free plan has one seat; Plus adds a second person and Family up to 8.' : ''}
+            Invite a partner, a family member, a dog walker or a sitter. Each person gets only the
+            access you choose.
+            {plan.limits.maxMembers <= 1
+              ? ' The Free plan has one seat; Plus adds a second person and Family up to 8.'
+              : ''}
           </Text>
         ) : null}
         {isOwner && seats >= plan.limits.maxMembers ? (
@@ -172,7 +212,11 @@ export default function FamilyScreen() {
                 <RolePill role={i.role} />
               </View>
               <Text variant="bodySm" tone="muted">
-                Expires {new Date(i.expiresAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                Expires{' '}
+                {new Date(i.expiresAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                })}
                 {i.resentCount ? ` · resent ${i.resentCount}×` : ''}
               </Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -186,7 +230,10 @@ export default function FamilyScreen() {
                         `resend-${i.id}`,
                         async () => {
                           const r = await householdApi.resend(h.id, i.id);
-                          if (r.link) await Share.share({ message: `You're invited to help care for pets in ${h.name} on PawPilot: ${r.link}` }).catch(() => {});
+                          if (r.link)
+                            await Share.share({
+                              message: `You're invited to help care for pets in ${h.name} on PawPilot: ${r.link}`,
+                            }).catch(() => {});
                         },
                         'A fresh invitation was sent. The old link no longer works.',
                       )
@@ -199,10 +246,23 @@ export default function FamilyScreen() {
                     variant="ghost"
                     loading={busy === `revoke-${i.id}`}
                     onPress={() =>
-                      RNAlert.alert('Cancel this invitation?', 'The link stops working right away.', [
-                        { text: 'Keep it', style: 'cancel' },
-                        { text: 'Cancel invitation', style: 'destructive', onPress: () => run(`revoke-${i.id}`, () => householdApi.revokeInvitation(h.id, i.id), 'The invitation was cancelled.') },
-                      ])
+                      RNAlert.alert(
+                        'Cancel this invitation?',
+                        'The link stops working right away.',
+                        [
+                          { text: 'Keep it', style: 'cancel' },
+                          {
+                            text: 'Cancel invitation',
+                            style: 'destructive',
+                            onPress: () =>
+                              run(
+                                `revoke-${i.id}`,
+                                () => householdApi.revokeInvitation(h.id, i.id),
+                                'The invitation was cancelled.',
+                              ),
+                          },
+                        ],
+                      )
                     }
                   />
                 </View>

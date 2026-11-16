@@ -103,7 +103,10 @@ export function SignUpForm({ next = '/welcome' }: { next?: string }) {
       </form>
       <p className="text-center text-[15px] text-muted">
         Already have an account?{' '}
-        <Link href={next === '/welcome' ? '/sign-in' : `/sign-in?next=${encodeURIComponent(next)}`} className="font-semibold text-primary-strong hover:underline">
+        <Link
+          href={next === '/welcome' ? '/sign-in' : `/sign-in?next=${encodeURIComponent(next)}`}
+          className="font-semibold text-primary-strong hover:underline"
+        >
           Sign in
         </Link>
       </p>

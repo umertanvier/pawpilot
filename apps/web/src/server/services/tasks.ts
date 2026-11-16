@@ -96,7 +96,9 @@ async function hydrate(tx: Tx, rows: TaskRow[]): Promise<CareTaskDto[]> {
       left join public.member_profiles mp on mp.id = c.completed_by
      where c.care_task_id = any(${ids}) order by c.completed_at desc`;
   const reminderIds = rows.map((r) => r.reminder_id).filter((x): x is string => Boolean(x));
-  const reminders = reminderIds.length ? await tx<ReminderRow[]>`select * from public.reminders where id = any(${reminderIds})` : [];
+  const reminders = reminderIds.length
+    ? await tx<ReminderRow[]>`select * from public.reminders where id = any(${reminderIds})`
+    : [];
   const t = now();
   const horizon = new Date(t.getTime() + 60 * 86_400_000);
   const occ = reminderIds.length
@@ -112,8 +114,11 @@ async function hydrate(tx: Tx, rows: TaskRow[]): Promise<CareTaskDto[]> {
       // The earliest moment that is still open (a past unlogged one counts as due now).
       const moments = reminderMoments(rem, new Date(t.getTime() - 2 * 86_400_000), horizon);
       for (const at of moments) {
-        const o = occ.find((x) => x.reminder_id === rem.id && new Date(x.scheduled_for).getTime() === at.getTime());
-        const open = !o || ['scheduled', 'notified', 'acknowledged', 'unanswered'].includes(o.status);
+        const o = occ.find(
+          (x) => x.reminder_id === rem.id && new Date(x.scheduled_for).getTime() === at.getTime(),
+        );
+        const open =
+          !o || ['scheduled', 'notified', 'acknowledged', 'unanswered'].includes(o.status);
         if (open) {
           nextDue = at.toISOString();
           nextStatus = o?.status ?? (at < t ? 'unanswered' : 'scheduled');
@@ -143,10 +148,15 @@ async function hydrate(tx: Tx, rows: TaskRow[]): Promise<CareTaskDto[]> {
       reminderId: r.reminder_id,
       active: r.active,
       sitterAccessId: r.sitter_access_id,
-      assignees: assignees.filter((a) => a.care_task_id === r.id).map((a) => ({ memberId: a.member_id, name: a.name })),
+      assignees: assignees
+        .filter((a) => a.care_task_id === r.id)
+        .map((a) => ({ memberId: a.member_id, name: a.name })),
       nextDue,
       nextDueStatus: nextStatus,
-      recentCompletions: completions.filter((c) => c.care_task_id === r.id).slice(0, 10).map(compDto),
+      recentCompletions: completions
+        .filter((c) => c.care_task_id === r.id)
+        .slice(0, 10)
+        .map(compDto),
       canEdit: r.can_edit,
       canComplete: r.can_complete,
       createdAt: new Date(r.created_at).toISOString(),
@@ -156,7 +166,13 @@ async function hydrate(tx: Tx, rows: TaskRow[]): Promise<CareTaskDto[]> {
 
 export async function listTasks(
   ctx: AuthContext,
-  q: { householdId?: string; petId?: string; mine?: boolean; includeInactive?: boolean; sitterAccessId?: string },
+  q: {
+    householdId?: string;
+    petId?: string;
+    mine?: boolean;
+    includeInactive?: boolean;
+    sitterAccessId?: string;
+  },
 ): Promise<CareTaskDto[]> {
   return withUser(ctx, async (tx) => {
     const rows = await tx<TaskRow[]>`${TASK(tx)}
@@ -179,9 +195,20 @@ export async function getTask(ctx: AuthContext, id: string): Promise<CareTaskDto
   });
 }
 
-async function syncReminder(tx: Tx, t: TaskRow, remind: boolean, recipients: string[]): Promise<string | null> {
+async function syncReminder(
+  tx: Tx,
+  t: TaskRow,
+  remind: boolean,
+  recipients: string[],
+): Promise<string | null> {
   const rule = t.rrule ? parseRRule(t.rrule) : null;
-  const dtstart = rule ? null : zonedTimeToUtc(t.start_date, t.local_time ? String(t.local_time).slice(0, 5) : '09:00', t.timezone);
+  const dtstart = rule
+    ? null
+    : zonedTimeToUtc(
+        t.start_date,
+        t.local_time ? String(t.local_time).slice(0, 5) : '09:00',
+        t.timezone,
+      );
   const id = await saveReminder(tx, t.reminder_id, {
     householdId: t.household_id,
     petId: t.pet_id,
@@ -200,7 +227,8 @@ async function syncReminder(tx: Tx, t: TaskRow, remind: boolean, recipients: str
     active: remind && t.active,
     recipients,
   });
-  if (id !== t.reminder_id) await tx`update public.care_tasks set reminder_id = ${id} where id = ${t.id}`;
+  if (id !== t.reminder_id)
+    await tx`update public.care_tasks set reminder_id = ${id} where id = ${t.id}`;
   return id;
 }
 
@@ -225,7 +253,9 @@ export async function createTask(
   opts: { sitterAccessId?: string | null } = {},
 ): Promise<CareTaskDto> {
   const id = await withUser(ctx, async (tx) => {
-    const [h] = await tx<{ timezone: string }[]>`select timezone from public.households where id = ${householdId}`;
+    const [h] = await tx<
+      { timezone: string }[]
+    >`select timezone from public.households where id = ${householdId}`;
     if (!h) throw new AppError('NOT_FOUND', 'We couldn’t find that household.');
     const [row] = await tx<{ id: string }[]>`
       insert into public.care_tasks (household_id, pet_id, task_type, title, instructions, notes, start_date, local_time, rrule, until_date, timezone, lead_minutes, requires_photo_proof, sitter_access_id)
@@ -234,7 +264,8 @@ export async function createTask(
               ${input.leadMinutes}, ${input.requiresPhotoProof}, ${opts.sitterAccessId ?? null})
       returning id`;
     const taskId = row!.id;
-    if (input.assigneeMemberIds.length) await setAssignees(tx, householdId, taskId, input.assigneeMemberIds);
+    if (input.assigneeMemberIds.length)
+      await setAssignees(tx, householdId, taskId, input.assigneeMemberIds);
     const [t] = await tx<TaskRow[]>`${TASK(tx)} where t.id = ${taskId}`;
     await syncReminder(tx, t!, input.remind, await recipientsOf(tx, taskId));
     return taskId;
@@ -244,12 +275,17 @@ export async function createTask(
   return getTask(ctx, id);
 }
 
-export async function updateTask(ctx: AuthContext, id: string, patch: z.output<typeof careTaskUpdateSchema>): Promise<CareTaskDto> {
+export async function updateTask(
+  ctx: AuthContext,
+  id: string,
+  patch: z.output<typeof careTaskUpdateSchema>,
+): Promise<CareTaskDto> {
   const beforeAssignees = (await getTask(ctx, id)).assignees.map((a) => a.memberId);
   await withUser(ctx, async (tx) => {
     const [cur] = await tx<TaskRow[]>`${TASK(tx)} where t.id = ${id}`;
     if (!cur) throw new AppError('NOT_FOUND', 'We couldn’t find that task.');
-    if (!cur.can_edit) throw new AppError('FORBIDDEN', 'You don’t have permission to change this task.');
+    if (!cur.can_edit)
+      throw new AppError('FORBIDDEN', 'You don’t have permission to change this task.');
     const cols: Record<string, unknown> = {};
     if (patch.petId !== undefined) cols.pet_id = patch.petId;
     if (patch.taskType !== undefined) cols.task_type = patch.taskType;
@@ -259,12 +295,18 @@ export async function updateTask(ctx: AuthContext, id: string, patch: z.output<t
     if (patch.startDate !== undefined) cols.start_date = patch.startDate;
     if (patch.time !== undefined) cols.local_time = patch.time;
     if (patch.untilDate !== undefined) cols.until_date = patch.untilDate;
-    if (patch.recurrence !== undefined) cols.rrule = patch.recurrence ? toRRule({ ...patch.recurrence, until: (patch.untilDate ?? cur.until_date) ?? undefined }) : null;
+    if (patch.recurrence !== undefined)
+      cols.rrule = patch.recurrence
+        ? toRRule({ ...patch.recurrence, until: patch.untilDate ?? cur.until_date ?? undefined })
+        : null;
     if (patch.leadMinutes !== undefined) cols.lead_minutes = patch.leadMinutes;
-    if (patch.requiresPhotoProof !== undefined) cols.requires_photo_proof = patch.requiresPhotoProof;
+    if (patch.requiresPhotoProof !== undefined)
+      cols.requires_photo_proof = patch.requiresPhotoProof;
     if (patch.active !== undefined) cols.active = patch.active;
-    if (Object.keys(cols).length) await tx`update public.care_tasks set ${tx(cols)} where id = ${id}`;
-    if (patch.assigneeMemberIds !== undefined) await setAssignees(tx, cur.household_id, id, patch.assigneeMemberIds);
+    if (Object.keys(cols).length)
+      await tx`update public.care_tasks set ${tx(cols)} where id = ${id}`;
+    if (patch.assigneeMemberIds !== undefined)
+      await setAssignees(tx, cur.household_id, id, patch.assigneeMemberIds);
     const [t] = await tx<TaskRow[]>`${TASK(tx)} where t.id = ${id}`;
     await syncReminder(tx, t!, patch.remind ?? cur.remind, await recipientsOf(tx, id));
   });
@@ -278,71 +320,133 @@ export async function updateTask(ctx: AuthContext, id: string, patch: z.output<t
 
 export async function deleteTask(ctx: AuthContext, id: string): Promise<void> {
   await withUser(ctx, async (tx) => {
-    const [t] = await tx<{ reminder_id: string | null; household_id: string }[]>`delete from public.care_tasks where id = ${id} returning reminder_id, household_id`;
+    const [t] = await tx<
+      { reminder_id: string | null; household_id: string }[]
+    >`delete from public.care_tasks where id = ${id} returning reminder_id, household_id`;
     if (!t) throw new AppError('NOT_FOUND', 'We couldn’t find that task.');
     if (t.reminder_id) await tx`delete from public.reminders where id = ${t.reminder_id}`;
   });
 }
 
 /** "Done it anyway": a completion not tied to a scheduled moment (or tied to one by time). */
-export async function completeTask(ctx: AuthContext, id: string, input: z.output<typeof taskCompletionSchema>): Promise<TaskCompletionDto> {
+export async function completeTask(
+  ctx: AuthContext,
+  id: string,
+  input: z.output<typeof taskCompletionSchema>,
+): Promise<TaskCompletionDto> {
   const task = await getTask(ctx, id);
-  if (!task.canComplete) throw new AppError('FORBIDDEN', 'You don’t have permission to complete this task.');
+  if (!task.canComplete)
+    throw new AppError('FORBIDDEN', 'You don’t have permission to complete this task.');
   if (task.reminderId && input.scheduledFor) {
     const { actOnOccurrence } = await import('./reminders');
-    const r = await actOnOccurrence(ctx, { reminderId: task.reminderId, scheduledFor: input.scheduledFor, action: input.status === 'completed' ? 'complete' : 'skip', note: input.note ?? null });
-    const [c] = await withService((tx) => tx<CompletionRow[]>`
+    const r = await actOnOccurrence(ctx, {
+      reminderId: task.reminderId,
+      scheduledFor: input.scheduledFor,
+      action: input.status === 'completed' ? 'complete' : 'skip',
+      note: input.note ?? null,
+    });
+    const [c] = await withService(
+      (tx) => tx<CompletionRow[]>`
       select c.id, c.care_task_id, c.status, c.completed_at, c.note, c.photo_path, o.scheduled_for, null::text as completed_by_name
-        from public.task_completions c left join public.reminder_occurrences o on o.id = c.occurrence_id where c.occurrence_id = ${r.occurrenceId}`);
+        from public.task_completions c left join public.reminder_occurrences o on o.id = c.occurrence_id where c.occurrence_id = ${r.occurrenceId}`,
+    );
     return compDto(c!);
   }
-  const [c] = await withUser(ctx, (tx) => tx<CompletionRow[]>`
+  const [c] = await withUser(
+    ctx,
+    (tx) => tx<CompletionRow[]>`
     insert into public.task_completions (household_id, care_task_id, status, note, completed_at, completed_by)
     values (${task.householdId}, ${id}, ${input.status}, ${input.note ?? null}, ${now()}, ${ctx.userId})
-    returning id, care_task_id, status, completed_at, note, photo_path, null::timestamptz as scheduled_for, null::text as completed_by_name`);
+    returning id, care_task_id, status, completed_at, note, photo_path, null::timestamptz as scheduled_for, null::text as completed_by_name`,
+  );
   return compDto(c!);
 }
 
 export async function undoCompletion(ctx: AuthContext, completionId: string): Promise<void> {
   const del = await withUser(ctx, async (tx) => {
-    const [c] = await tx<{ occurrence_id: string | null; photo_path: string | null }[]>`delete from public.task_completions where id = ${completionId} returning occurrence_id, photo_path`;
+    const [c] = await tx<
+      { occurrence_id: string | null; photo_path: string | null }[]
+    >`delete from public.task_completions where id = ${completionId} returning occurrence_id, photo_path`;
     return c ?? null;
   });
   if (!del) throw new AppError('NOT_FOUND', 'That completion was already removed.');
   if (del.occurrence_id)
-    await withService((tx) => tx`update public.reminder_occurrences set status = case when scheduled_for <= now() then 'notified'::public.pp_occurrence_status else 'scheduled'::public.pp_occurrence_status end,
-                                 completed_at = null, completed_by = null where id = ${del.occurrence_id}`);
-  if (del.photo_path) await fileStore().remove('task-photos', [del.photo_path]).catch(() => {});
+    await withService(
+      (
+        tx,
+      ) => tx`update public.reminder_occurrences set status = case when scheduled_for <= now() then 'notified'::public.pp_occurrence_status else 'scheduled'::public.pp_occurrence_status end,
+                                 completed_at = null, completed_by = null where id = ${del.occurrence_id}`,
+    );
+  if (del.photo_path)
+    await fileStore()
+      .remove('task-photos', [del.photo_path])
+      .catch(() => {});
 }
 
 /** Photo proof for a completion: JPG/PNG, re-encoded, location data removed. */
-export async function setCompletionPhoto(ctx: AuthContext, completionId: string, bytes: Uint8Array): Promise<{ ok: true }> {
-  const [c] = await withUser(ctx, (tx) => tx<{ id: string; household_id: string; completed_by: string | null; photo_path: string | null }[]>`
-    select id, household_id, completed_by, photo_path from public.task_completions where id = ${completionId}`);
+export async function setCompletionPhoto(
+  ctx: AuthContext,
+  completionId: string,
+  bytes: Uint8Array,
+): Promise<{ ok: true }> {
+  const [c] = await withUser(
+    ctx,
+    (tx) => tx<
+      { id: string; household_id: string; completed_by: string | null; photo_path: string | null }[]
+    >`
+    select id, household_id, completed_by, photo_path from public.task_completions where id = ${completionId}`,
+  );
   if (!c) throw new AppError('NOT_FOUND');
-  if (c.completed_by !== ctx.userId) throw new AppError('FORBIDDEN', 'Only the person who completed the task can add the photo.');
+  if (c.completed_by !== ctx.userId)
+    throw new AppError('FORBIDDEN', 'Only the person who completed the task can add the photo.');
   const photo = await processPetPhoto(bytes);
   const path = `${c.household_id}/${completionId}.jpg`;
   await fileStore().put('task-photos', path, photo.large, 'image/jpeg');
-  await withService((tx) => tx`update public.task_completions set photo_path = ${path} where id = ${completionId}`);
+  await withService(
+    (tx) => tx`update public.task_completions set photo_path = ${path} where id = ${completionId}`,
+  );
   return { ok: true };
 }
 
-export async function readCompletionPhoto(ctx: AuthContext, completionId: string): Promise<Uint8Array> {
-  const [c] = await withUser(ctx, (tx) => tx<{ photo_path: string | null }[]>`select photo_path from public.task_completions where id = ${completionId}`);
+export async function readCompletionPhoto(
+  ctx: AuthContext,
+  completionId: string,
+): Promise<Uint8Array> {
+  const [c] = await withUser(
+    ctx,
+    (tx) =>
+      tx<
+        { photo_path: string | null }[]
+      >`select photo_path from public.task_completions where id = ${completionId}`,
+  );
   if (!c?.photo_path) throw new AppError('NOT_FOUND');
   const bytes = await fileStore().get('task-photos', c.photo_path);
   if (!bytes) throw new AppError('NOT_FOUND');
   return bytes;
 }
 
-async function notifyAssignees(ctx: AuthContext, taskId: string, kind: 'assigned', only?: string[]) {
+async function notifyAssignees(
+  ctx: AuthContext,
+  taskId: string,
+  kind: 'assigned',
+  only?: string[],
+) {
   const { notifyUser } = await import('../notify/engine');
-  const rows = await withService((tx) => tx<{ user_id: string; member_id: string; title: string; pet_name: string | null; household_id: string }[]>`
+  const rows = await withService(
+    (tx) => tx<
+      {
+        user_id: string;
+        member_id: string;
+        title: string;
+        pet_name: string | null;
+        household_id: string;
+      }[]
+    >`
     select m.user_id, m.id as member_id, t.title, p.name as pet_name, t.household_id
       from public.task_assignments a join public.household_members m on m.id = a.member_id
       join public.care_tasks t on t.id = a.care_task_id left join public.pets p on p.id = t.pet_id
-     where a.care_task_id = ${taskId}`);
+     where a.care_task_id = ${taskId}`,
+  );
   for (const r of rows) {
     if (r.user_id === ctx.userId) continue;
     if (only && !only.includes(r.member_id)) continue;
@@ -358,4 +462,3 @@ async function notifyAssignees(ctx: AuthContext, taskId: string, kind: 'assigned
     });
   }
 }
-

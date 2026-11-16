@@ -12,5 +12,12 @@ export default async function SitterPage() {
   if (household.role !== 'sitter') redirect('/family/sitter');
   const overview = await sitterOverview(auth);
   const windows = overview ? [] : await listSitterAccess(auth, household.id).catch(() => []);
-  return <SitterHome overview={overview} windows={windows} timezone={household.timezone} householdName={household.name} />;
+  return (
+    <SitterHome
+      overview={overview}
+      windows={windows}
+      timezone={household.timezone}
+      householdName={household.name}
+    />
+  );
 }

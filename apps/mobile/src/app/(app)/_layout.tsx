@@ -80,12 +80,21 @@ export default function AppLayout() {
       <Stack.Screen name="task/[id]" options={{ title: '' }} />
       <Stack.Screen name="task/form" options={{ title: 'Care task', presentation: 'modal' }} />
       <Stack.Screen name="sitter-access" options={{ title: 'Sitter Mode' }} />
-      <Stack.Screen name="sitter-window" options={{ title: 'Sitter access', presentation: 'modal' }} />
-      <Stack.Screen name="sitter-instructions/[id]" options={{ title: 'Sitter instructions', presentation: 'modal' }} />
+      <Stack.Screen
+        name="sitter-window"
+        options={{ title: 'Sitter access', presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="sitter-instructions/[id]"
+        options={{ title: 'Sitter instructions', presentation: 'modal' }}
+      />
       <Stack.Screen name="sitter" options={{ headerShown: false }} />
       <Stack.Screen name="handover/index" options={{ title: 'Handover reports' }} />
       <Stack.Screen name="handover/[id]" options={{ title: '' }} />
-      <Stack.Screen name="handover/form" options={{ title: 'Handover report', presentation: 'modal' }} />
+      <Stack.Screen
+        name="handover/form"
+        options={{ title: 'Handover report', presentation: 'modal' }}
+      />
       <Stack.Screen name="activity" options={{ title: 'Activity' }} />
     </Stack>
   );

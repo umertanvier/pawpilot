@@ -22,7 +22,8 @@ export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 export const ROLE_DESCRIPTION: Record<HouseholdRole, string> = {
   owner: 'Runs the household, billing and who has access.',
   family: 'Sees and edits health records and documents; can add tasks and assign them.',
-  caregiver: 'Sees health details for the pets you choose and can log doses and tasks. Can’t edit records.',
+  caregiver:
+    'Sees health details for the pets you choose and can log doses and tasks. Can’t edit records.',
   sitter: 'Temporary access to selected pets and instructions, only between the dates you set.',
 };
 
@@ -41,13 +42,28 @@ export const PERMISSION_LABEL: Record<(typeof PET_PERMISSIONS)[number], string> 
   invite: 'Invite other people',
 };
 /** The permissions that mean something today (expenses, insurance and sharing arrive in later phases). */
-export const EDITABLE_PERMISSIONS = ['view', 'view_health', 'complete_tasks', 'edit_records', 'view_documents', 'manage_documents', 'invite'] as const;
+export const EDITABLE_PERMISSIONS = [
+  'view',
+  'view_health',
+  'complete_tasks',
+  'edit_records',
+  'view_documents',
+  'manage_documents',
+  'invite',
+] as const;
 
-export const permissionFlagsSchema = z.object(
-  Object.fromEntries(PET_PERMISSIONS.map((p) => [p, z.boolean()])) as Record<(typeof PET_PERMISSIONS)[number], z.ZodBoolean>,
-).partial();
+export const permissionFlagsSchema = z
+  .object(
+    Object.fromEntries(PET_PERMISSIONS.map((p) => [p, z.boolean()])) as Record<
+      (typeof PET_PERMISSIONS)[number],
+      z.ZodBoolean
+    >,
+  )
+  .partial();
 
-export const petScopeSchema = z.array(z.object({ petId: z.uuid(), permissions: permissionFlagsSchema })).max(50);
+export const petScopeSchema = z
+  .array(z.object({ petId: z.uuid(), permissions: permissionFlagsSchema }))
+  .max(50);
 
 /** What a sitter may see besides the pets' profiles and their own tasks. */
 export const visibleSectionsSchema = z.object({
@@ -71,13 +87,27 @@ export const inviteSchema = z
   .superRefine((v, ctx) => {
     if (v.role === 'sitter') {
       if (!v.sitterStartsAt || !v.sitterExpiresAt) {
-        ctx.addIssue({ code: 'custom', path: ['sitterStartsAt'], message: 'Choose when the sitter’s access starts and ends.' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['sitterStartsAt'],
+          message: 'Choose when the sitter’s access starts and ends.',
+        });
         return;
       }
       const a = Date.parse(v.sitterStartsAt);
       const b = Date.parse(v.sitterExpiresAt);
-      if (b <= a) ctx.addIssue({ code: 'custom', path: ['sitterExpiresAt'], message: 'Access must end after it starts.' });
-      if (b - a > 90 * 86_400_000) ctx.addIssue({ code: 'custom', path: ['sitterExpiresAt'], message: 'Sitter access can last up to 90 days.' });
+      if (b <= a)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['sitterExpiresAt'],
+          message: 'Access must end after it starts.',
+        });
+      if (b - a > 90 * 86_400_000)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['sitterExpiresAt'],
+          message: 'Sitter access can last up to 90 days.',
+        });
     }
   });
 export type InviteInput = z.output<typeof inviteSchema>;
@@ -91,7 +121,16 @@ export const memberPermissionsSchema = z.object({ pets: petScopeSchema });
 export const transferOwnershipSchema = z.object({ memberId: z.uuid() });
 
 // ── Care tasks ──────────────────────────────────────────────────────────────
-export const TASK_TYPES = ['feeding', 'walking', 'medication', 'grooming', 'litter', 'enrichment', 'appointment', 'custom'] as const;
+export const TASK_TYPES = [
+  'feeding',
+  'walking',
+  'medication',
+  'grooming',
+  'litter',
+  'enrichment',
+  'appointment',
+  'custom',
+] as const;
 export type TaskType = (typeof TASK_TYPES)[number];
 export const TASK_TYPE_LABEL: Record<TaskType, string> = {
   feeding: 'Feeding',
@@ -114,7 +153,15 @@ const taskFields = {
   time: timeOfDay.nullable(),
   recurrence: recurrenceSchema.nullable(),
   untilDate: isoDate.nullable().optional(),
-  leadMinutes: z.array(z.number().int().min(0).max(14 * 1440)).max(4),
+  leadMinutes: z
+    .array(
+      z
+        .number()
+        .int()
+        .min(0)
+        .max(14 * 1440),
+    )
+    .max(4),
   requiresPhotoProof: z.boolean(),
   remind: z.boolean(),
   assigneeMemberIds: z.array(z.uuid()).max(20),
@@ -132,8 +179,14 @@ export const careTaskCreateSchema = z
     remind: taskFields.remind.default(true),
     assigneeMemberIds: taskFields.assigneeMemberIds.default([]),
   })
-  .refine((v) => !v.untilDate || v.untilDate >= v.startDate, { path: ['untilDate'], message: 'The end must be on or after the start.' });
-export const careTaskUpdateSchema = z.object(taskFields).partial().extend({ active: z.boolean().optional() });
+  .refine((v) => !v.untilDate || v.untilDate >= v.startDate, {
+    path: ['untilDate'],
+    message: 'The end must be on or after the start.',
+  });
+export const careTaskUpdateSchema = z
+  .object(taskFields)
+  .partial()
+  .extend({ active: z.boolean().optional() });
 export type CareTaskCreateInput = z.output<typeof careTaskCreateSchema>;
 
 export const taskCompletionSchema = z.object({
@@ -153,8 +206,14 @@ export const sitterAccessSchema = z
     visibleSections: visibleSectionsSchema.default({ health: false, documents: false }),
     label: optText(80),
   })
-  .refine((v) => Date.parse(v.expiresAt) > Date.parse(v.startsAt), { path: ['expiresAt'], message: 'Access must end after it starts.' })
-  .refine((v) => Date.parse(v.expiresAt) - Date.parse(v.startsAt) <= 90 * 86_400_000, { path: ['expiresAt'], message: 'Sitter access can last up to 90 days.' });
+  .refine((v) => Date.parse(v.expiresAt) > Date.parse(v.startsAt), {
+    path: ['expiresAt'],
+    message: 'Access must end after it starts.',
+  })
+  .refine((v) => Date.parse(v.expiresAt) - Date.parse(v.startsAt) <= 90 * 86_400_000, {
+    path: ['expiresAt'],
+    message: 'Sitter access can last up to 90 days.',
+  });
 export const sitterAccessUpdateSchema = z.object({
   expiresAt: isoInstant.optional(),
   petIds: z.array(z.uuid()).min(1).max(50).optional(),
@@ -196,7 +255,10 @@ export const HANDOVER_SECTION_LABEL: Record<HandoverSection, string> = {
   responsibilities: 'Who does what',
   notes: 'Other notes',
 };
-const sectionSchema = z.object({ included: z.boolean().default(true), text: trimmed(6000).nullable().default(null) });
+const sectionSchema = z.object({
+  included: z.boolean().default(true),
+  text: trimmed(6000).nullable().default(null),
+});
 export const handoverSchema = z.object({
   title: trimmed(120).min(1, 'Give the report a title.'),
   petIds: z.array(z.uuid()).min(1, 'Choose at least one pet.').max(20),
@@ -404,16 +466,23 @@ export interface ActivityEntryDto {
 }
 
 /** Plain-English wording for audit actions (fallback: humanized action name). */
-export function describeActivity(action: string, entityType: string, details: Record<string, unknown>, petName: string | null): string {
+export function describeActivity(
+  action: string,
+  entityType: string,
+  details: Record<string, unknown>,
+  petName: string | null,
+): string {
   const pet = petName ? ` for ${petName}` : '';
   const title = typeof details.title === 'string' ? ` “${details.title}”` : '';
   const map: Record<string, string> = {
     'care_task.created': `added a task${title}${pet}`,
     'care_task.updated': `changed a task${title}${pet}`,
     'care_task.deleted': `removed a task${pet}`,
-    'task_completion.created': details.status === 'skipped' ? `skipped a task${pet}` : `completed a task${pet}`,
+    'task_completion.created':
+      details.status === 'skipped' ? `skipped a task${pet}` : `completed a task${pet}`,
     'task_completion.deleted': `undid a task completion${pet}`,
-    'medication_log.created': details.status === 'skipped' ? `logged a skipped dose${pet}` : `logged a dose as given${pet}`,
+    'medication_log.created':
+      details.status === 'skipped' ? `logged a skipped dose${pet}` : `logged a dose as given${pet}`,
     'medication_log.deleted': `undid a dose log${pet}`,
     'medication.created': `added a medication${pet}`,
     'medication.updated': `changed a medication${pet}`,
@@ -441,7 +510,11 @@ export function describeActivity(action: string, entityType: string, details: Re
     'permissions.updated': `changed pet permissions${pet}`,
     'permissions.deleted': `removed pet permissions${pet}`,
     'sitter_access.created': 'set up sitter access',
-    'sitter_access.updated': typeof details.changed_fields === 'object' && JSON.stringify(details.changed_fields).includes('revoked_at') ? 'revoked sitter access' : 'changed sitter access',
+    'sitter_access.updated':
+      typeof details.changed_fields === 'object' &&
+      JSON.stringify(details.changed_fields).includes('revoked_at')
+        ? 'revoked sitter access'
+        : 'changed sitter access',
     'sitter_access.started': 'sitter access began',
     'sitter_access.ended': 'sitter access ended',
     'handover_report.created': 'created a handover report',

@@ -20,11 +20,22 @@ export function ShareView({ token }: { token: string }) {
 
   async function load(code?: string) {
     try {
-      const res = await fetch(`/api/v1/share/${token}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(code ? { passcode: code } : {}) });
+      const res = await fetch(`/api/v1/share/${token}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(code ? { passcode: code } : {}),
+      });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json) setState(res.status === 429 ? { kind: 'error' } : { kind: 'gone' });
-      else if (json.state === 'ok') setState({ kind: 'ok', content: json.content, allowDownloads: json.allowDownloads, expiresAt: json.expiresAt });
-      else if (json.state === 'passcode') setState({ kind: 'passcode', wrong: Boolean(json.wrong) });
+      else if (json.state === 'ok')
+        setState({
+          kind: 'ok',
+          content: json.content,
+          allowDownloads: json.allowDownloads,
+          expiresAt: json.expiresAt,
+        });
+      else if (json.state === 'passcode')
+        setState({ kind: 'passcode', wrong: Boolean(json.wrong) });
       else setState({ kind: 'gone' });
     } catch {
       setState({ kind: 'error' });
@@ -32,12 +43,22 @@ export function ShareView({ token }: { token: string }) {
   }
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/v1/share/${token}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
+    fetch(`/api/v1/share/${token}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    })
       .then(async (res) => {
         const json = await res.json().catch(() => null);
         if (cancelled) return;
         if (!res.ok || !json) setState(res.status === 429 ? { kind: 'error' } : { kind: 'gone' });
-        else if (json.state === 'ok') setState({ kind: 'ok', content: json.content, allowDownloads: json.allowDownloads, expiresAt: json.expiresAt });
+        else if (json.state === 'ok')
+          setState({
+            kind: 'ok',
+            content: json.content,
+            allowDownloads: json.allowDownloads,
+            expiresAt: json.expiresAt,
+          });
         else if (json.state === 'passcode') setState({ kind: 'passcode', wrong: false });
         else setState({ kind: 'gone' });
       })
@@ -48,12 +69,22 @@ export function ShareView({ token }: { token: string }) {
   }, [token]);
 
   if (state.kind === 'loading') return <p className="text-muted">Opening…</p>;
-  if (state.kind === 'error') return <Alert tone="danger">Something went wrong opening this link. Please try again in a moment.</Alert>;
+  if (state.kind === 'error')
+    return (
+      <Alert tone="danger">
+        Something went wrong opening this link. Please try again in a moment.
+      </Alert>
+    );
   if (state.kind === 'gone')
     return (
       <div className="rounded-xl bg-surface p-6 shadow-card">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">This link is no longer available</h1>
-        <p className="mt-2 text-[15px] text-muted">It may have expired or been turned off by the person who shared it. Ask them for a fresh link.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
+          This link is no longer available
+        </h1>
+        <p className="mt-2 text-[15px] text-muted">
+          It may have expired or been turned off by the person who shared it. Ask them for a fresh
+          link.
+        </p>
       </div>
     );
   if (state.kind === 'passcode')
@@ -69,11 +100,20 @@ export function ShareView({ token }: { token: string }) {
       >
         <div className="flex items-center gap-2">
           <Lock className="size-5 text-primary-strong" aria-hidden />
-          <h1 className="text-xl font-bold tracking-tight text-ink">This report needs a passcode</h1>
+          <h1 className="text-xl font-bold tracking-tight text-ink">
+            This report needs a passcode
+          </h1>
         </div>
         <p className="text-[15px] text-muted">The person who shared it will have given you one.</p>
         {state.wrong && <Alert tone="danger">That passcode isn’t right.</Alert>}
-        <TextField label="Passcode" type="password" autoComplete="off" value={passcode} onChange={(e) => setPasscode(e.target.value)} required />
+        <TextField
+          label="Passcode"
+          type="password"
+          autoComplete="off"
+          value={passcode}
+          onChange={(e) => setPasscode(e.target.value)}
+          required
+        />
         <Button type="submit" loading={busy}>
           Open report
         </Button>
@@ -82,9 +122,23 @@ export function ShareView({ token }: { token: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-muted px-4 py-3 text-sm text-muted">
-        <span>This link works until {new Date(state.expiresAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}.</span>
+        <span>
+          This link works until{' '}
+          {new Date(state.expiresAt).toLocaleString('en-US', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })}
+          .
+        </span>
         {state.allowDownloads && (
-          <a href={`/api/v1/share/${token}?format=pdf`} onClick={(e) => { e.preventDefault(); void downloadPdf(token, passcode); }} className="inline-flex items-center gap-1.5 font-semibold text-primary-strong hover:underline">
+          <a
+            href={`/api/v1/share/${token}?format=pdf`}
+            onClick={(e) => {
+              e.preventDefault();
+              void downloadPdf(token, passcode);
+            }}
+            className="inline-flex items-center gap-1.5 font-semibold text-primary-strong hover:underline"
+          >
             <Download className="size-4" aria-hidden /> Download PDF
           </a>
         )}
@@ -97,7 +151,11 @@ export function ShareView({ token }: { token: string }) {
 }
 
 async function downloadPdf(token: string, passcode: string) {
-  const res = await fetch(`/api/v1/share/${token}?format=pdf`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(passcode ? { passcode } : {}) });
+  const res = await fetch(`/api/v1/share/${token}?format=pdf`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(passcode ? { passcode } : {}),
+  });
   if (!res.ok) return;
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);

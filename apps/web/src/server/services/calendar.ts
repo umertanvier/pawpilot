@@ -475,7 +475,10 @@ export async function getCalendar(
           const overdue =
             open &&
             at < t &&
-            (kind === 'preventive' || kind === 'vaccination' || kind === 'refill' || kind === 'task');
+            (kind === 'preventive' ||
+              kind === 'vaccination' ||
+              kind === 'refill' ||
+              kind === 'task');
           let status: CalendarItemDto['status'] =
             o?.status ??
             (at < t ? (kind === 'medication' ? 'unanswered' : 'scheduled') : 'scheduled');

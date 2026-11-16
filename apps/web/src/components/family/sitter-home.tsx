@@ -2,7 +2,12 @@
 import { Check, Phone, PawPrint, Pill, SkipForward } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { SPECIES_LABEL, type CareTaskDto, type ContactDto, type SitterAccessDto } from '@pawpilot/shared';
+import {
+  SPECIES_LABEL,
+  type CareTaskDto,
+  type ContactDto,
+  type SitterAccessDto,
+} from '@pawpilot/shared';
 import type { SitterOverviewDto } from '@/server/services/sitter';
 import { apiFetch, ApiClientError } from '@/lib/api-client';
 import { dateTimeIn, longDate, timeIn } from '@/lib/format';
@@ -15,12 +20,21 @@ import { TextField } from '../ui/field';
 function PetPhoto({ pet }: { pet: SitterOverviewDto['pets'][number] }) {
   if (!pet.photoVersion)
     return (
-      <span className="grid size-14 shrink-0 place-items-center rounded-full bg-peach text-primary-strong" aria-hidden>
+      <span
+        className="grid size-14 shrink-0 place-items-center rounded-full bg-peach text-primary-strong"
+        aria-hidden
+      >
         <PawPrint className="size-7" />
       </span>
     );
-  // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image endpoint
-  return <img src={`/api/v1/pets/${pet.id}/photo?v=${pet.photoVersion}`} alt={`Photo of ${pet.name}`} className="size-14 shrink-0 rounded-full object-cover" />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image endpoint
+    <img
+      src={`/api/v1/pets/${pet.id}/photo?v=${pet.photoVersion}`}
+      alt={`Photo of ${pet.name}`}
+      className="size-14 shrink-0 rounded-full object-cover"
+    />
+  );
 }
 
 function Contact({ c }: { c: ContactDto }) {
@@ -31,12 +45,18 @@ function Contact({ c }: { c: ContactDto }) {
         {c.organization && <span className="font-normal text-muted"> · {c.organization}</span>}
       </span>
       {c.phone && (
-        <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1.5 text-primary-strong hover:underline">
+        <a
+          href={`tel:${c.phone}`}
+          className="inline-flex items-center gap-1.5 text-primary-strong hover:underline"
+        >
           <Phone className="size-4" aria-hidden /> {c.phone}
         </a>
       )}
       {c.afterHoursPhone && (
-        <a href={`tel:${c.afterHoursPhone}`} className="inline-flex items-center gap-1.5 text-primary-strong hover:underline">
+        <a
+          href={`tel:${c.afterHoursPhone}`}
+          className="inline-flex items-center gap-1.5 text-primary-strong hover:underline"
+        >
           <Phone className="size-4" aria-hidden /> After hours: {c.afterHoursPhone}
         </a>
       )}
@@ -45,7 +65,17 @@ function Contact({ c }: { c: ContactDto }) {
   );
 }
 
-export function SitterHome({ overview, windows, timezone, householdName }: { overview: SitterOverviewDto | null; windows: SitterAccessDto[]; timezone: string; householdName: string }) {
+export function SitterHome({
+  overview,
+  windows,
+  timezone,
+  householdName,
+}: {
+  overview: SitterOverviewDto | null;
+  windows: SitterAccessDto[];
+  timezone: string;
+  householdName: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -60,11 +90,13 @@ export function SitterHome({ overview, windows, timezone, householdName }: { ove
         <Card>
           {next ? (
             <Alert tone="info" title={`Your access opens ${dateTimeIn(next.startsAt, timezone)}`}>
-              From then until {dateTimeIn(next.expiresAt, timezone)} you’ll see the pets, their instructions and your tasks here. Nothing to do until then.
+              From then until {dateTimeIn(next.expiresAt, timezone)} you’ll see the pets, their
+              instructions and your tasks here. Nothing to do until then.
             </Alert>
           ) : last ? (
             <Alert tone="info" title="Your sitting access has ended">
-              Thanks for helping out. If you’re sitting again, the owner can open a new window and this page will fill in automatically.
+              Thanks for helping out. If you’re sitting again, the owner can open a new window and
+              this page will fill in automatically.
             </Alert>
           ) : (
             <Alert tone="info" title="No sitting access yet">
@@ -80,7 +112,9 @@ export function SitterHome({ overview, windows, timezone, householdName }: { ove
     setBusy(t.id + status);
     setError(null);
     try {
-      await apiFetch(`/care-tasks/${t.id}/completions`, { body: { status, scheduledFor: t.nextDue, note: notes[t.id]?.trim() || null } });
+      await apiFetch(`/care-tasks/${t.id}/completions`, {
+        body: { status, scheduledFor: t.nextDue, note: notes[t.id]?.trim() || null },
+      });
       router.refresh();
     } catch (e) {
       setError(e instanceof ApiClientError ? e.message : 'Please try again.');
@@ -109,7 +143,9 @@ export function SitterHome({ overview, windows, timezone, householdName }: { ove
         <CardHeader title="Reach the owner" />
         <p className="text-[15px] text-ink">
           <span className="font-semibold">{overview.owner.name}</span>
-          {overview.owner.contact ? ` — ${overview.owner.contact}` : ' — no contact details written yet.'}
+          {overview.owner.contact
+            ? ` — ${overview.owner.contact}`
+            : ' — no contact details written yet.'}
         </p>
       </Card>
 
@@ -121,13 +157,20 @@ export function SitterHome({ overview, windows, timezone, householdName }: { ove
               <PetPhoto pet={p} />
               <div className="min-w-0 text-[15px]">
                 <p className="text-lg font-bold text-ink">
-                  {p.name} <span className="text-base font-normal text-muted">· {SPECIES_LABEL[p.species as 'dog' | 'cat'] ?? p.species}</span>
+                  {p.name}{' '}
+                  <span className="text-base font-normal text-muted">
+                    · {SPECIES_LABEL[p.species as 'dog' | 'cat'] ?? p.species}
+                  </span>
                 </p>
                 {p.allergies.length > 0 && (
                   <p className="font-semibold text-danger">Allergies: {p.allergies.join(', ')}</p>
                 )}
-                {p.medicalConditions.length > 0 && <p className="text-ink">Conditions: {p.medicalConditions.join(', ')}</p>}
-                {p.specialCareNotes && <p className="whitespace-pre-wrap text-ink">{p.specialCareNotes}</p>}
+                {p.medicalConditions.length > 0 && (
+                  <p className="text-ink">Conditions: {p.medicalConditions.join(', ')}</p>
+                )}
+                {p.specialCareNotes && (
+                  <p className="whitespace-pre-wrap text-ink">{p.specialCareNotes}</p>
+                )}
               </div>
             </li>
           ))}
@@ -135,26 +178,52 @@ export function SitterHome({ overview, windows, timezone, householdName }: { ove
       </Card>
 
       <Card>
-        <CardHeader title="Today’s tasks" description={overview.todayTasks.length ? 'Tap done as you go — the owner sees it right away.' : 'Nothing scheduled for you today.'} />
+        <CardHeader
+          title="Today’s tasks"
+          description={
+            overview.todayTasks.length
+              ? 'Tap done as you go — the owner sees it right away.'
+              : 'Nothing scheduled for you today.'
+          }
+        />
         <ul className="divide-y divide-line">
           {overview.todayTasks.map((t) => (
             <li key={t.id} className="flex flex-col gap-2 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-ink">{t.title}</span>
                 {t.petName && <span className="text-muted">· {t.petName}</span>}
-                {t.nextDue && <span className="text-muted">· {t.time ? timeIn(t.nextDue, t.timezone) : 'any time'}</span>}
+                {t.nextDue && (
+                  <span className="text-muted">
+                    · {t.time ? timeIn(t.nextDue, t.timezone) : 'any time'}
+                  </span>
+                )}
                 {t.nextDueStatus && <StatusPill status={t.nextDueStatus} />}
               </div>
-              {t.instructions && <p className="whitespace-pre-wrap text-[15px] text-ink">{t.instructions}</p>}
+              {t.instructions && (
+                <p className="whitespace-pre-wrap text-[15px] text-ink">{t.instructions}</p>
+              )}
               {t.canComplete && t.nextDueStatus !== 'completed' && (
                 <div className="flex flex-wrap items-end gap-2">
                   <div className="min-w-48 flex-1">
-                    <TextField label="Note (optional)" value={notes[t.id] ?? ''} onChange={(e) => setNotes((n) => ({ ...n, [t.id]: e.target.value }))} />
+                    <TextField
+                      label="Note (optional)"
+                      value={notes[t.id] ?? ''}
+                      onChange={(e) => setNotes((n) => ({ ...n, [t.id]: e.target.value }))}
+                    />
                   </div>
-                  <Button loading={busy === t.id + 'completed'} onClick={() => done(t, 'completed')} icon={<Check className="size-4" aria-hidden />}>
+                  <Button
+                    loading={busy === t.id + 'completed'}
+                    onClick={() => done(t, 'completed')}
+                    icon={<Check className="size-4" aria-hidden />}
+                  >
                     Done
                   </Button>
-                  <Button variant="secondary" loading={busy === t.id + 'skipped'} onClick={() => done(t, 'skipped')} icon={<SkipForward className="size-4" aria-hidden />}>
+                  <Button
+                    variant="secondary"
+                    loading={busy === t.id + 'skipped'}
+                    onClick={() => done(t, 'skipped')}
+                    icon={<SkipForward className="size-4" aria-hidden />}
+                  >
                     Skip
                   </Button>
                 </div>
@@ -166,7 +235,10 @@ export function SitterHome({ overview, windows, timezone, householdName }: { ove
 
       {overview.medications.length > 0 && (
         <Card>
-          <CardHeader title="Medications" description="Give exactly as written. When in doubt, call the owner." />
+          <CardHeader
+            title="Medications"
+            description="Give exactly as written. When in doubt, call the owner."
+          />
           <ul className="divide-y divide-line text-[15px]">
             {overview.medications.map((m, i) => (
               <li key={i} className="flex gap-3 py-2">

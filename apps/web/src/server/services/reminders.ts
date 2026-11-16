@@ -287,13 +287,19 @@ export async function actOnOccurrence(
     (input.action === 'complete' || input.action === 'skip' || input.action === 'reopen')
   ) {
     await withUser(ctx, async (tx) => {
-      const [task] = await tx<{ id: string; household_id: string; requires_photo_proof: boolean }[]>`
+      const [task] = await tx<
+        { id: string; household_id: string; requires_photo_proof: boolean }[]
+      >`
         select id, household_id, requires_photo_proof from public.care_tasks where id = ${r.source_id}`;
       if (!task) throw new AppError('NOT_FOUND', 'That task no longer exists.');
       if (input.action === 'reopen') {
-        const del = await tx`delete from public.task_completions where occurrence_id = ${occ.id} returning id`;
+        const del =
+          await tx`delete from public.task_completions where occurrence_id = ${occ.id} returning id`;
         if (!del.length)
-          throw new AppError('FORBIDDEN', 'Only the person who completed this, or a family member, can undo it.');
+          throw new AppError(
+            'FORBIDDEN',
+            'Only the person who completed this, or a family member, can undo it.',
+          );
       } else {
         await tx`
           insert into public.task_completions (household_id, care_task_id, occurrence_id, status, completed_at, note, completed_by)

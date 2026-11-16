@@ -1,6 +1,6 @@
 # PawPilot — Feature Checklist & Traceability Matrix
 
-> **Status:** updated after Phase 4 · **Date:** 2026-11-14 · Maintained every milestone.
+> **Status:** updated after Phase 5 · **Date:** 2026-11-16 · Maintained every milestone.
 > This file lists **every feature and sub-feature in the master command**, each with an ID, the build phase, where it is implemented (traceability), and its status.
 
 **Status values:** `Not started` · `In progress` · `Implemented` · `Tested` · `Verified complete` · `Blocked`
@@ -19,6 +19,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 **After Phase 3 (2026-11-12):** Care Inbox (M04), Paperwork Assistant (M05), the document & AI pipeline (PIPE), pagination/filtering/sorting, file access, AI limits, and 9 more database tables moved to Tested or Implemented. Everything AI-related was tested against a stand-in for OpenAI; how accurately the real model reads real vet paperwork is **not measured yet** (needs your OpenAI key with a spending cap, plus a few anonymized sample documents).
 
 **After Phase 4 (2026-11-14):** Health timeline (M06), Medications (M07), Vaccinations & preventive care (M08), Calendar (M11), Adherence history (M17), Notifications (M25) and notification settings (M26-12…16) moved to Tested or Implemented, with 10 more database tables. Push and email were tested against local stand-ins; **real phone delivery needs your Expo/EAS project (plus Apple Developer and Firebase), and real email needs a Resend key and a domain.** The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
+
+**After Phase 5 (2026-11-16):** Family & caregiver management (M09), Sitter Mode (M10), the responsibility matrix (M16), handover reports with share links (M18), the audit trail for household events (M22), household settings (M26-07…11) and the matching plan gates (SUB-20/21) moved to Tested, with 7 more database tables (household_invitations, care_tasks, task_assignments, task_completions, sitter_instructions, care_handover_reports, share_links). Invitation email was tested against the local Resend stand-in. The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
 
 | Area | Checklist rows | Status |
 |---|---|---|
@@ -208,7 +210,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M01-25 | Onboarding step: add first pet | 2 | | Not started |
 | M01-26 | Onboarding step: upload existing pet records | 3 | | Not started |
 | M01-27 | Onboarding step: configure basic reminders | 4 | | Implemented — web/mobile step links to the calendar and completes itself when the first reminder is made |
-| M01-28 | Onboarding step: invite household members | 5 | | Not started |
+| M01-28 | Onboarding step: invite household members | 5 | UI W+M · T I,E | Implemented — the welcome screen (web and phone) shows pending invitations first; inviting lives in Family & Caregivers |
 | M01-29 | Onboarding step: explain how PawPilot works | 2 | | Tested |
 | M01-30 | Skip nonessential steps & complete later (persistent onboarding card) | 2 | profiles.onboarding_state | Tested |
 
@@ -249,7 +251,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M02-31 | Per-pet appointments | 4 | | Tested (API + web E2E) · mobile Implemented |
 | M02-32 | Per-pet expenses | 6 | | Not started |
 | M02-33 | Per-pet care reminders | 4 | | Tested (API + web E2E) · mobile Implemented |
-| M02-34 | Per-pet caregivers & permissions | 5 | | Not started |
+| M02-34 | Per-pet caregivers & permissions | 5 | DB pet_permissions · API §13 · UI W+M · T I,R,E | Tested (per-pet permission editor, web + phone; T-HH-06) |
 | M02-35 | Per-pet health timeline | 4 | | Tested (API + web E2E) · mobile Implemented |
 | M02-36 | Add pet | 2 | | Tested (web E2E + API tests; mobile screen built) |
 | M02-37 | Edit pet | 2 | | Tested (partial edits never wipe other fields) |
@@ -265,7 +267,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-02 | Welcome section | 2 | Implemented |
 | M03-03 | Pet selector | 2 | Implemented (pet cards on dashboard and My Pets open each pet; household switcher with Phase 5) |
 | M03-04 | Multi-pet overview | 2 | Tested (dashboard shows every active pet with breed, age, weight, vet) |
-| M03-05 | Today's care tasks | 5 | Not started |
+| M03-05 | Today's care tasks | 5 | Tested — care tasks appear in Today (kind “task”) and in Family › Care tasks |
 | M03-06 | Upcoming appointments | 4 | Tested — dashboard “Today” card (web E2E) · mobile Home Today |
 | M03-07 | Medication reminders | 4 | Tested — doses in “Today” with Given/Skip (web E2E) · mobile Home |
 | M03-08 | Upcoming vaccinations | 4 | Implemented — vaccination due dates appear in Today and the calendar |
@@ -273,8 +275,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-10 | Missed or overdue tasks | 4–5 | In progress — overdue care and “Not logged” doses show in Today/calendar; caregiver task misses come with Phase 5 |
 | M03-11 | Recent uploaded documents | 3 | Tested (API + end-to-end, AI stand-in) |
 | M03-12 | Recent veterinary visits | 4 | In progress — attended vet appointments appear on each pet’s health timeline; no separate dashboard card yet |
-| M03-13 | Family/caregiver activity | 5 | Not started |
-| M03-14 | Assigned tasks | 5 | Not started |
+| M03-13 | Family/caregiver activity | 5 | Tested — Family › Activity feed (web + phone), filtered by what you may see |
+| M03-14 | Assigned tasks | 5 | Tested — “Only mine” filter on care tasks; assignee reminders |
 | M03-15 | Monthly pet expenses | 6 | Not started |
 | M03-16 | Important alerts | 3–8 | In progress — documents to review, details ready to add, notification bell; more alerts in Phases 5–8 |
 | M03-17 | Emergency information shortcut | 7 | Not started |
@@ -285,7 +287,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-22 | Quick action: Add appointment | 4 | Tested — “Add appointment or reminder” quick action → calendar (web E2E) · mobile Calendar + |
 | M03-23 | Quick action: Add expense | 6 | Not started |
 | M03-24 | Quick action: Create reminder | 4 | Tested — same quick action (web E2E) · mobile Calendar + |
-| M03-25 | Quick action: Invite caregiver | 5 | Not started |
+| M03-25 | Quick action: Invite caregiver | 5 | Implemented — dashboard quick action “Family & caregivers” → invite |
 | M03-26 | Quick action: Open Pet Wallet | 6 | Not started |
 | M03-27 | Quick action: Open Vet Bill Rescue | 6 | Not started |
 | M03-28 | Adapts to user's actual data | 2+ | Implemented |
@@ -464,7 +466,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M07-20 | Refill reminders | 4 | Tested (API + web E2E) · mobile Implemented |
 | M07-21 | Medication history | 4 | Tested (API + web E2E) · mobile Implemented |
 | M07-22 | Calendar view | 4 | Tested (doses on the shared calendar) |
-| M07-23 | Caregiver assignment | 5 | Not started |
+| M07-23 | Caregiver assignment | 5 | Implemented — medications show in the responsibility matrix for everyone who may log them; “medication” care tasks can be assigned |
 | M07-24 | Notification settings per medication | 4 | Tested — reminders on/off and “remind me before” per medication |
 | M07-25 | Edit medication records | 4 | Tested (API + web E2E) · mobile Implemented |
 | M07-26 | Discontinue medication records | 4 | Tested (API + web E2E) · mobile Implemented |
@@ -506,65 +508,65 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
 | M09-01 | Household creation | 1–2 | Tested |
-| M09-02 | Member invitations | 5 | Not started |
-| M09-03 | Invitation acceptance | 5 | Not started |
-| M09-04 | Invitation expiration | 5 | Not started |
-| M09-05 | Invitation revocation | 5 | Not started |
-| M09-06 | Role-based permissions | 5 | Not started |
-| M09-07 | Pet-specific access | 5 | Not started |
-| M09-08 | Member removal | 5 | Not started |
-| M09-09 | Caregiver activity | 5 | Not started |
+| M09-02 | Member invitations | 5 | Tested (API integration + web E2E) |
+| M09-03 | Invitation acceptance | 5 | Tested (API integration + web E2E) |
+| M09-04 | Invitation expiration | 5 | Tested (API integration + web E2E) |
+| M09-05 | Invitation revocation | 5 | Tested (API integration + web E2E) |
+| M09-06 | Role-based permissions | 5 | Tested (API integration + web E2E) |
+| M09-07 | Pet-specific access | 5 | Tested (API integration + web E2E) |
+| M09-08 | Member removal | 5 | Tested (API integration + web E2E) |
+| M09-09 | Caregiver activity | 5 | Tested (API integration + web E2E) |
 | M09-10 | Role: Owner | 1 | Tested |
-| M09-11 | Role: Family member | 5 | Not started |
-| M09-12 | Role: Caregiver | 5 | Not started |
-| M09-13 | Role: Pet sitter | 5 | Not started |
-| M09-14 | Control: which pets a person can access | 5 | Not started |
-| M09-15 | Control: which information they can view | 5 | Not started |
-| M09-16 | Control: whether they can edit records | 5 | Not started |
-| M09-17 | Control: whether they can complete tasks | 5 | Not started |
-| M09-18 | Control: whether they can view expenses | 5 | Not started |
-| M09-19 | Control: whether they can manage documents | 5 | Not started |
-| M09-20 | Control: whether they can invite others | 5 | Not started |
-| M09-21 | Assign feeding tasks | 5 | Not started |
-| M09-22 | Assign medication tasks | 5 | Not started |
-| M09-23 | Assign grooming tasks | 5 | Not started |
-| M09-24 | Assign appointments | 5 | Not started |
-| M09-25 | Assign custom care tasks | 5 | Not started |
-| M09-26 | Set due dates | 5 | Not started |
-| M09-27 | Create recurring tasks | 5 | Not started |
-| M09-28 | Add instructions | 5 | Not started |
-| M09-29 | Track completion | 5 | Not started |
-| M09-30 | Add notes | 5 | Not started |
-| M09-31 | Attach photo proof where appropriate | 5 | Not started |
-| M09-32 | Receive notifications for tasks | 5 | Not started |
-| M09-33 | Least-privilege access by default | 5 | Not started |
+| M09-11 | Role: Family member | 5 | Tested (API integration + web E2E) |
+| M09-12 | Role: Caregiver | 5 | Tested (API integration + web E2E) |
+| M09-13 | Role: Pet sitter | 5 | Tested (API integration + web E2E) |
+| M09-14 | Control: which pets a person can access | 5 | Tested (API integration + web E2E) |
+| M09-15 | Control: which information they can view | 5 | Tested (API integration + web E2E) |
+| M09-16 | Control: whether they can edit records | 5 | Tested (API integration + web E2E) |
+| M09-17 | Control: whether they can complete tasks | 5 | Tested (API integration + web E2E) |
+| M09-18 | Control: whether they can view expenses | 5 | Implemented (flag stored and editable; expenses arrive in Phase 6) |
+| M09-19 | Control: whether they can manage documents | 5 | Tested (API integration + web E2E) |
+| M09-20 | Control: whether they can invite others | 5 | Implemented (flag `invite`; the API honours it for family members) |
+| M09-21 | Assign feeding tasks | 5 | Tested (API integration + web E2E) |
+| M09-22 | Assign medication tasks | 5 | Tested (API integration + web E2E) |
+| M09-23 | Assign grooming tasks | 5 | Tested (API integration + web E2E) |
+| M09-24 | Assign appointments | 5 | Tested (API integration + web E2E) |
+| M09-25 | Assign custom care tasks | 5 | Tested (API integration + web E2E) |
+| M09-26 | Set due dates | 5 | Tested (API integration + web E2E) |
+| M09-27 | Create recurring tasks | 5 | Tested (API integration + web E2E) |
+| M09-28 | Add instructions | 5 | Tested (API integration + web E2E) |
+| M09-29 | Track completion | 5 | Tested (API integration + web E2E) |
+| M09-30 | Add notes | 5 | Tested (API integration + web E2E) |
+| M09-31 | Attach photo proof where appropriate | 5 | Tested (API integration + web E2E) |
+| M09-32 | Receive notifications for tasks | 5 | Tested (API integration + web E2E) |
+| M09-33 | Least-privilege access by default | 5 | Tested (API integration + web E2E) |
 
 ## M10 — Temporary Pet Sitter Mode
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M10-01 | Dedicated Pet Sitter Mode | 5 | Not started |
-| M10-02 | Select one or more pets | 5 | Not started |
-| M10-03 | Set access start date | 5 | Not started |
-| M10-04 | Set access expiry date | 5 | Not started |
-| M10-05 | Select information visible to sitter | 5 | Not started |
-| M10-06 | Add feeding instructions | 5 | Not started |
-| M10-07 | Add medication instructions | 5 | Not started |
-| M10-08 | Add care tasks | 5 | Not started |
-| M10-09 | Provide emergency contacts | 5 | Not started |
-| M10-10 | Provide vet clinic details | 5 | Not started |
-| M10-11 | Share important pet information | 5 | Not started |
-| M10-12 | Review sitter access | 5 | Not started |
-| M10-13 | Revoke access immediately | 5 | Not started |
-| M10-14 | Sitter access automatically expires | 5 | Not started |
-| M10-15 | No unrestricted household access for sitters | 5 | Not started |
-| M10-16 | Sitter UI: pet photos | 5 | Not started |
-| M10-17 | Sitter UI: feeding instructions | 5 | Not started |
-| M10-18 | Sitter UI: medication instructions | 5 | Not started |
-| M10-19 | Sitter UI: today's tasks | 5 | Not started |
-| M10-20 | Sitter UI: emergency information | 5 | Not started |
-| M10-21 | Sitter UI: veterinary contacts | 5 | Not started |
-| M10-22 | Sitter UI: owner contact details | 5 | Not started |
+| M10-01 | Dedicated Pet Sitter Mode | 5 | Tested (API integration + web E2E) |
+| M10-02 | Select one or more pets | 5 | Tested (API integration + web E2E) |
+| M10-03 | Set access start date | 5 | Tested (API integration + web E2E) |
+| M10-04 | Set access expiry date | 5 | Tested (API integration + web E2E) |
+| M10-05 | Select information visible to sitter | 5 | Tested (API integration + web E2E) |
+| M10-06 | Add feeding instructions | 5 | Tested (API integration + web E2E) |
+| M10-07 | Add medication instructions | 5 | Tested (API integration + web E2E) |
+| M10-08 | Add care tasks | 5 | Tested (API integration + web E2E) |
+| M10-09 | Provide emergency contacts | 5 | Tested (API integration + web E2E) |
+| M10-10 | Provide vet clinic details | 5 | Tested (API integration + web E2E) |
+| M10-11 | Share important pet information | 5 | Tested (API integration + web E2E) |
+| M10-12 | Review sitter access | 5 | Tested (API integration + web E2E) |
+| M10-13 | Revoke access immediately | 5 | Tested (API integration + web E2E) |
+| M10-14 | Sitter access automatically expires | 5 | Tested (API integration + web E2E) |
+| M10-15 | No unrestricted household access for sitters | 5 | Tested (API integration + web E2E) |
+| M10-16 | Sitter UI: pet photos | 5 | Tested (API integration + web E2E) |
+| M10-17 | Sitter UI: feeding instructions | 5 | Tested (API integration + web E2E) |
+| M10-18 | Sitter UI: medication instructions | 5 | Tested (API integration + web E2E) |
+| M10-19 | Sitter UI: today's tasks | 5 | Tested (API integration + web E2E) |
+| M10-20 | Sitter UI: emergency information | 5 | Tested (API integration + web E2E) |
+| M10-21 | Sitter UI: veterinary contacts | 5 | Tested (API integration + web E2E) |
+| M10-22 | Sitter UI: owner contact details | 5 | Tested (API integration + web E2E) |
 
 ## M11 — Shared care calendar
 
@@ -576,14 +578,14 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M11-04 | Event: vaccinations | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-05 | Event: preventive-care tasks | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-06 | Event: grooming appointments | 4 | Tested (API + web E2E) · mobile Implemented |
-| M11-07 | Event: recurring care tasks | 5 | Not started |
-| M11-08 | Event: sitter assignments | 5 | Not started |
+| M11-07 | Event: recurring care tasks | 5 | Tested — care tasks are reminders (calendar kind “task”) |
+| M11-08 | Event: sitter assignments | 5 | Tested — sitter-only tasks appear only for the sitter, only inside the window |
 | M11-09 | Event: custom reminders | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-10 | Day view | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-11 | Week view | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-12 | Month view | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-13 | Filter: pet | 4 | Tested (API + web E2E) · mobile Implemented |
-| M11-14 | Filter: household member | 5 | Not started |
+| M11-14 | Filter: household member | 5 | Implemented — Activity feed filter by member; “Only mine” on tasks |
 | M11-15 | Filter: event type | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-16 | Filter: completion status | 4 | Tested (API + web E2E) · mobile Implemented |
 | M11-17 | Event creation | 4 | Tested (API + web E2E) · mobile Implemented |
@@ -731,21 +733,21 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M16-01 | Visual matrix: members × responsibilities | 5 | Not started |
-| M16-02 | Responsibility: feeding | 5 | Not started |
-| M16-03 | Responsibility: medication | 5 | Not started |
-| M16-04 | Responsibility: grooming | 5 | Not started |
-| M16-05 | Responsibility: walking | 5 | Not started |
-| M16-06 | Responsibility: appointments | 5 | Not started |
-| M16-07 | Responsibility: preventive care | 5 | Not started |
-| M16-08 | Responsibility: pet-sitter duties | 5 | Not started |
-| M16-09 | Show assigned person | 5 | Not started |
-| M16-10 | Show task frequency | 5 | Not started |
-| M16-11 | Show completion status | 5 | Not started |
-| M16-12 | Show overdue status | 5 | Not started |
-| M16-13 | Show upcoming responsibilities | 5 | Not started |
-| M16-14 | Identify unassigned responsibilities | 5 | Not started |
-| M16-15 | Identify overlapping assignments | 5 | Not started |
+| M16-01 | Visual matrix: members × responsibilities | 5 | Tested (API integration + web E2E) |
+| M16-02 | Responsibility: feeding | 5 | Tested (API integration + web E2E) |
+| M16-03 | Responsibility: medication | 5 | Tested (API integration + web E2E) |
+| M16-04 | Responsibility: grooming | 5 | Tested (API integration + web E2E) |
+| M16-05 | Responsibility: walking | 5 | Tested (API integration + web E2E) |
+| M16-06 | Responsibility: appointments | 5 | Tested (API integration + web E2E) |
+| M16-07 | Responsibility: preventive care | 5 | Tested (API integration + web E2E) |
+| M16-08 | Responsibility: pet-sitter duties | 5 | Tested (API integration + web E2E) |
+| M16-09 | Show assigned person | 5 | Tested (API integration + web E2E) |
+| M16-10 | Show task frequency | 5 | Tested (API integration + web E2E) |
+| M16-11 | Show completion status | 5 | Tested (API integration + web E2E) |
+| M16-12 | Show overdue status | 5 | Tested (API integration + web E2E) |
+| M16-13 | Show upcoming responsibilities | 5 | Tested (API integration + web E2E) |
+| M16-14 | Identify unassigned responsibilities | 5 | Tested (API integration + web E2E) |
+| M16-15 | Identify overlapping assignments | 5 | Tested (API integration + web E2E) |
 
 ## M17 — Medication adherence history
 
@@ -766,21 +768,21 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M18-01 | Create handover report for family/caregiver/sitter | 5 | Not started |
-| M18-02 | Pet profile | 5 | Not started |
-| M18-03 | Feeding instructions | 5 | Not started |
-| M18-04 | Medication instructions | 5 | Not started |
-| M18-05 | Schedule | 5 | Not started |
-| M18-06 | Important health info | 5 | Not started |
-| M18-07 | Emergency contacts | 5 | Not started |
-| M18-08 | Veterinary details | 5 | Not started |
-| M18-09 | Upcoming appointments | 5 | Not started |
-| M18-10 | Assigned responsibilities | 5 | Not started |
-| M18-11 | Editing | 5 | Not started |
-| M18-12 | Preview | 5 | Not started |
-| M18-13 | Download | 5 | Not started |
-| M18-14 | Controlled sharing | 5 | Not started |
-| M18-15 | Expiration for temporary access | 5 | Not started |
+| M18-01 | Create handover report for family/caregiver/sitter | 5 | Tested (API integration + web E2E) |
+| M18-02 | Pet profile | 5 | Tested (API integration + web E2E) |
+| M18-03 | Feeding instructions | 5 | Tested (API integration + web E2E) |
+| M18-04 | Medication instructions | 5 | Tested (API integration + web E2E) |
+| M18-05 | Schedule | 5 | Tested (API integration + web E2E) |
+| M18-06 | Important health info | 5 | Tested (API integration + web E2E) |
+| M18-07 | Emergency contacts | 5 | Tested (API integration + web E2E) |
+| M18-08 | Veterinary details | 5 | Tested (API integration + web E2E) |
+| M18-09 | Upcoming appointments | 5 | Tested (API integration + web E2E) |
+| M18-10 | Assigned responsibilities | 5 | Tested (API integration + web E2E) |
+| M18-11 | Editing | 5 | Tested (API integration + web E2E) |
+| M18-12 | Preview | 5 | Tested (API integration + web E2E) |
+| M18-13 | Download | 5 | Tested (API integration + web E2E) |
+| M18-14 | Controlled sharing | 5 | Tested (API integration + web E2E) |
+| M18-15 | Expiration for temporary access | 5 | Tested (API integration + web E2E) |
 
 ## M19 — Pet care cost forecast
 
@@ -853,15 +855,15 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M22-03 | Track document edits | 3 | Not started |
 | M22-04 | Track record creation | 4 | Implemented (audit triggers on health tables) |
 | M22-05 | Track record edits | 4 | Implemented (audit triggers + record edit history) |
-| M22-06 | Track task completion | 5 | Not started |
+| M22-06 | Track task completion | 5 | Tested (API integration + web E2E) |
 | M22-07 | Track medication confirmation | 4 | Implemented (dose logs audited) |
 | M22-08 | Track reminder changes | 4 | Implemented (reminder/medication changes audited) |
 | M22-09 | Track appointment changes | 4 | Implemented (appointment changes audited) |
-| M22-10 | Track member invitations | 5 | Not started |
-| M22-11 | Track member removals | 5 | Not started |
-| M22-12 | Track sitter access creation | 5 | Not started |
-| M22-13 | Track sitter access expiration | 5 | Not started |
-| M22-14 | Track access revocation | 5 | Not started |
+| M22-10 | Track member invitations | 5 | Tested (audit entries + Activity feed) |
+| M22-11 | Track member removals | 5 | Tested (audit entries + Activity feed) |
+| M22-12 | Track sitter access creation | 5 | Tested (audit entries + Activity feed) |
+| M22-13 | Track sitter access expiration | 5 | Tested (audit entries + Activity feed) |
+| M22-14 | Track access revocation | 5 | Tested (audit entries + Activity feed) |
 | M22-15 | Track sharing events | 7 | Not started |
 | M22-16 | Track important account changes | 1 | Tested |
 | M22-17 | Entry: actor | 1 | Tested |
@@ -1008,10 +1010,10 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M25-02 | Category: appointment reminders | 4 | Tested (API + web E2E) · mobile Implemented |
 | M25-03 | Category: vaccination reminders | 4 | Tested (API + web E2E) · mobile Implemented |
 | M25-04 | Category: preventive-care reminders | 4 | Tested (API + web E2E) · mobile Implemented |
-| M25-05 | Category: caregiver task reminders | 5 | Not started |
-| M25-06 | Category: missed task notifications | 5 | Not started |
-| M25-07 | Category: household invitations | 5 | Not started |
-| M25-08 | Category: sitter access notifications | 5 | Not started |
+| M25-05 | Category: caregiver task reminders | 5 | Tested (engine + API integration) |
+| M25-06 | Category: missed task notifications | 5 | Tested (engine + API integration) |
+| M25-07 | Category: household invitations | 5 | Tested (engine + API integration) |
+| M25-08 | Category: sitter access notifications | 5 | Tested (engine + API integration) |
 | M25-09 | Category: document processing updates | 3 | Implemented — “Ready to review” / “We couldn’t read …” notification when reading finishes |
 | M25-10 | Category: important account alerts | 1/4 | In progress — category and settings exist; first alerts arrive with later security features |
 | M25-11 | Category: subscription alerts | 8 | Not started |
@@ -1039,11 +1041,11 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M26-04 | Account: password | 1 | Implemented — needs live Supabase to test |
 | M26-05 | Account: security | 1 | Implemented |
 | M26-06 | Account: active sessions where practical | 1/10 | In progress (sign out everywhere done; device list not offered by Supabase API) |
-| M26-07 | Household: members | 5 | Not started |
-| M26-08 | Household: roles | 5 | Not started |
-| M26-09 | Household: pet access | 5 | Not started |
-| M26-10 | Household: invitations | 5 | Not started |
-| M26-11 | Household: permissions | 5 | Not started |
+| M26-07 | Household: members | 5 | Tested (API integration + web E2E; phone screens type-checked and bundled) |
+| M26-08 | Household: roles | 5 | Tested (API integration + web E2E; phone screens type-checked and bundled) |
+| M26-09 | Household: pet access | 5 | Tested (API integration + web E2E; phone screens type-checked and bundled) |
+| M26-10 | Household: invitations | 5 | Tested (API integration + web E2E; phone screens type-checked and bundled) |
+| M26-11 | Household: permissions | 5 | Tested (API integration + web E2E; phone screens type-checked and bundled) |
 | M26-12 | Notifications: push preferences | 4 | Tested (API + web E2E) |
 | M26-13 | Notifications: email preferences | 4 | Tested (needs Resend live to actually send) |
 | M26-14 | Notifications: quiet hours | 4 | Tested (API + web E2E) |
@@ -1093,8 +1095,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-17 | Family: proposed $5.99/month | 8 | Not started |
 | SUB-18 | Family: multiple pets up to configurable limit | 8 | Not started |
 | SUB-19 | Family: additional household members | 8 | Not started |
-| SUB-20 | Family: advanced caregiver coordination | 5 | Not started |
-| SUB-21 | Family: temporary sitter mode | 5 | Not started |
+| SUB-20 | Family: advanced caregiver coordination | 5 | Tested — task assignment and sitter windows are refused below the Family plan (DB trigger + 402) |
+| SUB-21 | Family: temporary sitter mode | 5 | Tested — Sitter Mode needs the Family plan (DB trigger + 402) |
 | SUB-22 | Family: insurance organization | 6 | Not started |
 | SUB-23 | Family: higher AI allowance | 8 | Not started |
 | SUB-24 | Family: advanced reports | 7 | Not started |
@@ -1146,7 +1148,7 @@ Per-table migration tracker (status updated per phase):
 | 1 | profiles | 1 | Tested | | 26 | expense_categories | 6 | Not started |
 | 2 | households | 1 | Tested | | 27 | insurance_policies | 6 | Not started |
 | 3 | household_members | 1 | Tested | | 28 | insurance_claims | 6 | Not started |
-| 4 | household_invitations | 5 | Not started | | 29 | claim_documents | 6 | Not started |
+| 4 | household_invitations | 5 | Tested (RLS pgTAP + API) | | 29 | claim_documents | 6 | Not started |
 | 5 | pets | 2 | Tested (vet links, archive, photo, plan limit) | | 30 | vet_estimates | 6 | Not started |
 | 6 | pet_permissions | 1 | Tested | | 31 | vet_estimate_items | 6 | Not started |
 | 7 | pet_documents | 3 | Tested | | 32 | vet_bill_analyses | 6 | Not started |
@@ -1155,18 +1157,18 @@ Per-table migration tracker (status updated per phase):
 | 10 | health_records | 4 | Tested (RLS pgTAP + API) | | 35 | assistance_applications | 6 | Not started |
 | 11 | medications | 4 | Tested (RLS pgTAP + API) | | 36 | assistance_application_documents | 6 | Not started |
 | 12 | medication_schedules | 4 | Tested (RLS pgTAP + API) | | 37 | health_passports | 7 | Not started |
-| 13 | medication_logs | 4 | Tested (RLS pgTAP + API) | | 38 | share_links | 5 | Not started |
+| 13 | medication_logs | 4 | Tested (RLS pgTAP + API) | | 38 | share_links | 5 | Tested (snapshot, passcode, expiry, revocation, access log) |
 | 14 | vaccinations | 4 | Tested (RLS pgTAP + API) | | 39 | emergency_cards | 7 | Not started |
-| 15 | preventive_care | 4 | Tested (RLS pgTAP + API) | | 40 | care_handover_reports | 5 | Not started |
+| 15 | preventive_care | 4 | Tested (RLS pgTAP + API) | | 40 | care_handover_reports | 5 | Tested (RLS pgTAP + API) |
 | 16 | appointments | 4 | Tested (RLS pgTAP + API) | | 41 | cost_forecasts | 6 | Not started |
 | 17 | calendar_events | 4 | Tested (RLS pgTAP + API) | | 42 | life_stage_checklists | 7 | Not started |
 | 18 | reminders | 4 | Tested (RLS pgTAP + API) | | 43 | checklist_items | 7 | Not started |
 | 19 | notifications | 4 | Tested (RLS pgTAP + API) | | 44 | audit_logs | 1 | Tested |
-| 20 | care_tasks | 5 | Not started | | 45 | subscriptions | 1 | Tested |
-| 21 | task_assignments | 5 | Not started | | 46 | subscription_entitlements | 1 | Implemented |
-| 22 | task_completions | 5 | Not started | | 47 | ai_usage_logs | 3 | Tested |
-| 23 | sitter_access | 5 | Tested (table + time-window rules) | | 48 | support_requests | 1 | Tested |
-| 24 | sitter_instructions | 5 | Not started | | 49 | user_notification_preferences | 4 | Tested (RLS pgTAP + API) |
+| 20 | care_tasks | 5 | Tested (RLS pgTAP + API) | | 45 | subscriptions | 1 | Tested |
+| 21 | task_assignments | 5 | Tested (RLS pgTAP + API) | | 46 | subscription_entitlements | 1 | Implemented |
+| 22 | task_completions | 5 | Tested (RLS pgTAP + API) | | 47 | ai_usage_logs | 3 | Tested |
+| 23 | sitter_access | 5 | Tested (window rules, plan gate, notifications) | | 48 | support_requests | 1 | Tested |
+| 24 | sitter_instructions | 5 | Tested (RLS pgTAP + API) | | 49 | user_notification_preferences | 4 | Tested (RLS pgTAP + API) |
 | 25 | expenses | 6 | Not started | | + | supporting tables: contacts, weight_measurements (Phase 2) · upload sessions, document_duplicates, confirmed_items, document_chunks, jobs, usage_counters, assistant conversations/messages (Phase 3) · reminder_occurrences, … (later) | per feature | Phase 2 + Phase 3 tables Tested; later ones Not started |
 
 ## SEC — Security & privacy (§22)
@@ -1215,7 +1217,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | UX-28 | Web nav: Health Records | 4 | Tested — “Health” in the web menu (per-pet health hub) |
 | UX-29 | Web nav: Medications | 4 | Tested — Medications live inside Health |
 | UX-30 | Web nav: Calendar | 4 | Tested — “Calendar” in the web menu; mobile Calendar tab |
-| UX-31 | Web nav: Family & Caregivers | 5 | Not started |
+| UX-31 | Web nav: Family & Caregivers | 5 | Tested (nav item; sitters get a focused “Sitter Mode” nav) |
 | UX-32 | Web nav: Pet Wallet | 6 | Not started |
 | UX-33 | Web nav: Vet Bill Rescue | 6 | Not started |
 | UX-34 | Web nav: Reports | 7 | Not started |
@@ -1341,11 +1343,11 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | T-AI-01…07 | Correct pet context · Source references · Missing info · Uncertain extraction · Prompt injection · Unauthorized data access · Medical safety boundaries | 3 | Tested with the AI stand-in (app-side checks). Evaluation with the real model on sample documents: Blocked — needs your OpenAI key (with budget) and anonymized samples |
 | T-MED-01…08 | Create · Schedule reminders · Mark completed · Mark skipped · Missed reminder · End date · Refill reminder · Caregiver permissions | 4–5 | Tested for Phase 4 (API integration T-MED-01…08 + web E2E); caregiver *assignment* parts come in Phase 5 |
 | T-CAL-01…09 | Create appointment · Edit appointment · Recurring event · Timezone · DST transition · Notification delivery · Quiet hours · Snooze · Duplicate prevention | 4 | Tested (API integration T-CAL-01…09, DST unit tests, web E2E) |
-| T-HH-01…08 | Invite · Accept · Revoke invite · Change role · Remove member · Pet-specific permissions · Expired sitter access · Immediate revocation | 5 | Not started |
+| T-HH-01…08 | Invite · Accept · Revoke invite · Change role · Remove member · Pet-specific permissions · Expired sitter access · Immediate revocation | 5 | Tested (API integration T-HH-01…08, 44 pgTAP incl. before/during/after/revoked sitter window, 6 web E2E journeys) |
 | T-FIN-01…08 | Add expense · Update expense · Category totals · Insurance info · Claim pack generation · Vet estimate extraction · Estimate comparison · Assistance application tracking | 6 | Not started |
-| T-EXP-01…07 | Vet Visit Prep PDF · Passport PDF · Emergency card · Handover report · Lost Pet pack · Share-link expiration · Share-link revocation | 5–7 | Not started |
+| T-EXP-01…07 | Vet Visit Prep PDF · Passport PDF · Emergency card · Handover report · Lost Pet pack · Share-link expiration · Share-link revocation | 5–7 | #4 (handover PDF), #6 and #7 (share-link expiry, revocation, passcode) Tested in Phase 5; others in their phases |
 | T-SUB-01…09 | Free plan · Upgrade · Downgrade · Cancellation · Expiration · Restore purchase · Failed payment · Usage limit · Server-side entitlement validation | 8 | Not started |
-| T-SEC-01…08 | Can't access another user's pet · another household's documents · sitter restricted info · expired invite · expired share link · revoked share link · frontend manipulation bypass · subscription limit bypass | 1–10 | #1, #2, #3, #7, #8 Tested (pets, documents, sitters, plan limit, CSRF/IDOR); others in their phases |
+| T-SEC-01…08 | Can't access another user's pet · another household's documents · sitter restricted info · expired invite · expired share link · revoked share link · frontend manipulation bypass · subscription limit bypass | 1–10 | All eight Tested (#4 expired invite, #5/#6 share links added in Phase 5) |
 | T-GEN-01 | Automated tests wherever practical; manual tests documented | all | In progress |
 | T-GEN-02 | Feature not complete just because page renders | all | Implemented |
 

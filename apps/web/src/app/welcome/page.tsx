@@ -24,12 +24,15 @@ export default async function WelcomePage() {
           Step 1 of 6 · Your account is ready
         </p>
         <h1 className="mt-2 text-[32px] font-extrabold leading-tight tracking-tight text-ink">
-          {first ? `Welcome, ${first}.` : 'Welcome.'} {invitations.length ? 'You’re invited.' : 'Let’s set up your household.'}
+          {first ? `Welcome, ${first}.` : 'Welcome.'}{' '}
+          {invitations.length ? 'You’re invited.' : 'Let’s set up your household.'}
         </h1>
         {invitations.length > 0 && (
           <div className="mt-6">
             <PendingInvitations invitations={invitations} standalone />
-            <p className="mt-6 text-[15px] text-muted">Or, if you’d rather run your own household:</p>
+            <p className="mt-6 text-[15px] text-muted">
+              Or, if you’d rather run your own household:
+            </p>
           </div>
         )}
         <p className="mt-3 text-[17px] leading-7 text-muted">

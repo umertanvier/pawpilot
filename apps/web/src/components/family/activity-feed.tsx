@@ -9,7 +9,14 @@ import { Button } from '../ui/button';
 import { Card, CardHeader } from '../ui/card';
 import { SelectField, TextField } from '../ui/field';
 
-type Query = { petId?: string; actorId?: string; action?: string; from?: string; to?: string; limit: number };
+type Query = {
+  petId?: string;
+  actorId?: string;
+  action?: string;
+  from?: string;
+  to?: string;
+  limit: number;
+};
 
 export function ActivityFeed({
   householdId,
@@ -37,23 +44,35 @@ export function ActivityFeed({
   const apply = (patch: Partial<Query>) => {
     const q = new URLSearchParams();
     const merged = { ...query, ...patch };
-    for (const k of ['petId', 'actorId', 'action', 'from', 'to'] as const) if (merged[k]) q.set(k, merged[k]!);
+    for (const k of ['petId', 'actorId', 'action', 'from', 'to'] as const)
+      if (merged[k]) q.set(k, merged[k]!);
     router.replace(`${pathname}${q.size ? `?${q}` : ''}`);
     setExtra([]);
   };
 
   return (
     <Card>
-      <CardHeader title="Activity" description="Who did what, and when. Everyone sees the pets they have access to; the owner sees everything." />
+      <CardHeader
+        title="Activity"
+        description="Who did what, and when. Everyone sees the pets they have access to; the owner sees everything."
+      />
       <div className="mb-4 grid gap-3 sm:grid-cols-4">
-        <SelectField label="What" value={query.action ?? ''} onChange={(e) => apply({ action: e.target.value || undefined })}>
+        <SelectField
+          label="What"
+          value={query.action ?? ''}
+          onChange={(e) => apply({ action: e.target.value || undefined })}
+        >
           {ACTIVITY_FILTERS.map((f) => (
             <option key={f.value} value={f.value}>
               {f.label}
             </option>
           ))}
         </SelectField>
-        <SelectField label="Who" value={query.actorId ?? ''} onChange={(e) => apply({ actorId: e.target.value || undefined })}>
+        <SelectField
+          label="Who"
+          value={query.actorId ?? ''}
+          onChange={(e) => apply({ actorId: e.target.value || undefined })}
+        >
           <option value="">Anyone</option>
           {members.map((m) => (
             <option key={m.id} value={m.id}>
@@ -61,7 +80,11 @@ export function ActivityFeed({
             </option>
           ))}
         </SelectField>
-        <SelectField label="Pet" value={query.petId ?? ''} onChange={(e) => apply({ petId: e.target.value || undefined })}>
+        <SelectField
+          label="Pet"
+          value={query.petId ?? ''}
+          onChange={(e) => apply({ petId: e.target.value || undefined })}
+        >
           <option value="">Any pet</option>
           {pets.map((p) => (
             <option key={p.id} value={p.id}>
@@ -69,7 +92,12 @@ export function ActivityFeed({
             </option>
           ))}
         </SelectField>
-        <TextField label="From" type="date" value={query.from ?? ''} onChange={(e) => apply({ from: e.target.value || undefined })} />
+        <TextField
+          label="From"
+          type="date"
+          value={query.from ?? ''}
+          onChange={(e) => apply({ from: e.target.value || undefined })}
+        />
       </div>
       {error && <Alert tone="danger">{error}</Alert>}
       {items.length === 0 ? (
@@ -77,7 +105,10 @@ export function ActivityFeed({
       ) : (
         <ol className="divide-y divide-line">
           {items.map((i) => (
-            <li key={i.id} className="flex flex-col gap-0.5 py-3 text-[15px] sm:flex-row sm:items-baseline sm:gap-4">
+            <li
+              key={i.id}
+              className="flex flex-col gap-0.5 py-3 text-[15px] sm:flex-row sm:items-baseline sm:gap-4"
+            >
               <time dateTime={i.at} className="shrink-0 text-sm text-muted sm:w-40">
                 {dateTimeIn(i.at, timezone)}
               </time>
@@ -98,9 +129,12 @@ export function ActivityFeed({
               setError(null);
               try {
                 const q = new URLSearchParams();
-                for (const k of ['petId', 'actorId', 'action', 'from', 'to'] as const) if (query[k]) q.set(k, query[k]!);
+                for (const k of ['petId', 'actorId', 'action', 'from', 'to'] as const)
+                  if (query[k]) q.set(k, query[k]!);
                 q.set('before', nextBefore);
-                const r = await apiFetch<{ items: ActivityEntryDto[]; nextBefore: string | null }>(`/households/${householdId}/activity?${q}`);
+                const r = await apiFetch<{ items: ActivityEntryDto[]; nextBefore: string | null }>(
+                  `/households/${householdId}/activity?${q}`,
+                );
                 setExtra((x) => [...x, ...r.items]);
                 setNextBefore(r.nextBefore);
               } catch (e) {

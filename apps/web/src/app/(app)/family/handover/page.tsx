@@ -23,7 +23,9 @@ export default async function FamilyHandoverPage() {
       timezone={household.timezone}
       reports={reports}
       pets={pets.map((p) => ({ id: p.id, name: p.name }))}
-      sitters={access.filter((a) => a.state === 'active' || a.state === 'upcoming').map((a) => ({ id: a.id, label: `${a.memberName}${a.label ? ` · ${a.label}` : ''}` }))}
+      sitters={access
+        .filter((a) => a.state === 'active' || a.state === 'upcoming')
+        .map((a) => ({ id: a.id, label: `${a.memberName}${a.label ? ` · ${a.label}` : ''}` }))}
     />
   );
 }

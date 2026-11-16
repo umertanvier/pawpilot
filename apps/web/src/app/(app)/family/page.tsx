@@ -21,7 +21,12 @@ export default async function FamilyPeoplePage() {
     <MembersPanel
       householdId={household.id}
       role={household.role}
-      plan={{ code: plan.code, name: plan.name, maxMembers: plan.limits.maxMembers, sitterMode: plan.features.sitterMode }}
+      plan={{
+        code: plan.code,
+        name: plan.name,
+        maxMembers: plan.limits.maxMembers,
+        sitterMode: plan.features.sitterMode,
+      }}
       members={members}
       invitations={invitations}
       pets={pets.map((p) => ({ id: p.id, name: p.name }))}

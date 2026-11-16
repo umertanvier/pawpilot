@@ -1,4 +1,10 @@
-import { PLANS, TASK_TYPE_LABEL, formatTimeOfDay, type CareTaskDto, type ResponsibilityMatrixDto } from '@pawpilot/shared';
+import {
+  PLANS,
+  TASK_TYPE_LABEL,
+  formatTimeOfDay,
+  type CareTaskDto,
+  type ResponsibilityMatrixDto,
+} from '@pawpilot/shared';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { Camera } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
@@ -48,7 +54,10 @@ export default function TasksScreen() {
 
   const visible = (tasks ?? [])
     .filter((t) => showPaused || t.active)
-    .sort((a, b) => Number(b.active) - Number(a.active) || (a.nextDue ?? '9').localeCompare(b.nextDue ?? '9'));
+    .sort(
+      (a, b) =>
+        Number(b.active) - Number(a.active) || (a.nextDue ?? '9').localeCompare(b.nextDue ?? '9'),
+    );
   const canCreate = h.role !== 'sitter';
 
   return (
@@ -75,7 +84,11 @@ export default function TasksScreen() {
         onChange={setView}
         options={[
           { value: 'list', label: 'Tasks' },
-          { value: 'matrix', label: 'Who does what', badge: matrix ? matrix.unassignedCount + matrix.overlapCount : undefined },
+          {
+            value: 'matrix',
+            label: 'Who does what',
+            badge: matrix ? matrix.unassignedCount + matrix.overlapCount : undefined,
+          },
         ]}
       />
       {view === 'list' ? (
@@ -87,8 +100,15 @@ export default function TasksScreen() {
           {tasks === null ? <Text tone="muted">Loading…</Text> : null}
           {tasks && visible.length === 0 ? (
             <Card style={{ gap: 8 }}>
-              <Text variant="h3">{tasks.length === 0 ? 'No care tasks yet' : 'Nothing matches those filters'}</Text>
-              {tasks.length === 0 ? <Text tone="muted">Start with the daily basics — breakfast, dinner, walks — and assign each one to a person.</Text> : null}
+              <Text variant="h3">
+                {tasks.length === 0 ? 'No care tasks yet' : 'Nothing matches those filters'}
+              </Text>
+              {tasks.length === 0 ? (
+                <Text tone="muted">
+                  Start with the daily basics — breakfast, dinner, walks — and assign each one to a
+                  person.
+                </Text>
+              ) : null}
             </Card>
           ) : null}
           {visible.map((t) => (
@@ -105,7 +125,14 @@ export default function TasksScreen() {
                   </Text>
                   {t.requiresPhotoProof ? <Camera size={16} color={c.textMuted} /> : null}
                   {!t.active ? (
-                    <View style={{ backgroundColor: c.surfaceMuted, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 }}>
+                    <View
+                      style={{
+                        backgroundColor: c.surfaceMuted,
+                        borderRadius: radius.pill,
+                        paddingHorizontal: 8,
+                        paddingVertical: 2,
+                      }}
+                    >
                       <Text variant="caption" weight="bold" tone="muted">
                         Paused
                       </Text>
@@ -119,8 +146,14 @@ export default function TasksScreen() {
                   {t.petName ? ` · ${t.petName}` : ' · Whole household'} · {t.recurrenceText}
                   {t.time ? ` at ${formatTimeOfDay(t.time)}` : ''}
                 </Text>
-                <Text variant="bodySm" tone={t.assignees.length ? 'muted' : 'danger'} weight={t.assignees.length ? 'regular' : 'semibold'}>
-                  {t.assignees.length ? `Assigned to ${t.assignees.map((a) => a.name).join(', ')}` : 'Nobody assigned'}
+                <Text
+                  variant="bodySm"
+                  tone={t.assignees.length ? 'muted' : 'danger'}
+                  weight={t.assignees.length ? 'regular' : 'semibold'}
+                >
+                  {t.assignees.length
+                    ? `Assigned to ${t.assignees.map((a) => a.name).join(', ')}`
+                    : 'Nobody assigned'}
                   {t.nextDue && t.active ? ` · next ${when(t.nextDue, h.timezone)}` : ''}
                 </Text>
               </Card>
@@ -143,7 +176,12 @@ export default function TasksScreen() {
 function MatrixView({ matrix, tz }: { matrix: ResponsibilityMatrixDto | null; tz: string }) {
   const c = useColors();
   if (!matrix) return <Text tone="muted">Loading…</Text>;
-  if (matrix.rows.length === 0) return <Text tone="muted">Nothing recurring yet. Add tasks or medications and they’ll appear here.</Text>;
+  if (matrix.rows.length === 0)
+    return (
+      <Text tone="muted">
+        Nothing recurring yet. Add tasks or medications and they’ll appear here.
+      </Text>
+    );
   return (
     <View style={{ gap: 10 }}>
       {matrix.unassignedCount > 0 || matrix.overlapCount > 0 ? (
@@ -155,22 +193,43 @@ function MatrixView({ matrix, tz }: { matrix: ResponsibilityMatrixDto | null; tz
         <Alert tone="success" message="Everything has exactly one person on it." />
       )}
       {matrix.rows.map((r) => {
-        const people = r.cells.filter((x) => x.count > 0).map((x) => matrix.members.find((m) => m.memberId === x.memberId)?.name ?? '?');
+        const people = r.cells
+          .filter((x) => x.count > 0)
+          .map((x) => matrix.members.find((m) => m.memberId === x.memberId)?.name ?? '?');
         return (
           <Pressable
             key={r.key}
             accessibilityRole={r.kind === 'task' && r.link ? 'button' : undefined}
             disabled={!(r.kind === 'task' && r.link)}
-            onPress={() => router.push({ pathname: '/task/[id]', params: { id: r.link!.split('task=')[1]! } })}
+            onPress={() =>
+              router.push({ pathname: '/task/[id]', params: { id: r.link!.split('task=')[1]! } })
+            }
           >
-            <Card style={{ gap: 4, backgroundColor: r.unassigned ? c.dangerBg : r.overlapping ? c.warningBg : c.surface }}>
+            <Card
+              style={{
+                gap: 4,
+                backgroundColor: r.unassigned
+                  ? c.dangerBg
+                  : r.overlapping
+                    ? c.warningBg
+                    : c.surface,
+              }}
+            >
               <Text weight="semibold">{r.responsibility}</Text>
               <Text variant="bodySm" tone="muted">
                 {r.frequency}
                 {r.nextDue ? ` · next ${when(r.nextDue, tz)}` : ''}
               </Text>
-              <Text variant="bodySm" tone={r.unassigned ? 'danger' : 'default'} weight={r.unassigned || r.overlapping ? 'semibold' : 'regular'}>
-                {r.unassigned ? 'Nobody assigned' : r.overlapping ? `Overlap: ${people.join(', ')}` : people.join(', ')}
+              <Text
+                variant="bodySm"
+                tone={r.unassigned ? 'danger' : 'default'}
+                weight={r.unassigned || r.overlapping ? 'semibold' : 'regular'}
+              >
+                {r.unassigned
+                  ? 'Nobody assigned'
+                  : r.overlapping
+                    ? `Overlap: ${people.join(', ')}`
+                    : people.join(', ')}
               </Text>
             </Card>
           </Pressable>

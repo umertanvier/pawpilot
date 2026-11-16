@@ -77,27 +77,26 @@ Endpoints marked **[audit:action]** write an `audit_logs` entry in the same tran
 | `POST /me/deletion` [reauth] | Request account deletion with household decisions | 202 [audit] |
 | `DELETE /me/deletion` | Cancel during grace period | |
 
-## 3. Households, members, invitations, permissions (M09)
+## 3. Households, members, invitations, permissions (M09) — **as built in Phase 5**
 | Method & path | Purpose | Rules |
 |---|---|---|
 | `POST /households` | Create household | verified email |
 | `GET /households/:hid` · `PATCH /households/:hid` | View / rename / timezone | member / owner |
-| `POST /households/:hid/transfer-ownership` [reauth] | Transfer to another member | owner [audit] |
-| `GET /households/:hid/members` | List members + roles | member |
-| `PATCH /households/:hid/members/:mid` | Change role/template | owner [audit:member.role_changed] |
-| `DELETE /households/:hid/members/:mid` | Remove member | owner [audit:member.removed] |
-| `POST /households/:hid/leave` | Leave household (non-owner) | [audit] |
-| `GET /households/:hid/members/:mid/permissions` | Per-pet permission flags | owner or self |
-| `PUT /households/:hid/members/:mid/permissions` | Replace per-pet flags | owner [audit:permissions.changed] |
-| `POST /households/:hid/invitations` | Invite by email (role, pets, flags, sitter window) | owner or `can_invite`; plan member limit [audit:member.invited] |
-| `GET /households/:hid/invitations` | List pending/expired | owner/inviter |
-| `POST /households/:hid/invitations/:iid/resend` | Resend email | rate-limited |
+| `GET /households/:hid/members` | Members with role, per-pet permissions and sitter windows; emails only for the owner | member |
+| `PATCH /households/:hid/members/:mid` `{role:'family'|'caregiver'}` | Change role; per-pet flags reset to that role's template | owner [audit:member.role_changed] |
+| `PUT /households/:hid/members/:mid/permissions` `{pets:[{petId, permissions}]}` | Replace per-pet flags (applies at once) | owner [audit:permissions.changed] |
+| `DELETE /households/:hid/members/:mid` | Remove a member — or leave, when `:mid` is you. Ends sitter windows, clears assignments and reminder recipients, notifies the person | owner, or self [audit:member.removed / member.left] |
+| `POST /households/:hid/transfer-ownership` `{memberId}` [reauth] | Make a family member the owner; you become family with full access | owner [audit:household.ownership_transferred] |
+| `POST /households/:hid/invitations` | Invite by email: `{email, role, petScope?, sitterStartsAt?, sitterExpiresAt?, visibleSections?, message?, expiresInDays}` → `InvitationDto` + `link` (and `emailSent`). Token: 32 random bytes, only its hash stored, 7-day default expiry, bound to the email | owner or `invite` flag; member limit → **402 PLAN_REQUIRED** [audit:member.invited] · rate limit `invite` 20/h |
+| `GET /households/:hid/invitations` | All invitations with status (pending/accepted/declined/revoked/expired) | owner / inviter |
+| `POST /households/:hid/invitations/:iid` | Resend: new token (old link dies), max 5 | owner / inviter |
 | `DELETE /households/:hid/invitations/:iid` | Revoke | [audit:invitation.revoked] |
-| `GET /invitations/preview?token=` [token] | Show household name/inviter before accepting | no sensitive data |
-| `POST /invitations/accept` | Accept (token in body) | email must match; not expired [audit:member.joined] |
-| `POST /invitations/decline` | Decline | |
-| `GET /households/:hid/responsibility-matrix?petId=` | Matrix data (M16) | member; Family plan for full matrix |
-| `GET /households/:hid/activity` | Audit trail feed (M22), filters: pet, actor, action, from/to | permission-filtered |
+| `GET /invitations/preview?token=` | Household name, inviter, role, pet names, message, window, `emailMatches` (null when signed out) | auth optional; no emails or ids |
+| `POST /invitations/accept` `{token}` or `{invitationId}` | Accept: email must match the signed-in verified email; creates membership, per-pet permissions (scope + role template), and for sitters the access window + empty instructions; notifies the inviter | [audit:member.joined] |
+| `POST /invitations/decline` | Decline; the inviter is told | |
+| `GET /invitations/mine` | Invitations waiting for the signed-in email | |
+| `GET /households/:hid/matrix` | Responsibility matrix (M16): tasks, medications, preventive care, appointments × active members; `unassigned` / `overlapping` per row | member (rows limited to what you may see) |
+| `GET /households/:hid/activity?petId=&actorId=&action=&from=&to=&before=&limit=` | Audit trail feed (M22) with plain-English text per entry | member; permission-filtered (owner sees everything) |
 
 ## 4. Pets & contacts (M02)
 | Method & path | Purpose | Rules |
@@ -192,18 +191,23 @@ Endpoints marked **[audit:action]** write an `audit_logs` entry in the same tran
 | `GET /push-tokens` · `POST {token, platform, deviceName?, appVersion?}` · `DELETE {id}\|{token}` | Phones; a token moves to whoever signs in on it |
 | `POST /api/internal/jobs` [CRON_SECRET] | Runs the notification cycle (materialize → dispatch → unanswered → send → receipts) and then document jobs |
 
-## 13. Tasks, sitter mode, handover (M09, M10, M16, M18)
+## 13. Care tasks, Sitter Mode, handover, share links (M09, M10, M16, M18) — **as built in Phase 5**
 | Method & path | Purpose |
 |---|---|
-| `GET /tasks?householdId=&petId=&assignee=me|:mid&status=` · `POST /tasks` · `PATCH /tasks/:id` · `DELETE` | Care tasks (feeding, meds, grooming, appointments, custom; due date, recurrence, instructions, photo proof flag) |
-| `PUT /tasks/:id/assignees` | `{memberIds[]}` [audit] |
-| `POST /tasks/:id/occurrences/:oid/complete` | `{status:'completed'|'skipped', note?, photoUploadToken?}` [audit:task.completed] |
-| `POST /tasks/:id/photo/upload-intent` | Photo proof |
-| `POST /households/:hid/sitter-access` | Create: `{sitterEmail, petIds[], startsAt, expiresAt, visibleSections, instructionsPerPet[], tasks[]}` → invitation + access — plan:sitter_mode [audit:sitter.created] |
-| `GET /households/:hid/sitter-access` · `GET /sitter-access/:id` · `PATCH` | Review |
-| `POST /sitter-access/:id/revoke` | Immediate [audit:sitter.revoked] |
-| `GET /sitter/home` | Sitter's simple view (only within window): pets, photos, feeding, meds, today's tasks, emergency info, vets, owner contacts |
-| `POST /handover-reports` · `GET/PATCH/DELETE /handover-reports/:id` · `POST /handover-reports/:id/render` (PDF) · `POST /handover-reports/:id/share` | M18 |
+| `GET /care-tasks?householdId=&petId=&mine=true&includeInactive=true` · `POST /care-tasks` · `GET/PATCH/DELETE /care-tasks/:id` | Care tasks: type (feeding, walking, medication, grooming, litter, enrichment, appointment, custom), pet or whole household, instructions, notes, start date, time or all-day, recurrence (same rules as reminders), end date, lead times, `requiresPhotoProof`, `remind`, `assigneeMemberIds`, `active` (pause/resume). Each task is a reminder (`source_type = care_task`, category `caregiver_task`) whose recipients are the assignees; it appears on the calendar as kind `task`. Assigning needs the Family plan (**402**). Sitter-only tasks carry `sitterAccessId` |
+| `POST /care-tasks/:id/completions` `{status:'completed'|'skipped', scheduledFor?, note?}` | Mark a moment done/skipped (409 if already logged) or log an ad-hoc completion [audit:task_completion.created]. Also reachable through `POST /occurrences/act` from the calendar |
+| `DELETE /task-completions/:id` | Undo (your own, or owner/family) |
+| `PUT /task-completions/:id/photo` (raw image) · `GET …/photo` | Photo proof (re-encoded, location data stripped; private bucket `task-photos`) |
+| `GET /households/:hid/sitter-access` · `POST` `{memberId, startsAt, expiresAt, petIds, visibleSections, label?}` | Windows for people who joined as sitters; overlapping windows for the same sitter are refused; Family plan only (**402**) [audit:sitter_access.created] |
+| `GET /sitter-access/:id` · `PATCH` (end time, pets, sections, label) · `DELETE` (end now; the sitter is notified) | Review / change / revoke [audit:sitter_access.revoked] |
+| `GET /sitter-access/:id/instructions` · `PUT` | Feeding, medication, care notes, emergency notes, house notes, owner contact (owner/family write; the sitter reads inside the window) |
+| `GET /sitter/overview` | The sitter's screen, only inside the window (otherwise `data: null`): household, instructions, pets (photos, allergies, conditions, care notes), medications when health is visible, today's tasks, emergency and vet contacts, owner contact |
+| `POST /api/internal/jobs` (scheduler) | Also notifies owners/sitter when a window starts or ends [audit:sitter_access.started / ended] |
+| `GET /handover-reports?householdId=` · `POST` · `GET/PATCH/DELETE /handover-reports/:id` | Handover reports (M18): title, pets, which sections and your own notes per section, optional sitter whose instructions to include, validity dates |
+| `GET /handover-reports/:id/content` (`?format=pdf`) | The report built from live data (profile, feeding, medications, schedule, health, emergency, vet, appointments, responsibilities, notes); PDF via pdf-lib |
+| `POST /handover-reports/:id/share` `{expiresInDays ≤ 90, passcode?, allowDownloads}` | Share link: frozen snapshot, token hash only, optional scrypt-hashed passcode → `url` (rate limit `share` 60/h) [audit:share_link.created] |
+| `DELETE /share-links/:id` | Turn a link off [audit:share_link.revoked] |
+| `POST /share/:token` `{passcode?}` (`?format=pdf`) | Public, no auth: `{state:'ok', content, allowDownloads, expiresAt}` · `{state:'passcode', wrong}` · `{state:'gone'}`; every attempt is logged with a truncated IP; `X-Robots-Tag: noindex` |
 
 ## 14. Pet Wallet: expenses, insurance, claims, forecast (M12, M19)
 | Method & path | Purpose |

@@ -7,7 +7,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/sign-up' },
 };
 
-export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
   const sp = await searchParams;
   return (
     <>

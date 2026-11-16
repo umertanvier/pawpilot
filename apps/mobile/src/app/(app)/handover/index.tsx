@@ -49,18 +49,30 @@ export default function HandoverListScreen() {
     >
       <Stack.Screen options={{ title: 'Handover reports' }} />
       {error ? <Alert tone="danger" message={error} /> : null}
-      <Text tone="muted">Everything a sitter or helper needs on one page — built from what’s already in PawPilot, so it’s current whenever you open or share it.</Text>
+      <Text tone="muted">
+        Everything a sitter or helper needs on one page — built from what’s already in PawPilot, so
+        it’s current whenever you open or share it.
+      </Text>
       {reports === null ? <Text tone="muted">Loading…</Text> : null}
       {reports && reports.length === 0 ? (
         <Card style={{ gap: 6 }}>
           <Text variant="h3">No handover reports yet</Text>
-          <Text tone="muted">Pick the pets and sections, add your own notes, then share a private link that expires.</Text>
+          <Text tone="muted">
+            Pick the pets and sections, add your own notes, then share a private link that expires.
+          </Text>
         </Card>
       ) : null}
       {reports?.map((r) => {
-        const live = r.shareLinks.filter((l) => !l.revokedAt && new Date(l.expiresAt).getTime() > Date.now());
+        const live = r.shareLinks.filter(
+          (l) => !l.revokedAt && new Date(l.expiresAt).getTime() > Date.now(),
+        );
         return (
-          <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={r.title} onPress={() => router.push({ pathname: '/handover/[id]', params: { id: r.id } })}>
+          <Pressable
+            key={r.id}
+            accessibilityRole="button"
+            accessibilityLabel={r.title}
+            onPress={() => router.push({ pathname: '/handover/[id]', params: { id: r.id } })}
+          >
             <Card style={{ gap: 4 }}>
               <Text weight="semibold">{r.title}</Text>
               <Text variant="bodySm" tone="muted">
@@ -68,7 +80,9 @@ export default function HandoverListScreen() {
                 {r.validFrom && r.validUntil ? ` · ${r.validFrom} – ${r.validUntil}` : ''}
               </Text>
               <Text variant="bodySm" tone="muted">
-                {live.length === 0 ? 'Not shared' : `${live.length} active link${live.length === 1 ? '' : 's'}`}
+                {live.length === 0
+                  ? 'Not shared'
+                  : `${live.length} active link${live.length === 1 ? '' : 's'}`}
               </Text>
             </Card>
           </Pressable>

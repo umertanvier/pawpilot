@@ -27,7 +27,10 @@ describe('notification links open the right app screen', () => {
     expect(appPathFor('/something/else')).toBe('/notifications');
   });
   it('maps Phase 5 household links', () => {
-    expect(appPathFor('/family/tasks?task=t1')).toEqual({ pathname: '/task/[id]', params: { id: 't1' } });
+    expect(appPathFor('/family/tasks?task=t1')).toEqual({
+      pathname: '/task/[id]',
+      params: { id: 't1' },
+    });
     expect(appPathFor('/family/tasks')).toBe('/tasks');
     expect(appPathFor('/family')).toBe('/family');
     expect(appPathFor('/family/sitter')).toBe('/sitter-access');

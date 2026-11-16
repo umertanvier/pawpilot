@@ -2,7 +2,9 @@ import { careTaskUpdateSchema } from '@pawpilot/shared';
 import { apiRoute, parseId } from '@/server/api';
 import { deleteTask, getTask, updateTask } from '@/server/services/tasks';
 
-export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => getTask(auth!, parseId(params.id)));
+export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) =>
+  getTask(auth!, parseId(params.id)),
+);
 
 export const PATCH = apiRoute(
   { auth: 'required', body: careTaskUpdateSchema, rateLimit: { name: 'general', by: 'user' } },

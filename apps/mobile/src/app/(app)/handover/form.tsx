@@ -1,4 +1,11 @@
-import { HANDOVER_SECTIONS, HANDOVER_SECTION_LABEL, handoverSchema, type HandoverReportDto, type PetDto, type SitterAccessDto } from '@pawpilot/shared';
+import {
+  HANDOVER_SECTIONS,
+  HANDOVER_SECTION_LABEL,
+  handoverSchema,
+  type HandoverReportDto,
+  type PetDto,
+  type SitterAccessDto,
+} from '@pawpilot/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -31,11 +38,17 @@ export default function HandoverFormScreen() {
     sitterAccessId: '' as string,
     validFrom: null as string | null,
     validUntil: null as string | null,
-    sections: Object.fromEntries(HANDOVER_SECTIONS.map((k) => [k, { included: true, text: '' }])) as Sections,
+    sections: Object.fromEntries(
+      HANDOVER_SECTIONS.map((k) => [k, { included: true, text: '' }]),
+    ) as Sections,
   });
   const { set } = f;
   useEffect(() => {
-    void Promise.all([petsApi.list(), householdApi.sitterAccess(h.id).catch(() => []), params.id ? householdApi.report(params.id) : Promise.resolve(null)]).then(([p, s, r]) => {
+    void Promise.all([
+      petsApi.list(),
+      householdApi.sitterAccess(h.id).catch(() => []),
+      params.id ? householdApi.report(params.id) : Promise.resolve(null),
+    ]).then(([p, s, r]) => {
       setPets(p);
       setSitters(s.filter((a) => a.state === 'active' || a.state === 'upcoming'));
       setReport(r);
@@ -45,7 +58,15 @@ export default function HandoverFormScreen() {
         set('sitterAccessId', r.sitterAccessId ?? '');
         set('validFrom', r.validFrom);
         set('validUntil', r.validUntil);
-        set('sections', Object.fromEntries(HANDOVER_SECTIONS.map((k) => [k, { included: r.sections[k]?.included ?? true, text: r.sections[k]?.text ?? '' }])));
+        set(
+          'sections',
+          Object.fromEntries(
+            HANDOVER_SECTIONS.map((k) => [
+              k,
+              { included: r.sections[k]?.included ?? true, text: r.sections[k]?.text ?? '' },
+            ]),
+          ),
+        );
       }
       setLoaded(true);
     });
@@ -56,18 +77,54 @@ export default function HandoverFormScreen() {
     <Screen edges="none">
       <Stack.Screen options={{ title: report ? 'Edit report' : 'New handover report' }} />
       {f.formError ? <Alert tone="danger" message={f.formError} /> : null}
-      <TextField label="Title" value={v.title} onChangeText={(t) => set('title', t)} placeholder="e.g. Thanksgiving week with Biscuit" error={f.errors.title} />
-      <DateField label="Covers from (optional)" value={v.validFrom} onChange={(d) => set('validFrom', d)} optional error={f.errors.validFrom} />
-      <DateField label="Until (optional)" value={v.validUntil} onChange={(d) => set('validUntil', d)} optional error={f.errors.validUntil} />
+      <TextField
+        label="Title"
+        value={v.title}
+        onChangeText={(t) => set('title', t)}
+        placeholder="e.g. Thanksgiving week with Biscuit"
+        error={f.errors.title}
+      />
+      <DateField
+        label="Covers from (optional)"
+        value={v.validFrom}
+        onChange={(d) => set('validFrom', d)}
+        optional
+        error={f.errors.validFrom}
+      />
+      <DateField
+        label="Until (optional)"
+        value={v.validUntil}
+        onChange={(d) => set('validUntil', d)}
+        optional
+        error={f.errors.validUntil}
+      />
       {sitters.length ? (
-        <ChoiceChips label="Include a sitter’s instructions" options={[{ value: '', label: 'None' }, ...sitters.map((s) => ({ value: s.id, label: `${s.memberName}${s.label ? ` · ${s.label}` : ''}` }))]} value={v.sitterAccessId} onChange={(s) => set('sitterAccessId', s)} />
+        <ChoiceChips
+          label="Include a sitter’s instructions"
+          options={[
+            { value: '', label: 'None' },
+            ...sitters.map((s) => ({
+              value: s.id,
+              label: `${s.memberName}${s.label ? ` · ${s.label}` : ''}`,
+            })),
+          ]}
+          value={v.sitterAccessId}
+          onChange={(s) => set('sitterAccessId', s)}
+        />
       ) : null}
       <View style={{ gap: 2 }}>
         <Text variant="bodySm" weight="semibold">
           Pets
         </Text>
         {pets.map((p) => (
-          <Checkbox key={p.id} label={p.name} checked={v.petIds.includes(p.id)} onChange={(on) => set('petIds', on ? [...v.petIds, p.id] : v.petIds.filter((x) => x !== p.id))} />
+          <Checkbox
+            key={p.id}
+            label={p.name}
+            checked={v.petIds.includes(p.id)}
+            onChange={(on) =>
+              set('petIds', on ? [...v.petIds, p.id] : v.petIds.filter((x) => x !== p.id))
+            }
+          />
         ))}
         {f.errors.petIds ? (
           <Text variant="bodySm" tone="danger">
@@ -84,9 +141,23 @@ export default function HandoverFormScreen() {
         </Text>
         {HANDOVER_SECTIONS.map((k) => (
           <View key={k} style={{ gap: 6 }}>
-            <Checkbox label={HANDOVER_SECTION_LABEL[k]} checked={v.sections[k]!.included} onChange={(on) => set('sections', { ...v.sections, [k]: { ...v.sections[k]!, included: on } })} />
+            <Checkbox
+              label={HANDOVER_SECTION_LABEL[k]}
+              checked={v.sections[k]!.included}
+              onChange={(on) =>
+                set('sections', { ...v.sections, [k]: { ...v.sections[k]!, included: on } })
+              }
+            />
             {v.sections[k]!.included ? (
-              <TextField label={`Your notes for ${HANDOVER_SECTION_LABEL[k].toLowerCase()}`} value={v.sections[k]!.text} onChangeText={(t) => set('sections', { ...v.sections, [k]: { ...v.sections[k]!, text: t } })} multiline style={{ minHeight: 60 }} />
+              <TextField
+                label={`Your notes for ${HANDOVER_SECTION_LABEL[k].toLowerCase()}`}
+                value={v.sections[k]!.text}
+                onChangeText={(t) =>
+                  set('sections', { ...v.sections, [k]: { ...v.sections[k]!, text: t } })
+                }
+                multiline
+                style={{ minHeight: 60 }}
+              />
             ) : null}
           </View>
         ))}
@@ -101,11 +172,18 @@ export default function HandoverFormScreen() {
             sitterAccessId: v.sitterAccessId || null,
             validFrom: v.validFrom,
             validUntil: v.validUntil,
-            sections: Object.fromEntries(Object.entries(v.sections).map(([k, s]) => [k, { included: s.included, text: s.text.trim() || null }])),
+            sections: Object.fromEntries(
+              Object.entries(v.sections).map(([k, s]) => [
+                k,
+                { included: s.included, text: s.text.trim() || null },
+              ]),
+            ),
           };
           const r = await f.submit(null, () => {
             const input = handoverSchema.parse(body);
-            return report ? householdApi.updateReport(report.id, input) : householdApi.createReport({ ...input, householdId: h.id });
+            return report
+              ? householdApi.updateReport(report.id, input)
+              : householdApi.createReport({ ...input, householdId: h.id });
           });
           if (r) {
             if (report) router.back();

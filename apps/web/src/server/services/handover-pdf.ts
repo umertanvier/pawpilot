@@ -15,7 +15,13 @@ export async function handoverPdf(c: HandoverContent): Promise<Uint8Array> {
   let page = pdf.addPage([W, H]);
   let y = H - M;
   const clean = (s: string) =>
-    s.replace(/[^\x20-\x7e -ÿ]/g, (ch) => ({ '—': '-', '–': '-', '’': "'", '‘': "'", '“': '"', '”': '"', '·': '-', '½': '1/2' })[ch] ?? '?');
+    s.replace(
+      /[^\x20-\x7e -ÿ]/g,
+      (ch) =>
+        ({ '—': '-', '–': '-', '’': "'", '‘': "'", '“': '"', '”': '"', '·': '-', '½': '1/2' })[
+          ch
+        ] ?? '?',
+    );
   const wrap = (text: string, size: number, f = font, width = W - 2 * M) => {
     const out: string[] = [];
     for (const para of clean(text).split(/\n+/)) {
@@ -45,7 +51,12 @@ export async function handoverPdf(c: HandoverContent): Promise<Uint8Array> {
     }
   };
   text(c.title, 20, bold);
-  text(`${c.householdName}${c.validFrom || c.validUntil ? ` · ${c.validFrom ? `from ${c.validFrom}` : ''}${c.validUntil ? ` until ${c.validUntil}` : ''}` : ''}`, 11, font, rgb(0.36, 0.42, 0.39));
+  text(
+    `${c.householdName}${c.validFrom || c.validUntil ? ` · ${c.validFrom ? `from ${c.validFrom}` : ''}${c.validUntil ? ` until ${c.validUntil}` : ''}` : ''}`,
+    11,
+    font,
+    rgb(0.36, 0.42, 0.39),
+  );
   text(`Prepared ${c.generatedAt} with PawPilot`, 9, font, rgb(0.36, 0.42, 0.39));
   y -= 10;
   for (const s of c.sections) {

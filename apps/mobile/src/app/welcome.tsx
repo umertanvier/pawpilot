@@ -26,7 +26,10 @@ export default function Welcome() {
   const [inviteBusy, setInviteBusy] = useState<string | null>(null);
   const [inviteError, setInviteError] = useState<string | null>(null);
   useEffect(() => {
-    householdApi.mine().then(setInvites).catch(() => {});
+    householdApi
+      .mine()
+      .then(setInvites)
+      .catch(() => {});
   }, []);
   const answer = async (i: PendingInvitation, what: 'accept' | 'decline') => {
     setInviteBusy(i.id + what);
@@ -63,23 +66,41 @@ export default function Welcome() {
             <Card key={i.id} style={{ gap: 10 }}>
               <Text>
                 <Text weight="semibold">{i.inviterName ?? 'Someone'}</Text> invited you to join{' '}
-                <Text weight="semibold">{i.householdName}</Text> as a {ROLE_LABELS[i.role].toLowerCase()}.
+                <Text weight="semibold">{i.householdName}</Text> as a{' '}
+                {ROLE_LABELS[i.role].toLowerCase()}.
               </Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <View style={{ flex: 1 }}>
-                  <Button title="Accept" loading={inviteBusy === i.id + 'accept'} onPress={() => answer(i, 'accept')} />
+                  <Button
+                    title="Accept"
+                    loading={inviteBusy === i.id + 'accept'}
+                    onPress={() => answer(i, 'accept')}
+                  />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Button title="Decline" variant="secondary" loading={inviteBusy === i.id + 'decline'} onPress={() => answer(i, 'decline')} />
+                  <Button
+                    title="Decline"
+                    variant="secondary"
+                    loading={inviteBusy === i.id + 'decline'}
+                    onPress={() => answer(i, 'decline')}
+                  />
                 </View>
               </View>
             </Card>
           ))}
-          <Button title="Have an invitation link? Paste it" variant="ghost" onPress={() => router.push('/invitations')} />
+          <Button
+            title="Have an invitation link? Paste it"
+            variant="ghost"
+            onPress={() => router.push('/invitations')}
+          />
           <Text tone="muted">Or, if you’d rather run your own household:</Text>
         </View>
       ) : (
-        <Button title="Have an invitation link? Paste it" variant="ghost" onPress={() => router.push('/invitations')} />
+        <Button
+          title="Have an invitation link? Paste it"
+          variant="ghost"
+          onPress={() => router.push('/invitations')}
+        />
       )}
       <Text tone="muted">
         A household is the private space for your pets, records and the people who help care for

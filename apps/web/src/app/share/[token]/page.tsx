@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { ShareView } from '@/components/family/share-view';
 import { Logo } from '@/components/logo';
 
-export const metadata: Metadata = { title: 'Shared handover report', robots: { index: false, follow: false, noarchive: true } };
+export const metadata: Metadata = {
+  title: 'Shared handover report',
+  robots: { index: false, follow: false, noarchive: true },
+};
 export const dynamic = 'force-dynamic';
 
 /** Public page for a share link. The content is fetched client-side so passcodes never sit in a URL. */

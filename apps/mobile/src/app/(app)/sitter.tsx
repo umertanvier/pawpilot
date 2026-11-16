@@ -1,4 +1,11 @@
-import { SPECIES_LABEL, formatDateUS, formatTimeOfDay, localParts, type CareTaskDto, type SitterAccessDto } from '@pawpilot/shared';
+import {
+  SPECIES_LABEL,
+  formatDateUS,
+  formatTimeOfDay,
+  localParts,
+  type CareTaskDto,
+  type SitterAccessDto,
+} from '@pawpilot/shared';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { Phone } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
@@ -50,7 +57,11 @@ export default function SitterScreen() {
     setBusy(t.id + status);
     setError(null);
     try {
-      await householdApi.complete(t.id, { status, scheduledFor: t.nextDue, note: notes[t.id]?.trim() || null });
+      await householdApi.complete(t.id, {
+        status,
+        scheduledFor: t.nextDue,
+        note: notes[t.id]?.trim() || null,
+      });
       await load();
     } catch (e) {
       setError(errorMessage(e));
@@ -66,11 +77,23 @@ export default function SitterScreen() {
       return (
         <Card style={{ gap: 8 }}>
           {next ? (
-            <Alert tone="info" title={`Your access opens ${when(next.startsAt, h.timezone)}`} message={`From then until ${when(next.expiresAt, h.timezone)} you’ll see the pets, their instructions and your tasks here.`} />
+            <Alert
+              tone="info"
+              title={`Your access opens ${when(next.startsAt, h.timezone)}`}
+              message={`From then until ${when(next.expiresAt, h.timezone)} you’ll see the pets, their instructions and your tasks here.`}
+            />
           ) : windows.length ? (
-            <Alert tone="info" title="Your sitting access has ended" message="Thanks for helping out. If you’re sitting again, the owner can open a new window and this screen fills in automatically." />
+            <Alert
+              tone="info"
+              title="Your sitting access has ended"
+              message="Thanks for helping out. If you’re sitting again, the owner can open a new window and this screen fills in automatically."
+            />
           ) : (
-            <Alert tone="info" title="No sitting access yet" message="Once the owner sets your dates, everything you need will appear here." />
+            <Alert
+              tone="info"
+              title="No sitting access yet"
+              message="Once the owner sets your dates, everything you need will appear here."
+            />
           )}
         </Card>
       );
@@ -99,18 +122,38 @@ export default function SitterScreen() {
         <Card style={{ gap: 12 }}>
           <Text variant="h3">{o.pets.length === 1 ? 'The pet' : 'The pets'}</Text>
           {o.pets.map((p) => (
-            <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={p.name} onPress={() => router.push({ pathname: '/pet/[id]', params: { id: p.id } })} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <PetAvatar pet={{ id: p.id, name: p.name, species: p.species as 'dog' | 'cat', hasPhoto: Boolean(p.photoVersion), photoVersion: p.photoVersion }} size={56} />
+            <Pressable
+              key={p.id}
+              accessibilityRole="button"
+              accessibilityLabel={p.name}
+              onPress={() => router.push({ pathname: '/pet/[id]', params: { id: p.id } })}
+              style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}
+            >
+              <PetAvatar
+                pet={{
+                  id: p.id,
+                  name: p.name,
+                  species: p.species as 'dog' | 'cat',
+                  hasPhoto: Boolean(p.photoVersion),
+                  photoVersion: p.photoVersion,
+                }}
+                size={56}
+              />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="h3">
-                  {p.name} <Text tone="muted">· {SPECIES_LABEL[p.species as 'dog' | 'cat'] ?? p.species}</Text>
+                  {p.name}{' '}
+                  <Text tone="muted">
+                    · {SPECIES_LABEL[p.species as 'dog' | 'cat'] ?? p.species}
+                  </Text>
                 </Text>
                 {p.allergies.length ? (
                   <Text tone="danger" weight="semibold">
                     Allergies: {p.allergies.join(', ')}
                   </Text>
                 ) : null}
-                {p.medicalConditions.length ? <Text>Conditions: {p.medicalConditions.join(', ')}</Text> : null}
+                {p.medicalConditions.length ? (
+                  <Text>Conditions: {p.medicalConditions.join(', ')}</Text>
+                ) : null}
                 {p.specialCareNotes ? <Text tone="muted">{p.specialCareNotes}</Text> : null}
               </View>
             </Pressable>
@@ -118,28 +161,63 @@ export default function SitterScreen() {
         </Card>
         <Card style={{ gap: 10 }}>
           <Text variant="h3">Today’s tasks</Text>
-          {o.todayTasks.length === 0 ? <Text tone="muted">Nothing scheduled for you today.</Text> : <Text tone="muted">Tap done as you go — the owner sees it right away.</Text>}
+          {o.todayTasks.length === 0 ? (
+            <Text tone="muted">Nothing scheduled for you today.</Text>
+          ) : (
+            <Text tone="muted">Tap done as you go — the owner sees it right away.</Text>
+          )}
           {o.todayTasks.map((t) => (
-            <View key={t.id} style={{ gap: 8, borderTopWidth: 1, borderTopColor: c.border, paddingTop: 10 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <View
+              key={t.id}
+              style={{ gap: 8, borderTopWidth: 1, borderTopColor: c.border, paddingTop: 10 }}
+            >
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}
+              >
                 <Text weight="semibold">{t.title}</Text>
                 {t.petName ? <Text tone="muted">· {t.petName}</Text> : null}
-                {t.nextDue ? <Text tone="muted">· {t.time ? formatTimeOfDay(localParts(new Date(t.nextDue), t.timezone).time) : 'any time'}</Text> : null}
+                {t.nextDue ? (
+                  <Text tone="muted">
+                    ·{' '}
+                    {t.time
+                      ? formatTimeOfDay(localParts(new Date(t.nextDue), t.timezone).time)
+                      : 'any time'}
+                  </Text>
+                ) : null}
                 {t.nextDueStatus ? <StatusPill status={t.nextDueStatus} /> : null}
               </View>
               {t.instructions ? <Text>{t.instructions}</Text> : null}
               {t.canComplete && t.nextDueStatus !== 'completed' ? (
                 <>
-                  <TextField label="Note (optional)" value={notes[t.id] ?? ''} onChangeText={(v) => setNotes((n) => ({ ...n, [t.id]: v }))} />
+                  <TextField
+                    label="Note (optional)"
+                    value={notes[t.id] ?? ''}
+                    onChangeText={(v) => setNotes((n) => ({ ...n, [t.id]: v }))}
+                  />
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <View style={{ flex: 1 }}>
-                      <Button title="Done" loading={busy === t.id + 'completed'} onPress={() => done(t, 'completed')} />
+                      <Button
+                        title="Done"
+                        loading={busy === t.id + 'completed'}
+                        onPress={() => done(t, 'completed')}
+                      />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Button title="Skip" variant="secondary" loading={busy === t.id + 'skipped'} onPress={() => done(t, 'skipped')} />
+                      <Button
+                        title="Skip"
+                        variant="secondary"
+                        loading={busy === t.id + 'skipped'}
+                        onPress={() => done(t, 'skipped')}
+                      />
                     </View>
                   </View>
-                  {t.requiresPhotoProof ? <Button title="Add a photo with it" variant="ghost" onPress={() => router.push({ pathname: '/task/[id]', params: { id: t.id } })} /> : null}
+                  {t.requiresPhotoProof ? (
+                    <Button
+                      title="Add a photo with it"
+                      variant="ghost"
+                      onPress={() => router.push({ pathname: '/task/[id]', params: { id: t.id } })}
+                    />
+                  ) : null}
                 </>
               ) : null}
             </View>
@@ -165,7 +243,9 @@ export default function SitterScreen() {
         ) : null}
         <Card style={{ gap: 10 }}>
           <Text variant="h3">Instructions from the owner</Text>
-          {blocks.every(([, t]) => !t) ? <Text tone="muted">The owner hasn’t written instructions yet.</Text> : null}
+          {blocks.every(([, t]) => !t) ? (
+            <Text tone="muted">The owner hasn’t written instructions yet.</Text>
+          ) : null}
           {blocks
             .filter(([, t]) => t)
             .map(([label, t]) => (
@@ -185,7 +265,12 @@ export default function SitterScreen() {
                   {ct.organization ? <Text tone="muted"> · {ct.organization}</Text> : null}
                 </Text>
                 {ct.phone ? (
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Call ${ct.phone}`} onPress={() => Linking.openURL(`tel:${ct.phone}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Call ${ct.phone}`}
+                    onPress={() => Linking.openURL(`tel:${ct.phone}`)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+                  >
                     <Phone size={16} color={c.primaryStrong} />
                     <Text tone="primary" weight="semibold">
                       {ct.phone}
@@ -193,7 +278,12 @@ export default function SitterScreen() {
                   </Pressable>
                 ) : null}
                 {ct.afterHoursPhone ? (
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Call after hours ${ct.afterHoursPhone}`} onPress={() => Linking.openURL(`tel:${ct.afterHoursPhone}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Call after hours ${ct.afterHoursPhone}`}
+                    onPress={() => Linking.openURL(`tel:${ct.afterHoursPhone}`)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+                  >
                     <Phone size={16} color={c.primaryStrong} />
                     <Text tone="primary" weight="semibold">
                       After hours: {ct.afterHoursPhone}
@@ -212,7 +302,12 @@ export default function SitterScreen() {
   return (
     <ScrollView
       style={{ backgroundColor: c.bg }}
-      contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, paddingBottom: 48, gap: 14 }}
+      contentContainerStyle={{
+        padding: 16,
+        paddingTop: insets.top + 16,
+        paddingBottom: 48,
+        gap: 14,
+      }}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -225,7 +320,9 @@ export default function SitterScreen() {
       }
     >
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+      <View
+        style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}
+      >
         <Text variant="display" style={{ flex: 1 }}>
           Sitting for {h.name}
         </Text>

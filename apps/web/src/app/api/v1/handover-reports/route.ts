@@ -10,7 +10,11 @@ export const GET = apiRoute({ auth: 'required' }, async ({ auth, req }) => {
 });
 
 export const POST = apiRoute(
-  { auth: 'required', body: handoverSchema.and(z.object({ householdId: z.uuid() })), rateLimit: { name: 'general', by: 'user' } },
+  {
+    auth: 'required',
+    body: handoverSchema.and(z.object({ householdId: z.uuid() })),
+    rateLimit: { name: 'general', by: 'user' },
+  },
   async ({ auth, body }) => {
     const { householdId, ...input } = body;
     return NextResponse.json(await createReport(auth!, householdId, input), { status: 201 });

@@ -20,7 +20,9 @@ const shot = (page: Page, name: string, project: string) =>
 async function noSeriousA11yIssues(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   const serious = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-  expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+  expect(
+    serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([]);
 }
 
 /** Puts the signed-up owner's household on a plan (what the app stores do in production). */
@@ -53,7 +55,9 @@ async function joinViaLink(browser: Browser, link: string, name: string, email: 
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto(link);
-  await expect(page.getByRole('heading', { name: /invited you to help care for Biscuit/ })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /invited you to help care for Biscuit/ }),
+  ).toBeVisible();
   await page.getByRole('link', { name: 'Create a free account' }).click();
   await expect(page).toHaveURL(/\/sign-up\?next=/);
   await page.getByLabel('Your name').fill(name);
@@ -74,7 +78,15 @@ async function joinViaLink(browser: Browser, link: string, name: string, email: 
 const localInput = (minutesFromNow: number) => {
   const d = new Date(Date.now() + minutesFromNow * 60_000);
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
       .formatToParts(d)
       .map((x) => [x.type, x.value]),
   );
@@ -82,9 +94,15 @@ const localInput = (minutesFromNow: number) => {
 };
 
 test.describe('family & caregivers', () => {
-  test('invite a caregiver: plan limit, email link, new account, permissions, a task done, activity', async ({ page, browser }, info) => {
+  test('invite a caregiver: plan limit, email link, new account, permissions, a task done, activity', async ({
+    page,
+    browser,
+  }, info) => {
     test.setTimeout(150_000);
-    const { email: ownerEmail } = await signUpAndSetUp(page, { name: 'Avery Brooks', household: 'Lakeside' });
+    const { email: ownerEmail } = await signUpAndSetUp(page, {
+      name: 'Avery Brooks',
+      household: 'Lakeside',
+    });
     await page.goto('/pets/new');
     await page.getByLabel('Name').fill('Biscuit');
     await page.getByRole('button', { name: 'Add pet' }).click();
@@ -112,7 +130,9 @@ test.describe('family & caregivers', () => {
     await page.getByRole('button', { name: 'Invite someone' }).click();
     await page.getByLabel('Their email').fill(careEmail);
     await page.getByRole('radio', { name: /Caregiver/ }).check();
-    await page.getByLabel('A note for them (optional)').fill('Breakfast and the evening walk, please.');
+    await page
+      .getByLabel('A note for them (optional)')
+      .fill('Breakfast and the evening walk, please.');
     await page.getByRole('button', { name: 'Send invitation' }).click();
     await expect(page.getByText(`Invitation sent to ${careEmail}`)).toBeVisible();
     await expect(page.getByText(/\/invite\//)).toBeVisible();
@@ -194,9 +214,15 @@ test.describe('family & caregivers', () => {
     await care.ctx.close();
   });
 
-  test('Sitter Mode: window, instructions, sitter screen, task done, ended early; handover share link', async ({ page, browser }, info) => {
+  test('Sitter Mode: window, instructions, sitter screen, task done, ended early; handover share link', async ({
+    page,
+    browser,
+  }, info) => {
     test.setTimeout(150_000);
-    const { email: ownerEmail } = await signUpAndSetUp(page, { name: 'Avery Brooks', household: 'Lakeside' });
+    const { email: ownerEmail } = await signUpAndSetUp(page, {
+      name: 'Avery Brooks',
+      household: 'Lakeside',
+    });
     await setPlan(ownerEmail, 'family');
     await page.goto('/pets/new');
     await page.getByLabel('Name').fill('Biscuit');
@@ -211,7 +237,9 @@ test.describe('family & caregivers', () => {
     await page.getByRole('radio', { name: /Pet sitter/ }).check();
     await page.getByLabel('Access starts').fill(localInput(-60));
     await page.getByLabel('Access ends').fill(localInput(2 * 24 * 60));
-    await page.getByRole('checkbox', { name: 'Let the sitter see medications and health details' }).check();
+    await page
+      .getByRole('checkbox', { name: 'Let the sitter see medications and health details' })
+      .check();
     await page.getByRole('button', { name: 'Send invitation' }).click();
     await expect(page.getByText(`Invitation sent to ${sitterEmail}`)).toBeVisible();
     await page.getByRole('button', { name: 'Done' }).click();
@@ -242,7 +270,9 @@ test.describe('family & caregivers', () => {
 
     // The sitter's screen has it all; they mark the walk done.
     await sitter.page.reload();
-    await expect(sitter.page.getByText('One cup at 7am and 6pm. Food is in the pantry.')).toBeVisible();
+    await expect(
+      sitter.page.getByText('One cup at 7am and 6pm. Food is in the pantry.'),
+    ).toBeVisible();
     await expect(sitter.page.getByText('Text 555-0199 any time.')).toBeVisible();
     await expect(sitter.page.getByText('Evening walk')).toBeVisible();
     await shot(sitter.page, 'sitter-home', info.project.name);
@@ -268,7 +298,11 @@ test.describe('family & caregivers', () => {
     await expect(page.getByRole('heading', { name: 'Preview' })).toBeVisible();
     await expect(page.getByText('Spare key under the blue pot.')).toBeVisible();
     await expect(page.getByText(/Evening walk/).first()).toBeVisible();
-    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).last().click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Close', exact: true })
+      .last()
+      .click();
     await page.getByRole('button', { name: 'Share' }).click();
     await page.getByLabel(/Passcode/).fill('biscuit');
     await page.getByRole('button', { name: 'Create link' }).click();
@@ -294,7 +328,9 @@ test.describe('family & caregivers', () => {
     await page.getByRole('button', { name: 'Share' }).click();
     await page.getByRole('button', { name: 'Turn off' }).click();
     await pub.reload();
-    await expect(pub.getByRole('heading', { name: 'This link is no longer available' })).toBeVisible();
+    await expect(
+      pub.getByRole('heading', { name: 'This link is no longer available' }),
+    ).toBeVisible();
     await anon.close();
 
     // End the sitter's access now.
@@ -307,9 +343,15 @@ test.describe('family & caregivers', () => {
     await sitter.ctx.close();
   });
 
-  test('transfer ownership needs a fresh password check; roles swap', async ({ page, browser }, info) => {
+  test('transfer ownership needs a fresh password check; roles swap', async ({
+    page,
+    browser,
+  }, info) => {
     test.setTimeout(120_000);
-    const { email: ownerEmail } = await signUpAndSetUp(page, { name: 'Avery Brooks', household: 'Lakeside' });
+    const { email: ownerEmail } = await signUpAndSetUp(page, {
+      name: 'Avery Brooks',
+      household: 'Lakeside',
+    });
     await setPlan(ownerEmail, 'family');
     await page.goto('/pets/new');
     await page.getByLabel('Name').fill('Biscuit');
@@ -320,7 +362,12 @@ test.describe('family & caregivers', () => {
     await page.getByLabel('Their email').fill(famEmail);
     await page.getByRole('button', { name: 'Send invitation' }).click();
     await page.getByRole('button', { name: 'Done' }).click();
-    const fam = await joinViaLink(browser, await inviteLinkFor(page, famEmail), 'Riley Brooks', famEmail);
+    const fam = await joinViaLink(
+      browser,
+      await inviteLinkFor(page, famEmail),
+      'Riley Brooks',
+      famEmail,
+    );
     await expect(fam.page).toHaveURL(/\/dashboard/);
 
     await page.reload();
@@ -330,7 +377,9 @@ test.describe('family & caregivers', () => {
     await expect(page.getByRole('heading', { name: 'Confirm it’s you' })).toBeVisible();
     await page.getByLabel('Current password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Confirm' }).click();
-    await expect(page.getByText('Riley Brooks is now the owner. You’re a family member.')).toBeVisible();
+    await expect(
+      page.getByText('Riley Brooks is now the owner. You’re a family member.'),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Invite someone' })).toHaveCount(0);
     await shot(page, 'family-after-transfer', info.project.name);
     await fam.page.goto('/family');

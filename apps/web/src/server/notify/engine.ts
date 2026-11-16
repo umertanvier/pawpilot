@@ -457,7 +457,11 @@ export async function detectUnanswered(): Promise<{ marked: number; followups: n
       // missed task reaches someone who can step in.
       const everyone = isTask
         ? (await recipientsFor(tx, o.household_id, o.pet_id, 'missed_task')).filter(
-            (w) => !assigned.length || assigned.includes(w.user_id) || w.role === 'owner' || w.role === 'family',
+            (w) =>
+              !assigned.length ||
+              assigned.includes(w.user_id) ||
+              w.role === 'owner' ||
+              w.role === 'family',
           )
         : await recipientsFor(tx, o.household_id, o.pet_id, 'medication', assigned);
       const due = everyone.filter(

@@ -158,8 +158,16 @@ export default function Home() {
       <OnboardingList state={me.onboarding} />
       {invites > 0 ? (
         <View style={{ gap: 8 }}>
-          <Alert tone="info" title={`You’ve been invited to ${invites === 1 ? 'a household' : `${invites} households`}`} message="Someone wants your help caring for their pets." />
-          <Button title="See the invitation" variant="secondary" onPress={() => router.push('/invitations')} />
+          <Alert
+            tone="info"
+            title={`You’ve been invited to ${invites === 1 ? 'a household' : `${invites} households`}`}
+            message="Someone wants your help caring for their pets."
+          />
+          <Button
+            title="See the invitation"
+            variant="secondary"
+            onPress={() => router.push('/invitations')}
+          />
         </View>
       ) : null}
       {dash.data && dash.data.documentsToReview > 0 ? (
@@ -298,7 +306,11 @@ export default function Home() {
           ))}
         </View>
       ) : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={`${h.name}: family and caregivers`} onPress={() => router.push('/family')}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${h.name}: family and caregivers`}
+        onPress={() => router.push('/family')}
+      >
         <Card>
           <Text variant="h3">{h.name}</Text>
           <Text tone="muted">

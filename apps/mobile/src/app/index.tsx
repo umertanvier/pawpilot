@@ -30,7 +30,11 @@ export default function Index() {
     return (
       <Redirect
         href={
-          me.households.length ? (me.households[0]!.role === 'sitter' ? '/sitter' : '/(app)/(tabs)') : '/welcome'
+          me.households.length
+            ? me.households[0]!.role === 'sitter'
+              ? '/sitter'
+              : '/(app)/(tabs)'
+            : '/welcome'
         }
       />
     );

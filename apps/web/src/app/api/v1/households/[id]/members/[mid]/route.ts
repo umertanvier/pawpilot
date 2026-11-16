@@ -12,7 +12,10 @@ export const PATCH = apiRoute(
 );
 
 /** Owner removes a member — or a member removes themselves (leaves). */
-export const DELETE = apiRoute({ auth: 'required', rateLimit: { name: 'general', by: 'user' } }, async ({ auth, params }) => {
-  await removeMember(auth!, parseId(params.id), parseId(params.mid));
-  return { ok: true };
-});
+export const DELETE = apiRoute(
+  { auth: 'required', rateLimit: { name: 'general', by: 'user' } },
+  async ({ auth, params }) => {
+    await removeMember(auth!, parseId(params.id), parseId(params.mid));
+    return { ok: true };
+  },
+);

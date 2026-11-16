@@ -185,6 +185,7 @@ Nothing here is needed for the website or for in-app notifications. Do these whe
 2. **Domains → Add domain** → enter a domain you own (for example `mail.yourdomain.com`) → Resend shows 3 DNS records → add them at your domain registrar (**DNS settings → Add record**, copy each Type/Name/Value) → back in Resend press **Verify**. You should see **Verified** within minutes to a few hours. (No domain yet? Skip email for now; nothing breaks.)
 3. **API Keys → Create API key** → name `pawpilot-server` → permission **Sending access** → copy it. **Do not paste it into this chat.** It goes into `RESEND_API_KEY` in `apps/web/.env.local` (and later the hosting settings), with `EMAIL_FROM="PawPilot <reminders@mail.yourdomain.com>"`.
 4. Free tier: 3,000 emails/month, 100/day — plenty for testing.
+5. Phase 5 also sends **invitation emails** through the same key. Without it, invitations still work: the website and app show the link for you to send yourself.
 
 ---
 

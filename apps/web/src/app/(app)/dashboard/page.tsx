@@ -140,7 +140,9 @@ export default async function DashboardPage({
         </nav>
       </header>
       {notice === 'password_updated' && <Alert tone="success">Your password was updated.</Alert>}
-      {notice === 'joined' && <Alert tone="success">You’ve joined {household.name}. Welcome aboard.</Alert>}
+      {notice === 'joined' && (
+        <Alert tone="success">You’ve joined {household.name}. Welcome aboard.</Alert>
+      )}
       <PendingInvitations invitations={invitations} />
 
       <OnboardingCard state={me.onboarding} />

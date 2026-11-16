@@ -1,4 +1,14 @@
-import { INVITABLE_ROLES, PLANS, ROLE_DESCRIPTION, ROLE_LABELS, ROLE_TEMPLATES, inviteSchema, type InvitableRole, type InvitationDto, type PetDto } from '@pawpilot/shared';
+import {
+  INVITABLE_ROLES,
+  PLANS,
+  ROLE_DESCRIPTION,
+  ROLE_LABELS,
+  ROLE_TEMPLATES,
+  inviteSchema,
+  type InvitableRole,
+  type InvitationDto,
+  type PetDto,
+} from '@pawpilot/shared';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
@@ -16,7 +26,8 @@ import { petsApi, useLoad } from '@/lib/pets';
 import { useForm } from '@/lib/use-form';
 import { radius, useColors } from '@/theme';
 
-const hoursFromNow = (n: number) => new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000 + n * 3_600_000).toISOString();
+const hoursFromNow = (n: number) =>
+  new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000 + n * 3_600_000).toISOString();
 
 export default function InviteScreen() {
   const c = useColors();
@@ -44,11 +55,26 @@ export default function InviteScreen() {
         <Stack.Screen options={{ title: 'Invitation sent' }} />
         <Alert
           tone="success"
-          title={result.emailSent ? `Invitation sent to ${result.email}` : `Invitation created for ${result.email}`}
-          message={result.emailSent ? 'You can also send them the link yourself. It works once, for that email, until it expires.' : 'Email isn’t set up here, so send them the link yourself. It works once, for that email, until it expires.'}
+          title={
+            result.emailSent
+              ? `Invitation sent to ${result.email}`
+              : `Invitation created for ${result.email}`
+          }
+          message={
+            result.emailSent
+              ? 'You can also send them the link yourself. It works once, for that email, until it expires.'
+              : 'Email isn’t set up here, so send them the link yourself. It works once, for that email, until it expires.'
+          }
         />
         {result.link ? (
-          <Button title="Share the link" onPress={() => Share.share({ message: `You're invited to help care for pets in ${h.name} on PawPilot: ${result.link}` })} />
+          <Button
+            title="Share the link"
+            onPress={() =>
+              Share.share({
+                message: `You're invited to help care for pets in ${h.name} on PawPilot: ${result.link}`,
+              })
+            }
+          />
         ) : null}
         <Button title="Done" variant="secondary" onPress={() => router.back()} />
       </Screen>
@@ -57,9 +83,22 @@ export default function InviteScreen() {
   return (
     <Screen edges="none">
       <Stack.Screen options={{ title: 'Invite someone' }} />
-      <Text tone="muted">They’ll get an email with a private link and can accept with a free PawPilot account using that same email.</Text>
-      {f.formError ? <Alert tone={f.formError.includes('plan') ? 'warning' : 'danger'} message={f.formError} /> : null}
-      <TextField label="Their email" value={f.values.email} onChangeText={(v) => f.set('email', v)} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" error={f.errors.email} />
+      <Text tone="muted">
+        They’ll get an email with a private link and can accept with a free PawPilot account using
+        that same email.
+      </Text>
+      {f.formError ? (
+        <Alert tone={f.formError.includes('plan') ? 'warning' : 'danger'} message={f.formError} />
+      ) : null}
+      <TextField
+        label="Their email"
+        value={f.values.email}
+        onChangeText={(v) => f.set('email', v)}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        error={f.errors.email}
+      />
       <View style={{ gap: 8 }}>
         <Text variant="bodySm" weight="semibold">
           Their role
@@ -73,7 +112,14 @@ export default function InviteScreen() {
               accessibilityState={{ checked: on }}
               accessibilityLabel={`${ROLE_LABELS[r]}. ${ROLE_DESCRIPTION[r]}`}
               onPress={() => f.set('role', r)}
-              style={{ borderWidth: 1, borderColor: on ? c.primary : c.border, backgroundColor: on ? c.tilePeach : c.surface, borderRadius: radius.lg, padding: 12, gap: 2 }}
+              style={{
+                borderWidth: 1,
+                borderColor: on ? c.primary : c.border,
+                backgroundColor: on ? c.tilePeach : c.surface,
+                borderRadius: radius.lg,
+                padding: 12,
+                gap: 2,
+              }}
             >
               <Text weight="semibold">{ROLE_LABELS[r]}</Text>
               <Text variant="bodySm" tone="muted">
@@ -95,22 +141,63 @@ export default function InviteScreen() {
           </Text>
           {allPets.map((p) => {
             const on = petIds === null || petIds.includes(p.id);
-            return <Checkbox key={p.id} label={p.name} checked={on} onChange={(v) => setPetIds((ids) => { const cur = ids ?? allPets.map((x) => x.id); return v ? [...cur, p.id] : cur.filter((x) => x !== p.id); })} />;
+            return (
+              <Checkbox
+                key={p.id}
+                label={p.name}
+                checked={on}
+                onChange={(v) =>
+                  setPetIds((ids) => {
+                    const cur = ids ?? allPets.map((x) => x.id);
+                    return v ? [...cur, p.id] : cur.filter((x) => x !== p.id);
+                  })
+                }
+              />
+            );
           })}
         </View>
       ) : null}
       {f.values.role === 'sitter' ? (
-        <View style={{ gap: 12, backgroundColor: c.surfaceMuted, borderRadius: radius.lg, padding: 12 }}>
+        <View
+          style={{ gap: 12, backgroundColor: c.surfaceMuted, borderRadius: radius.lg, padding: 12 }}
+        >
           <Text variant="bodySm" tone="muted">
-            The sitter sees the pets and their instructions only between these times. Access ends on its own; you can also end it early.
+            The sitter sees the pets and their instructions only between these times. Access ends on
+            its own; you can also end it early.
           </Text>
-          <DateTimeField label="Access starts" value={f.values.sitterStartsAt} onChange={(v) => f.set('sitterStartsAt', v)} error={f.errors.sitterStartsAt} />
-          <DateTimeField label="Access ends" value={f.values.sitterExpiresAt} onChange={(v) => f.set('sitterExpiresAt', v)} error={f.errors.sitterExpiresAt} />
-          <Checkbox label="Let the sitter see medications and health details" checked={f.values.health} onChange={(v) => f.set('health', v)} />
-          <Checkbox label="Let the sitter see documents" checked={f.values.documents} onChange={(v) => f.set('documents', v)} />
+          <DateTimeField
+            label="Access starts"
+            value={f.values.sitterStartsAt}
+            onChange={(v) => f.set('sitterStartsAt', v)}
+            error={f.errors.sitterStartsAt}
+          />
+          <DateTimeField
+            label="Access ends"
+            value={f.values.sitterExpiresAt}
+            onChange={(v) => f.set('sitterExpiresAt', v)}
+            error={f.errors.sitterExpiresAt}
+          />
+          <Checkbox
+            label="Let the sitter see medications and health details"
+            checked={f.values.health}
+            onChange={(v) => f.set('health', v)}
+          />
+          <Checkbox
+            label="Let the sitter see documents"
+            checked={f.values.documents}
+            onChange={(v) => f.set('documents', v)}
+          />
         </View>
       ) : null}
-      <TextField label="A note for them (optional)" value={f.values.message} onChangeText={(v) => f.set('message', v)} multiline numberOfLines={3} style={{ minHeight: 80 }} error={f.errors.message} />
+      <TextField
+        label="A note for them (optional)"
+        value={f.values.message}
+        onChangeText={(v) => f.set('message', v)}
+        multiline
+        numberOfLines={3}
+        style={{ minHeight: 80 }}
+        error={f.errors.message}
+      />
       <ChoiceChips
         label="Invitation expires in"
         options={[
@@ -131,7 +218,9 @@ export default function InviteScreen() {
           const r = await f.submit(inviteSchema, (input) =>
             householdApi.invite(h.id, {
               ...input,
-              petScope: scope ? scope.map((petId) => ({ petId, permissions: ROLE_TEMPLATES[input.role] })) : undefined,
+              petScope: scope
+                ? scope.map((petId) => ({ petId, permissions: ROLE_TEMPLATES[input.role] }))
+                : undefined,
               sitterStartsAt: input.role === 'sitter' ? input.sitterStartsAt : undefined,
               sitterExpiresAt: input.role === 'sitter' ? input.sitterExpiresAt : undefined,
               visibleSections: { health: v.health, documents: v.documents },

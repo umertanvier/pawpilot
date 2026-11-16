@@ -54,7 +54,9 @@ export default function HandoverScreen() {
         {error ? <Alert tone="danger" message={error} /> : <Text tone="muted">Loading…</Text>}
       </View>
     );
-  const links = report.shareLinks.filter((l) => !l.revokedAt && new Date(l.expiresAt).getTime() > Date.now());
+  const links = report.shareLinks.filter(
+    (l) => !l.revokedAt && new Date(l.expiresAt).getTime() > Date.now(),
+  );
 
   return (
     <ScrollView
@@ -79,25 +81,69 @@ export default function HandoverScreen() {
           <Button title="Share" onPress={() => setSharePanel((s) => !s)} />
         </View>
         <View style={{ flex: 1 }}>
-          <Button title="Edit" variant="secondary" onPress={() => router.push({ pathname: '/handover/form', params: { id: report.id } })} />
+          <Button
+            title="Edit"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/handover/form', params: { id: report.id } })}
+          />
         </View>
       </View>
 
       {sharePanel ? (
         <Card style={{ gap: 10 }}>
           <Text variant="h3">Share a private link</Text>
-          <Text tone="muted">A copy of the report as it is right now. Anyone with the link (and the passcode, if you set one) can open it until it expires or you turn it off.</Text>
+          <Text tone="muted">
+            A copy of the report as it is right now. Anyone with the link (and the passcode, if you
+            set one) can open it until it expires or you turn it off.
+          </Text>
           {created ? (
             <>
-              <Alert tone="success" title="Link ready" message={`Works until ${when(created.expiresAt, tz)}${created.hasPasscode ? ' and needs the passcode you chose.' : '.'}`} />
-              <Button title="Send the link" onPress={() => Share.share({ message: `${report.title} — handover notes for ${content?.householdName ?? 'the pets'}: ${created.url}` })} />
-              <Button title="Done" variant="secondary" onPress={() => { setCreated(null); setSharePanel(false); }} />
+              <Alert
+                tone="success"
+                title="Link ready"
+                message={`Works until ${when(created.expiresAt, tz)}${created.hasPasscode ? ' and needs the passcode you chose.' : '.'}`}
+              />
+              <Button
+                title="Send the link"
+                onPress={() =>
+                  Share.share({
+                    message: `${report.title} — handover notes for ${content?.householdName ?? 'the pets'}: ${created.url}`,
+                  })
+                }
+              />
+              <Button
+                title="Done"
+                variant="secondary"
+                onPress={() => {
+                  setCreated(null);
+                  setSharePanel(false);
+                }}
+              />
             </>
           ) : (
             <>
-              <ChoiceChips label="Link expires in" options={['3', '7', '14', '30', '90'].map((d) => ({ value: d, label: `${d} days` }))} value={days} onChange={setDays} />
-              <TextField label="Passcode (optional, 4–32 characters)" value={passcode} onChangeText={setPasscode} autoCapitalize="none" autoCorrect={false} hint="Share it separately — by voice or a different message." />
-              <Checkbox label="Let them download a PDF" checked={downloads} onChange={setDownloads} />
+              <ChoiceChips
+                label="Link expires in"
+                options={['3', '7', '14', '30', '90'].map((d) => ({
+                  value: d,
+                  label: `${d} days`,
+                }))}
+                value={days}
+                onChange={setDays}
+              />
+              <TextField
+                label="Passcode (optional, 4–32 characters)"
+                value={passcode}
+                onChangeText={setPasscode}
+                autoCapitalize="none"
+                autoCorrect={false}
+                hint="Share it separately — by voice or a different message."
+              />
+              <Checkbox
+                label="Let them download a PDF"
+                checked={downloads}
+                onChange={setDownloads}
+              />
               <Button
                 title="Create link"
                 loading={busy === 'share'}
@@ -105,7 +151,11 @@ export default function HandoverScreen() {
                   setBusy('share');
                   setError(null);
                   try {
-                    const l = await householdApi.share(report.id, { expiresInDays: Number(days), passcode: passcode.trim() || null, allowDownloads: downloads });
+                    const l = await householdApi.share(report.id, {
+                      expiresInDays: Number(days),
+                      passcode: passcode.trim() || null,
+                      allowDownloads: downloads,
+                    });
                     setCreated(l);
                     setPasscode('');
                     await load();
@@ -124,7 +174,8 @@ export default function HandoverScreen() {
               {links.map((l) => (
                 <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Text variant="bodySm" style={{ flex: 1 }}>
-                    Until {when(l.expiresAt, tz)} · {l.hasPasscode ? 'passcode' : 'no passcode'} · opened {l.accessCount}×
+                    Until {when(l.expiresAt, tz)} · {l.hasPasscode ? 'passcode' : 'no passcode'} ·
+                    opened {l.accessCount}×
                   </Text>
                   <Button
                     title="Turn off"
@@ -155,7 +206,10 @@ export default function HandoverScreen() {
             <Text variant="h2">{content.title}</Text>
             <Text tone="muted">
               {content.householdName}
-              {content.validFrom && content.validUntil ? ` · ${content.validFrom} – ${content.validUntil}` : ''} · prepared {content.generatedAt}
+              {content.validFrom && content.validUntil
+                ? ` · ${content.validFrom} – ${content.validUntil}`
+                : ''}{' '}
+              · prepared {content.generatedAt}
             </Text>
           </View>
           {content.sections.map((s) => (
@@ -165,7 +219,9 @@ export default function HandoverScreen() {
               {s.items.map((it, i) => (
                 <Text key={i}>• {it}</Text>
               ))}
-              {!s.text && s.items.length === 0 ? <Text tone="muted">Nothing recorded yet.</Text> : null}
+              {!s.text && s.items.length === 0 ? (
+                <Text tone="muted">Nothing recorded yet.</Text>
+              ) : null}
             </View>
           ))}
         </Card>

@@ -43,7 +43,9 @@ const ROLE_TONE: Record<HouseholdRole, string> = {
 
 export function RolePill({ role }: { role: HouseholdRole }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_TONE[role]}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_TONE[role]}`}
+    >
       {role === 'owner' && <Crown className="size-3" aria-hidden />}
       {ROLE_LABELS[role]}
     </span>
@@ -114,7 +116,11 @@ export function MembersPanel({
           }
           action={
             isOwner ? (
-              <Button size="sm" onClick={() => setInviteOpen(true)} icon={<Plus className="size-4" aria-hidden />}>
+              <Button
+                size="sm"
+                onClick={() => setInviteOpen(true)}
+                icon={<Plus className="size-4" aria-hidden />}
+              >
                 Invite someone
               </Button>
             ) : undefined
@@ -122,7 +128,10 @@ export function MembersPanel({
         />
         <ul className="flex flex-col divide-y divide-line">
           {members.map((m) => (
-            <li key={m.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start">
+            <li
+              key={m.id}
+              className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start"
+            >
               <div className="flex min-w-0 flex-1 gap-3">
                 <span
                   aria-hidden
@@ -144,11 +153,18 @@ export function MembersPanel({
                       ? 'Full access to every pet.'
                       : m.pets.length === 0
                         ? 'No pets yet.'
-                        : m.pets.map((p) => `${p.petName}: ${summarize(p.permissions)}`).join(' · ')}
+                        : m.pets
+                            .map((p) => `${p.petName}: ${summarize(p.permissions)}`)
+                            .join(' · ')}
                   </p>
                   {m.sitterAccess.length > 0 && (
                     <p className="mt-1 text-sm text-muted">
-                      {m.sitterAccess.map((a) => `${sitterState(a.state)} ${shortDate(a.startsAt.slice(0, 10))} – ${shortDate(a.expiresAt.slice(0, 10))}`).join(' · ')}
+                      {m.sitterAccess
+                        .map(
+                          (a) =>
+                            `${sitterState(a.state)} ${shortDate(a.startsAt.slice(0, 10))} – ${shortDate(a.expiresAt.slice(0, 10))}`,
+                        )
+                        .join(' · ')}
                     </p>
                   )}
                 </div>
@@ -157,36 +173,56 @@ export function MembersPanel({
                 <div className="flex flex-wrap gap-2 sm:justify-end">
                   {isOwner && m.role !== 'sitter' && (
                     <>
-                      <Button size="sm" variant="secondary" onClick={() => setPermFor(m)} icon={<Shield className="size-4" aria-hidden />}>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setPermFor(m)}
+                        icon={<Shield className="size-4" aria-hidden />}
+                      >
                         Permissions
                       </Button>
                       <Button
                         size="sm"
                         variant="secondary"
                         onClick={() =>
-                          run(`${m.name} is now a ${ROLE_LABELS[m.role === 'family' ? 'caregiver' : 'family'].toLowerCase()}.`, () =>
-                            apiFetch(`/households/${householdId}/members/${m.id}`, {
-                              method: 'PATCH',
-                              body: { role: m.role === 'family' ? 'caregiver' : 'family' },
-                            }),
+                          run(
+                            `${m.name} is now a ${ROLE_LABELS[m.role === 'family' ? 'caregiver' : 'family'].toLowerCase()}.`,
+                            () =>
+                              apiFetch(`/households/${householdId}/members/${m.id}`, {
+                                method: 'PATCH',
+                                body: { role: m.role === 'family' ? 'caregiver' : 'family' },
+                              }),
                           )
                         }
                       >
                         Make {m.role === 'family' ? 'caregiver' : 'family member'}
                       </Button>
                       {m.role === 'family' && (
-                        <Button size="sm" variant="secondary" onClick={() => setTransferTo(m)} icon={<Crown className="size-4" aria-hidden />}>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setTransferTo(m)}
+                          icon={<Crown className="size-4" aria-hidden />}
+                        >
                           Make owner
                         </Button>
                       )}
                     </>
                   )}
                   {isOwner && m.role === 'sitter' && (
-                    <Link href="/family/sitter" className="inline-flex min-h-9 items-center text-sm font-semibold text-primary-strong hover:underline">
+                    <Link
+                      href="/family/sitter"
+                      className="inline-flex min-h-9 items-center text-sm font-semibold text-primary-strong hover:underline"
+                    >
                       Manage sitter access
                     </Link>
                   )}
-                  <Button size="sm" variant="ghost" onClick={() => setRemoving(m)} icon={<UserMinus className="size-4" aria-hidden />}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setRemoving(m)}
+                    icon={<UserMinus className="size-4" aria-hidden />}
+                  >
                     {m.isYou ? 'Leave household' : 'Remove'}
                   </Button>
                 </div>
@@ -197,12 +233,16 @@ export function MembersPanel({
         {isOwner && members.length === 1 && pending.length === 0 && (
           <div className="mt-4">
             <EmptyState title="It’s just you so far">
-              Invite a partner, a family member, a dog walker or a pet sitter. Each person gets only the access you choose.
+              Invite a partner, a family member, a dog walker or a pet sitter. Each person gets only
+              the access you choose.
               {plan.maxMembers <= 1 && (
                 <>
                   {' '}
                   The {plan.name} plan has one seat;{' '}
-                  <Link href="/settings/subscription" className="font-semibold text-primary-strong underline">
+                  <Link
+                    href="/settings/subscription"
+                    className="font-semibold text-primary-strong underline"
+                  >
                     Plus adds a second person and Family adds up to 8
                   </Link>
                   .
@@ -264,11 +304,15 @@ export function MembersPanel({
               router.push('/welcome');
               router.refresh();
             } catch (e) {
-              setError(e instanceof ApiClientError ? e.message : 'Something went wrong. Please try again.');
+              setError(
+                e instanceof ApiClientError ? e.message : 'Something went wrong. Please try again.',
+              );
             }
             return;
           }
-          await run(`${m.name} no longer has access.`, () => apiFetch(`/households/${householdId}/members/${m.id}`, { method: 'DELETE' }));
+          await run(`${m.name} no longer has access.`, () =>
+            apiFetch(`/households/${householdId}/members/${m.id}`, { method: 'DELETE' }),
+          );
         }}
       >
         {removing?.isYou
@@ -301,7 +345,9 @@ function summarize(p: PermissionFlags): string {
   return parts.join(', ');
 }
 function sitterState(s: string) {
-  return { upcoming: 'Sitting', active: 'Sitting now', ended: 'Sat', revoked: 'Access revoked' }[s] ?? s;
+  return (
+    { upcoming: 'Sitting', active: 'Sitting now', ended: 'Sat', revoked: 'Access revoked' }[s] ?? s
+  );
 }
 
 // ───────────────────────────── invitations ─────────────────────────────
@@ -348,10 +394,16 @@ function InvitationList({
             variant="secondary"
             icon={<RefreshCw className="size-4" aria-hidden />}
             onClick={() =>
-              onChanged('A fresh invitation was sent. The previous link no longer works.', async () => {
-                const r = await apiFetch<InvitationDto>(`/households/${householdId}/invitations/${i.id}`, { method: 'POST', body: {} });
-                if (r.link) setLinks((l) => ({ ...l, [i.id]: r.link! }));
-              })
+              onChanged(
+                'A fresh invitation was sent. The previous link no longer works.',
+                async () => {
+                  const r = await apiFetch<InvitationDto>(
+                    `/households/${householdId}/invitations/${i.id}`,
+                    { method: 'POST', body: {} },
+                  );
+                  if (r.link) setLinks((l) => ({ ...l, [i.id]: r.link! }));
+                },
+              )
             }
           >
             Resend
@@ -360,7 +412,11 @@ function InvitationList({
             size="sm"
             variant="ghost"
             icon={<X className="size-4" aria-hidden />}
-            onClick={() => onChanged('The invitation was cancelled.', () => apiFetch(`/households/${householdId}/invitations/${i.id}`, { method: 'DELETE' }))}
+            onClick={() =>
+              onChanged('The invitation was cancelled.', () =>
+                apiFetch(`/households/${householdId}/invitations/${i.id}`, { method: 'DELETE' }),
+              )
+            }
           >
             Cancel
           </Button>
@@ -370,11 +426,17 @@ function InvitationList({
   );
   return (
     <div>
-      {pending.length === 0 && <p className="text-[15px] text-muted">Nothing waiting for a reply.</p>}
+      {pending.length === 0 && (
+        <p className="text-[15px] text-muted">Nothing waiting for a reply.</p>
+      )}
       <ul className="divide-y divide-line">{pending.map(row)}</ul>
       {past.length > 0 && (
         <div className="mt-3">
-          <button type="button" className="text-sm font-semibold text-primary-strong hover:underline" onClick={() => setShowPast((s) => !s)}>
+          <button
+            type="button"
+            className="text-sm font-semibold text-primary-strong hover:underline"
+            onClick={() => setShowPast((s) => !s)}
+          >
             {showPast ? 'Hide' : 'Show'} past invitations ({past.length})
           </button>
           {showPast && <ul className="mt-2 divide-y divide-line">{past.map(row)}</ul>}
@@ -395,7 +457,13 @@ export function CopyLink({ url, label = 'Invitation link' }: { url: string; labe
       <Button
         size="sm"
         variant="secondary"
-        icon={copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+        icon={
+          copied ? (
+            <Check className="size-4" aria-hidden />
+          ) : (
+            <Copy className="size-4" aria-hidden />
+          )
+        }
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(url);
@@ -449,10 +517,23 @@ function InviteDialog({
     onClose();
   };
   return (
-    <Dialog open={open} onClose={close} title="Invite someone" wide description="They’ll get an email with a private link. They can accept with a free PawPilot account using that same email.">
+    <Dialog
+      open={open}
+      onClose={close}
+      title="Invite someone"
+      wide
+      description="They’ll get an email with a private link. They can accept with a free PawPilot account using that same email."
+    >
       {result ? (
         <div className="flex flex-col gap-4">
-          <Alert tone="success" title={result.emailSent ? `Invitation sent to ${result.email}` : `Invitation created for ${result.email}`}>
+          <Alert
+            tone="success"
+            title={
+              result.emailSent
+                ? `Invitation sent to ${result.email}`
+                : `Invitation created for ${result.email}`
+            }
+          >
             {result.emailSent
               ? 'You can also send them this link yourself. It stops working once it’s used, or when the invitation expires.'
               : 'Email isn’t set up in this environment, so send them this link yourself. It stops working once it’s used, or when the invitation expires.'}
@@ -473,10 +554,17 @@ function InviteDialog({
             const r = await submit({
               email: String(f.get('email') ?? ''),
               role,
-              petScope: scopePets ? scopePets.map((petId) => ({ petId, permissions: ROLE_TEMPLATES[role] })) : undefined,
-              sitterStartsAt: role === 'sitter' ? toIso(String(f.get('sitterStartsAt') ?? '')) : undefined,
-              sitterExpiresAt: role === 'sitter' ? toIso(String(f.get('sitterExpiresAt') ?? '')) : undefined,
-              visibleSections: { health: f.get('secHealth') === 'on', documents: f.get('secDocs') === 'on' },
+              petScope: scopePets
+                ? scopePets.map((petId) => ({ petId, permissions: ROLE_TEMPLATES[role] }))
+                : undefined,
+              sitterStartsAt:
+                role === 'sitter' ? toIso(String(f.get('sitterStartsAt') ?? '')) : undefined,
+              sitterExpiresAt:
+                role === 'sitter' ? toIso(String(f.get('sitterExpiresAt') ?? '')) : undefined,
+              visibleSections: {
+                health: f.get('secHealth') === 'on',
+                documents: f.get('secDocs') === 'on',
+              },
               message: String(f.get('message') ?? '').trim() || null,
               expiresInDays: Number(f.get('expiresInDays') ?? 7),
             });
@@ -505,17 +593,36 @@ function InviteDialog({
               , or remove someone first.
             </Alert>
           )}
-          <TextField label="Their email" name="email" type="email" autoComplete="off" required error={fieldErrors.email} />
+          <TextField
+            label="Their email"
+            name="email"
+            type="email"
+            autoComplete="off"
+            required
+            error={fieldErrors.email}
+          />
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-semibold text-ink">Their role</legend>
             {INVITABLE_ROLES.map((r) => (
-              <label key={r} className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${role === r ? 'border-primary bg-surface-muted' : 'border-line'}`}>
-                <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="mt-1 size-5 accent-[var(--pp-primary)]" />
+              <label
+                key={r}
+                className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${role === r ? 'border-primary bg-surface-muted' : 'border-line'}`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={r}
+                  checked={role === r}
+                  onChange={() => setRole(r)}
+                  className="mt-1 size-5 accent-[var(--pp-primary)]"
+                />
                 <span>
                   <span className="block font-semibold text-ink">{ROLE_LABELS[r]}</span>
                   <span className="block text-sm text-muted">{ROLE_DESCRIPTION[r]}</span>
                   {r === 'sitter' && !plan.sitterMode && (
-                    <span className="mt-1 block text-sm font-semibold text-warning">Sitter Mode is part of the Family plan.</span>
+                    <span className="mt-1 block text-sm font-semibold text-warning">
+                      Sitter Mode is part of the Family plan.
+                    </span>
                   )}
                 </span>
               </label>
@@ -529,26 +636,57 @@ function InviteDialog({
                   key={p.id}
                   label={p.name}
                   checked={petIds.includes(p.id)}
-                  onChange={(e) => setPetIds((ids) => (e.target.checked ? [...ids, p.id] : ids.filter((x) => x !== p.id)))}
+                  onChange={(e) =>
+                    setPetIds((ids) =>
+                      e.target.checked ? [...ids, p.id] : ids.filter((x) => x !== p.id),
+                    )
+                  }
                 />
               ))}
-              <p className="text-sm text-muted">You can fine-tune what they may do for each pet after they join.</p>
+              <p className="text-sm text-muted">
+                You can fine-tune what they may do for each pet after they join.
+              </p>
             </fieldset>
           )}
           {role === 'sitter' && (
             <div className="flex flex-col gap-4 rounded-lg bg-surface-muted p-4">
               <p className="text-sm text-muted">
-                The sitter can see the pets and their instructions only between these times. Access ends on its own — you can also end it early at any point.
+                The sitter can see the pets and their instructions only between these times. Access
+                ends on its own — you can also end it early at any point.
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <TextField label="Access starts" name="sitterStartsAt" type="datetime-local" defaultValue={toLocalInput(start)} error={fieldErrors.sitterStartsAt} />
-                <TextField label="Access ends" name="sitterExpiresAt" type="datetime-local" defaultValue={toLocalInput(end)} error={fieldErrors.sitterExpiresAt} />
+                <TextField
+                  label="Access starts"
+                  name="sitterStartsAt"
+                  type="datetime-local"
+                  defaultValue={toLocalInput(start)}
+                  error={fieldErrors.sitterStartsAt}
+                />
+                <TextField
+                  label="Access ends"
+                  name="sitterExpiresAt"
+                  type="datetime-local"
+                  defaultValue={toLocalInput(end)}
+                  error={fieldErrors.sitterExpiresAt}
+                />
               </div>
-              <CheckboxField name="secHealth" label="Let the sitter see medications and health details" />
-              <CheckboxField name="secDocs" label="Let the sitter see documents (vaccination certificates, for example)" />
+              <CheckboxField
+                name="secHealth"
+                label="Let the sitter see medications and health details"
+              />
+              <CheckboxField
+                name="secDocs"
+                label="Let the sitter see documents (vaccination certificates, for example)"
+              />
             </div>
           )}
-          <TextAreaField label="A note for them (optional)" name="message" rows={2} placeholder="e.g. Thanks for helping with Biscuit while we’re away!" error={fieldErrors.message} />
+          <TextAreaField
+            label="A note for them (optional)"
+            name="message"
+            rows={2}
+            placeholder="e.g. Thanks for helping with Biscuit while we’re away!"
+            error={fieldErrors.message}
+          />
           <SelectField label="Invitation expires in" name="expiresInDays" defaultValue="7">
             <option value="1">1 day</option>
             <option value="3">3 days</option>
@@ -586,7 +724,9 @@ function PermissionsDialog({
   const initial: Record<string, PermissionFlags> = {};
   for (const p of pets) {
     const existing = member.pets.find((x) => x.petId === p.id);
-    initial[p.id] = existing ? normalizePermissions(existing.permissions) : normalizePermissions({});
+    initial[p.id] = existing
+      ? normalizePermissions(existing.permissions)
+      : normalizePermissions({});
   }
   const [flags, setFlags] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -595,14 +735,21 @@ function PermissionsDialog({
     setFlags((f) => {
       const next = { ...f[petId]!, [perm]: on };
       // Turning off "see this pet" turns everything else off too; turning on a detail turns "see" on.
-      if (perm === 'view' && !on) for (const k of Object.keys(next) as (keyof PermissionFlags)[]) next[k] = false;
+      if (perm === 'view' && !on)
+        for (const k of Object.keys(next) as (keyof PermissionFlags)[]) next[k] = false;
       return { ...f, [petId]: normalizePermissions(next) };
     });
   const applyTemplate = (role: 'family' | 'caregiver') =>
     setFlags(Object.fromEntries(pets.map((p) => [p.id, { ...ROLE_TEMPLATES[role] }])));
 
   return (
-    <Dialog open title={`What ${member.name} can do`} wide onClose={onClose} description="Set this per pet. Changes apply right away.">
+    <Dialog
+      open
+      title={`What ${member.name} can do`}
+      wide
+      onClose={onClose}
+      description="Set this per pet. Changes apply right away."
+    >
       <div className="flex flex-col gap-4">
         {error && <Alert tone="danger">{error}</Alert>}
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -622,7 +769,11 @@ function PermissionsDialog({
                   Permission
                 </th>
                 {pets.map((p) => (
-                  <th key={p.id} scope="col" className="px-2 py-2 text-center font-semibold text-ink">
+                  <th
+                    key={p.id}
+                    scope="col"
+                    className="px-2 py-2 text-center font-semibold text-ink"
+                  >
                     {p.name}
                   </th>
                 ))}
@@ -666,7 +817,11 @@ function PermissionsDialog({
                 });
                 onSaved();
               } catch (e) {
-                setError(e instanceof ApiClientError ? e.message : 'Something went wrong. Please try again.');
+                setError(
+                  e instanceof ApiClientError
+                    ? e.message
+                    : 'Something went wrong. Please try again.',
+                );
               } finally {
                 setBusy(false);
               }
@@ -681,7 +836,17 @@ function PermissionsDialog({
 }
 
 // ───────────────────────────── ownership transfer ─────────────────────────────
-function TransferDialog({ member, householdId, onClose, onDone }: { member: MemberDto; householdId: string; onClose: () => void; onDone: () => void }) {
+function TransferDialog({
+  member,
+  householdId,
+  onClose,
+  onDone,
+}: {
+  member: MemberDto;
+  householdId: string;
+  onClose: () => void;
+  onDone: () => void;
+}) {
   const [step, setStep] = useState<'confirm' | 'reauth'>('confirm');
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
@@ -690,16 +855,22 @@ function TransferDialog({ member, householdId, onClose, onDone }: { member: Memb
     setBusy(true);
     setError(null);
     try {
-      await apiFetch(`/households/${householdId}/transfer-ownership`, { body: { memberId: member.id } });
+      await apiFetch(`/households/${householdId}/transfer-ownership`, {
+        body: { memberId: member.id },
+      });
       onDone();
     } catch (e) {
       if (e instanceof ApiClientError && e.code === 'REAUTH_REQUIRED') setStep('reauth');
-      else setError(e instanceof ApiClientError ? e.message : 'Something went wrong. Please try again.');
+      else
+        setError(
+          e instanceof ApiClientError ? e.message : 'Something went wrong. Please try again.',
+        );
     } finally {
       setBusy(false);
     }
   }
-  if (step === 'reauth') return <ReauthDialog open onDone={() => void transfer()} onCancel={onClose} />;
+  if (step === 'reauth')
+    return <ReauthDialog open onDone={() => void transfer()} onCancel={onClose} />;
   return (
     <ConfirmDialog
       open
@@ -712,10 +883,17 @@ function TransferDialog({ member, householdId, onClose, onDone }: { member: Memb
     >
       <div className="flex flex-col gap-3">
         <p>
-          {member.name} will run the household, including who has access and the subscription. You become a family member with full access to every pet. This can only be undone by the new owner.
+          {member.name} will run the household, including who has access and the subscription. You
+          become a family member with full access to every pet. This can only be undone by the new
+          owner.
         </p>
         {error && <Alert tone="danger">{error}</Alert>}
-        <TextField label="Type TRANSFER to confirm" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+        <TextField
+          label="Type TRANSFER to confirm"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          autoComplete="off"
+        />
       </div>
     </ConfirmDialog>
   );

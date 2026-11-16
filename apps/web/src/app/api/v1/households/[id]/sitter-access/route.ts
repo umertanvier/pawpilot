@@ -10,5 +10,6 @@ export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => ({
 /** A new access window for an existing sitter. */
 export const POST = apiRoute(
   { auth: 'required', body: sitterAccessSchema, rateLimit: { name: 'general', by: 'user' } },
-  async ({ auth, body, params }) => NextResponse.json(await createSitterAccess(auth!, parseId(params.id), body), { status: 201 }),
+  async ({ auth, body, params }) =>
+    NextResponse.json(await createSitterAccess(auth!, parseId(params.id), body), { status: 201 }),
 );

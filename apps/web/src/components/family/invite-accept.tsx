@@ -31,7 +31,9 @@ export function InviteAccept({
   if (!preview) {
     return (
       <Card>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">This invitation isn’t available</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
+          This invitation isn’t available
+        </h1>
         <p className="mt-2 text-[15px] text-muted">{problem}</p>
         <div className="mt-6">
           <ButtonLink href={signedInEmail ? '/dashboard' : '/'} variant="secondary">
@@ -48,13 +50,15 @@ export function InviteAccept({
     <Card>
       <p className="text-[15px] font-semibold text-primary-strong">Invitation</p>
       <h1 className="mt-1 text-[28px] font-extrabold leading-tight tracking-tight text-ink">
-        {who} to help care for {preview.petNames.length ? listNames(preview.petNames) : 'the pets'} in {preview.householdName}.
+        {who} to help care for {preview.petNames.length ? listNames(preview.petNames) : 'the pets'}{' '}
+        in {preview.householdName}.
       </h1>
       <dl className="mt-5 grid gap-3 text-[15px]">
         <div>
           <dt className="text-sm font-semibold text-muted">Your role</dt>
           <dd className="text-ink">
-            <span className="font-semibold">{ROLE_LABELS[preview.role]}</span> — {ROLE_DESCRIPTION[preview.role]}
+            <span className="font-semibold">{ROLE_LABELS[preview.role]}</span> —{' '}
+            {ROLE_DESCRIPTION[preview.role]}
           </dd>
         </div>
         {preview.sitterStartsAt && preview.sitterExpiresAt && (
@@ -81,19 +85,27 @@ export function InviteAccept({
 
       <div className="mt-6 flex flex-col gap-4">
         {declined ? (
-          <Alert tone="info">You declined this invitation. {preview.inviterName ?? 'The owner'} has been told.</Alert>
+          <Alert tone="info">
+            You declined this invitation. {preview.inviterName ?? 'The owner'} has been told.
+          </Alert>
         ) : closed ? (
           <Alert tone="info">
             {preview.status === 'accepted' && 'This invitation has already been used.'}
             {preview.status === 'expired' && 'This invitation has expired. Ask for a new one.'}
-            {preview.status === 'revoked' && 'This invitation was cancelled by the person who sent it.'}
+            {preview.status === 'revoked' &&
+              'This invitation was cancelled by the person who sent it.'}
             {preview.status === 'declined' && 'This invitation was declined.'}
           </Alert>
         ) : !signedInEmail ? (
           <>
-            <p className="text-[15px] text-muted">To accept, sign in or create a free PawPilot account using the email address this invitation was sent to.</p>
+            <p className="text-[15px] text-muted">
+              To accept, sign in or create a free PawPilot account using the email address this
+              invitation was sent to.
+            </p>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href={`/sign-up?next=${encodeURIComponent(here)}`}>Create a free account</ButtonLink>
+              <ButtonLink href={`/sign-up?next=${encodeURIComponent(here)}`}>
+                Create a free account
+              </ButtonLink>
               <ButtonLink href={`/sign-in?next=${encodeURIComponent(here)}`} variant="secondary">
                 I already have one
               </ButtonLink>
@@ -102,7 +114,8 @@ export function InviteAccept({
         ) : preview.emailMatches === false ? (
           <>
             <Alert tone="warning" title="This invitation was sent to a different email">
-              You’re signed in as {signedInEmail}. Sign in with the address the invitation was sent to, or ask {preview.inviterName ?? 'the owner'} to invite {signedInEmail} instead.
+              You’re signed in as {signedInEmail}. Sign in with the address the invitation was sent
+              to, or ask {preview.inviterName ?? 'the owner'} to invite {signedInEmail} instead.
             </Alert>
             <div>
               <Button
@@ -120,7 +133,11 @@ export function InviteAccept({
         ) : (
           <>
             {hasHousehold && preview.role !== 'sitter' && (
-              <Alert tone="info">You already have a household in PawPilot. Accepting adds you to {preview.householdName} as well; this version shows one household at a time, so your own stays first.</Alert>
+              <Alert tone="info">
+                You already have a household in PawPilot. Accepting adds you to{' '}
+                {preview.householdName} as well; this version shows one household at a time, so your
+                own stays first.
+              </Alert>
             )}
             {error && <Alert tone="danger">{error}</Alert>}
             <div className="flex flex-wrap gap-3">
@@ -131,7 +148,9 @@ export function InviteAccept({
                   setError(null);
                   try {
                     await apiFetch('/invitations/accept', { body: { token } });
-                    router.replace(preview.role === 'sitter' ? '/sitter?joined=1' : '/dashboard?notice=joined');
+                    router.replace(
+                      preview.role === 'sitter' ? '/sitter?joined=1' : '/dashboard?notice=joined',
+                    );
                     router.refresh();
                   } catch (e) {
                     setError(e instanceof ApiClientError ? e.message : 'Please try again.');

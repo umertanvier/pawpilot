@@ -6,7 +6,10 @@ import { getAuth } from '@/server/auth';
 import { previewInvitation } from '@/server/services/members';
 import { getMe } from '@/server/services/profile';
 
-export const metadata: Metadata = { title: 'You’re invited', robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: 'You’re invited',
+  robots: { index: false, follow: false },
+};
 export const dynamic = 'force-dynamic';
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
@@ -22,7 +25,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   try {
     preview = await previewInvitation(token, auth);
   } catch (e) {
-    problem = e instanceof AppError ? e.message : 'This invitation link isn’t valid. Ask for a new one.';
+    problem =
+      e instanceof AppError ? e.message : 'This invitation link isn’t valid. Ask for a new one.';
   }
   let email: string | null = null;
   let hasHousehold = false;
@@ -41,7 +45,13 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         <Logo href="/" />
       </header>
       <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 pb-16 pt-4">
-        <InviteAccept token={token} preview={preview} problem={problem} signedInEmail={email} hasHousehold={hasHousehold} />
+        <InviteAccept
+          token={token}
+          preview={preview}
+          problem={problem}
+          signedInEmail={email}
+          hasHousehold={hasHousehold}
+        />
       </main>
     </div>
   );
