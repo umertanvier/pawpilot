@@ -27,6 +27,7 @@ docs/           product, architecture, database, security, API, plan, decisions
 | `pnpm test:db` | Database security tests (Row Level Security, pgTAP) |
 | `bash apps/web/e2e/run.sh` | Website end-to-end tests (build first: `pnpm --filter @pawpilot/web build`) |
 | `pnpm --filter @pawpilot/mobile export:check` | Confirms the iOS and Android bundles compile |
+| `bash apps/web/e2e/mobile-app-smoke.sh` | Builds the phone app for the browser and opens every Pet Wallet / Vet Bill Rescue screen in a phone-size browser (catches crashes; not a substitute for a real phone) |
 
 Local tests need PostgreSQL 16 with pgTAP (`apt install postgresql-16 postgresql-16-pgtap`). They never touch a real Supabase project.
 

@@ -15,14 +15,15 @@ import { healthApi } from './health';
  * inside the app.
  */
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+if (Platform.OS !== 'web')
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
 
 const DOSE_CATEGORY = 'dose';
 let lastToken: string | null = null;
@@ -107,6 +108,8 @@ export async function unregisterPush() {
 
 /** Handles taps and the "Given" / "Remind me" buttons on phone notifications. */
 export function listenForResponses(): () => void {
+  // Phone notifications don't exist in the browser preview of the app.
+  if (Platform.OS === 'web') return () => {};
   const handle = async (r: Notifications.NotificationResponse) => {
     const d = r.notification.request.content.data as {
       url?: string;
