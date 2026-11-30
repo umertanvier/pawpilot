@@ -115,3 +115,11 @@ Never paste secret keys into this chat. I'll say exactly which file and line the
 - Data export as a ZIP (M26-25) and help-center content.
 
 Phase 7 needs nothing new from you to build.
+
+---
+
+## Follow-up (2026-11-30): Phase 6 leftovers done
+
+- **Payment terms and "not included" are now read from bills.** Document reading asks for them word for word; after you confirm them in review they fill the estimate automatically (tested with the AI stand-in).
+- **Every phone screen opened in a phone-size browser.** The app was built for the browser and a new test (`bash apps/web/e2e/mobile-app-smoke.sh`) signs in through the app's own sign-in screen, opens all 17 Pet Wallet / Vet Bill Rescue screens, searches the Assistance Finder and adds an expense — no crashes or errors. Two web-only problems were fixed on the way (notifications and session storage in the browser build). This still isn't a real iPhone/Android: native date pickers, the Share sheet and push notifications need a device. One thing noticed: opening a deep link while the app is still starting lands on Home first.
+- **All 43 assistance listings re-checked against their own websites.** The 11 funds and payment options were re-read (RedRover's weekly window and amounts, Pets of the Homeless' contact details, Live Like Roo's application form, Tripawds' phone, Scratch Pay's down payment and interest offer). 29 teaching hospitals now point at **the hospital's own page** instead of the AVMA list. **3 were retired** because they have no public small-animal hospital (University of Arizona and Texas Tech teach through partner clinics; Lincoln Memorial has no full-service public hospital). All of it is in each listing's notes on `/admin/assistance`; **users still see none until you press "Verified — show it"** — opening each source link takes about a minute per listing.

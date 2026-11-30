@@ -916,7 +916,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M24-A15 | Extract additional fees | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
 | M24-A16 | Extract discounts | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
 | M24-A17 | Extract total amount | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
-| M24-A18 | Extract payment terms | 6 | Implemented — payment terms entered by you (not read automatically) |
+| M24-A18 | Extract payment terms | 6 | Tested with the AI stand-in — payment terms and “not included” text are read word for word, confirmed by you, then filled into the estimate |
 | M24-A19 | Human confirmation required | 6 | Tested — only confirmed details are used; nothing from an unconfirmed reading |
 | M24-B01 | Explain what each item appears to represent | 6 | Tested — glossary of ~60 common charges (“This appears to be…”); optional AI for unknown wording only, with consent |
 | M24-B02 | Explain what the charge means | 6 | Tested (API + web E2E) · mobile Implemented |
@@ -967,7 +967,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M24-E16 | Result: relevant source links | 6 | Tested (API + web E2E) · mobile Implemented |
 | M24-E17 | Result: last-verified date | 6 | Tested (API + web E2E) · mobile Implemented |
 | M24-E18 | Never invent organizations/programs/contacts/eligibility/funding | 6 | Tested — only human-verified listings are shown; nothing is generated; edits send a listing back for checking |
-| M24-E19 | Verify results through trustworthy sources | 6 | Implemented — editor page (/admin/assistance) with source links, fresh password check and problem reports. Blocked on you: someone must verify the 43 candidates before users see them |
+| M24-E19 | Verify results through trustworthy sources | 6 | Implemented — editor page (/admin/assistance) with source links, fresh password check and problem reports. All 43 candidates re-checked 2026-11-30 (40 ready for your review with notes and the hospital’s own page; 3 retired). Blocked on you: someone must press “Verified” before users see them |
 | M24-E20 | State funding/eligibility/availability can change | 6 | Tested — notice on every result list and application |
 | M24-F01 | Save a financial assistance program | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
 | M24-F02 | Review application requirements | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
