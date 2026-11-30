@@ -306,6 +306,36 @@ export default function Home() {
           ))}
         </View>
       ) : null}
+      {h.role !== 'sitter' ? (
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <Pressable
+            style={{ flex: 1 }}
+            accessibilityRole="button"
+            accessibilityLabel="Pet Wallet: expenses, insurance and forecast"
+            onPress={() => router.push('/wallet')}
+          >
+            <Card style={{ gap: 4 }}>
+              <Text weight="bold">Pet Wallet</Text>
+              <Text variant="bodySm" tone="muted">
+                What your pets cost
+              </Text>
+            </Card>
+          </Pressable>
+          <Pressable
+            style={{ flex: 1 }}
+            accessibilityRole="button"
+            accessibilityLabel="Vet Bill Rescue: understand bills and find financial help"
+            onPress={() => router.push('/vet-bills')}
+          >
+            <Card style={{ gap: 4 }}>
+              <Text weight="bold">Vet Bill Rescue</Text>
+              <Text variant="bodySm" tone="muted">
+                Bills explained, help nearby
+              </Text>
+            </Card>
+          </Pressable>
+        </View>
+      ) : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${h.name}: family and caregivers`}

@@ -27,6 +27,19 @@ export function appPathFor(link: string | null | undefined): AppRoute | null {
   if (path === '/family/activity') return '/activity';
   if (path === '/family' || path === '/dashboard') return '/family';
   if (path === '/sitter') return '/sitter';
+  // Phase 6 — money.
+  if (path === '/wallet/insurance')
+    return { pathname: '/insurance', params: q.get('policy') ? { policy: q.get('policy')! } : {} };
+  if (path === '/wallet/expenses') return '/expenses';
+  if (path === '/wallet/forecast') return '/forecast';
+  if (path === '/wallet') return '/wallet';
+  m = path!.match(/^\/vet-bills\/applications\/([^/]+)$/);
+  if (m) return { pathname: '/application/[id]', params: { id: m[1]! } };
+  m = path!.match(/^\/vet-bills\/estimates\/([0-9a-f-]{36})$/);
+  if (m) return { pathname: '/estimate/[id]', params: { id: m[1]! } };
+  if (path === '/vet-bills/applications') return '/applications';
+  if (path === '/vet-bills/assistance') return '/assistance';
+  if (path === '/vet-bills') return '/vet-bills';
   return '/notifications';
 }
 

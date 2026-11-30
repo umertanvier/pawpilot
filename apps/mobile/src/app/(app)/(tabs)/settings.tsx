@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import {
   Bell,
   CreditCard,
+  HandCoins,
   HelpCircle,
   Lock,
   LogOut,
@@ -9,6 +10,7 @@ import {
   Trash2,
   User,
   Users,
+  Wallet,
 } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Card } from '@/components/ui/card';
@@ -39,6 +41,20 @@ export default function Settings() {
           title="Family & caregivers"
           subtitle="Who helps, care tasks, Sitter Mode, handover"
           onPress={() => router.push('/family')}
+        />
+        <ListRow
+          icon={<Wallet size={20} color={ic} />}
+          tile={c.tileSky}
+          title="Pet Wallet"
+          subtitle="Expenses, insurance, claims and forecast"
+          onPress={() => router.push('/wallet')}
+        />
+        <ListRow
+          icon={<HandCoins size={20} color={ic} />}
+          tile={c.tileLavender}
+          title="Vet Bill Rescue"
+          subtitle="Understand bills, compare estimates, find financial help"
+          onPress={() => router.push('/vet-bills')}
         />
         <ListRow
           icon={<Bell size={20} color={ic} />}

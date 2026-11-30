@@ -41,6 +41,7 @@ import * as application from '@/app/api/v1/assistance/applications/[id]/route';
 import * as appDocs from '@/app/api/v1/assistance/applications/[id]/documents/route';
 import * as appPack from '@/app/api/v1/assistance/applications/[id]/pack/route';
 import * as overview from '@/app/api/v1/vet-bills/overview/route';
+import * as billDocs from '@/app/api/v1/vet-bills/documents/route';
 import * as forecasts from '@/app/api/v1/forecasts/route';
 import * as forecast from '@/app/api/v1/forecasts/[id]/route';
 import * as forecastSugg from '@/app/api/v1/forecasts/[id]/suggestions/route';
@@ -481,6 +482,14 @@ describe('Pet Wallet', () => {
         }),
       }),
     ]);
+    // Explaining the bill in Vet Bill Rescue doesn't use it up: it's still offered as an expense.
+    const explained = await call(estimates.POST, {
+      user: h.owner,
+      body: { petId: h.petId, docKind: 'final_invoice', fromReadyDocumentId: doc, items: [] },
+    });
+    expect(explained.json).toMatchObject({ totalCents: 18450 });
+    expect(explained.json.items).toHaveLength(2);
+    expect((await get(ready.GET, h.owner, '/x')).json.data).toHaveLength(1);
     const e = await call(expenses.POST, {
       user: h.owner,
       body: {
@@ -774,6 +783,14 @@ describe('Vet Bill Rescue', () => {
       ],
     });
     expect((await get(ready.GET, h.owner, '/x')).json.data[0].kind).toBe('estimate');
+    expect((await get(billDocs.GET, h.owner, '/x')).json.data).toEqual([
+      expect.objectContaining({
+        documentId: doc,
+        docKind: 'estimate',
+        lineCount: 6,
+        petName: 'Juniper',
+      }),
+    ]);
     const e = await call(estimates.POST, {
       user: h.owner,
       body: { petId: h.petId, docKind: 'estimate', fromReadyDocumentId: doc, items: [] },
@@ -794,6 +811,8 @@ describe('Vet Bill Rescue', () => {
       'other',
     ]);
     expect(e.json.totalsCheck.matches).toBe(true);
+    // Once opened, it isn't offered again.
+    expect((await get(billDocs.GET, h.owner, '/x')).json.data).toEqual([]);
 
     // Glossary only.
     const g = await call(analysis.POST, { user: h.owner, params: { id: e.json.id }, body: {} });

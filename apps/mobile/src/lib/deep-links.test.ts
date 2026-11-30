@@ -41,4 +41,20 @@ describe('notification links open the right app screen', () => {
     });
     expect(appPathFor(null)).toBeNull();
   });
+  it('maps Phase 6 money links', () => {
+    expect(appPathFor('/wallet/insurance?policy=p1')).toEqual({
+      pathname: '/insurance',
+      params: { policy: 'p1' },
+    });
+    expect(appPathFor('/vet-bills/applications/a1')).toEqual({
+      pathname: '/application/[id]',
+      params: { id: 'a1' },
+    });
+    expect(appPathFor('/vet-bills/estimates/0b9b6f2e-1d2c-4f7a-9c1e-2a3b4c5d6e7f')).toEqual({
+      pathname: '/estimate/[id]',
+      params: { id: '0b9b6f2e-1d2c-4f7a-9c1e-2a3b4c5d6e7f' },
+    });
+    expect(appPathFor('/wallet')).toBe('/wallet');
+    expect(appPathFor('/vet-bills/assistance')).toBe('/assistance');
+  });
 });

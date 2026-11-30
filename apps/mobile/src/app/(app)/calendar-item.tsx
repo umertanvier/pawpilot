@@ -9,7 +9,7 @@ import {
   type CalendarItemDto,
   type EditScope,
 } from '@pawpilot/shared';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert as RNAlert, View } from 'react-native';
 import { Segments, StatusPill, kindColor } from '@/components/health-ui';
@@ -19,6 +19,7 @@ import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
+import { appPathFor } from '@/lib/deep-links';
 import { healthApi } from '@/lib/health';
 import { useColors } from '@/theme';
 
@@ -42,12 +43,13 @@ export default function CalendarItemScreen() {
         .appointment(item.id)
         .then(setAppt)
         .catch((e) => setError(errorMessage(e)));
-    if (item.kind === 'event')
+    // Insurance renewals and assistance follow-ups show as events but live elsewhere (item.link).
+    if (item.kind === 'event' && !item.link)
       healthApi
         .event(item.id)
         .then(setEvent)
         .catch((e) => setError(errorMessage(e)));
-  }, [item.kind, item.id]);
+  }, [item.kind, item.id, item.link]);
 
   async function run(key: string, fn: () => Promise<unknown>, close = true) {
     setBusy(key);
@@ -276,6 +278,16 @@ export default function CalendarItemScreen() {
         </Card>
       ) : null}
 
+      {item.link ? (
+        <Button
+          title={item.link.startsWith('/wallet') ? 'Open the policy' : 'Open the application'}
+          variant="ghost"
+          onPress={() => {
+            const to = appPathFor(item.link);
+            if (to) router.replace(to as Href);
+          }}
+        />
+      ) : null}
       {item.petId && (item.kind === 'medication' || item.kind === 'refill') ? (
         <Button
           title="Open medication"

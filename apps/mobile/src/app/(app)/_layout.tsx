@@ -96,6 +96,23 @@ export default function AppLayout() {
         options={{ title: 'Handover report', presentation: 'modal' }}
       />
       <Stack.Screen name="activity" options={{ title: 'Activity' }} />
+      <Stack.Screen name="wallet" options={{ title: 'Pet Wallet' }} />
+      <Stack.Screen name="expenses" options={{ title: 'Expenses' }} />
+      <Stack.Screen name="expense-form" options={{ title: 'Expense', presentation: 'modal' }} />
+      <Stack.Screen name="insurance" options={{ title: 'Insurance & claims' }} />
+      <Stack.Screen name="policy-form" options={{ title: 'Policy', presentation: 'modal' }} />
+      <Stack.Screen name="claim-form" options={{ title: 'Start a claim', presentation: 'modal' }} />
+      <Stack.Screen name="claim/[id]" options={{ title: '' }} />
+      <Stack.Screen name="forecast" options={{ title: 'Cost forecast' }} />
+      <Stack.Screen name="vet-bills" options={{ title: 'Vet Bill Rescue' }} />
+      <Stack.Screen name="estimate/new" options={{ title: 'Add an estimate or bill' }} />
+      <Stack.Screen name="estimate/[id]" options={{ title: '' }} />
+      <Stack.Screen name="compare" options={{ title: 'Compare estimates' }} />
+      <Stack.Screen name="comparison/[id]" options={{ title: '' }} />
+      <Stack.Screen name="assistance" options={{ title: 'Find financial help' }} />
+      <Stack.Screen name="applications" options={{ title: 'Applications for help' }} />
+      <Stack.Screen name="application/[id]" options={{ title: '' }} />
+      <Stack.Screen name="costs" options={{ title: 'What you’ll pay' }} />
     </Stack>
   );
 }
