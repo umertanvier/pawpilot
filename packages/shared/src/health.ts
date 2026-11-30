@@ -444,6 +444,8 @@ export interface CalendarItemDto {
   recurring: boolean;
   canEdit: boolean;
   canComplete: boolean;
+  /** Where to open the item when it isn't a calendar event of its own (insurance renewals, follow-ups). */
+  link?: string | null;
 }
 
 // ── DTOs ────────────────────────────────────────────────────────────────────
@@ -669,6 +671,7 @@ export const NOTIFICATION_CATEGORIES = [
   'missed_task',
   'household_invitation',
   'sitter_access',
+  'money',
   'document_processing',
   'account',
   'subscription',
@@ -683,6 +686,7 @@ export const NOTIFICATION_CATEGORY_LABEL: Record<NotificationCategory, string> =
   missed_task: 'Missed task alerts',
   household_invitation: 'Household invitations',
   sitter_access: 'Sitter access',
+  money: 'Insurance renewals and assistance follow-ups',
   document_processing: 'Document reading updates',
   account: 'Important account alerts',
   subscription: 'Subscription alerts',
@@ -693,6 +697,11 @@ export const ACTIVE_CATEGORIES: NotificationCategory[] = [
   'appointment',
   'vaccination',
   'preventive_care',
+  'caregiver_task',
+  'missed_task',
+  'household_invitation',
+  'sitter_access',
+  'money',
   'document_processing',
   'account',
 ];
@@ -709,6 +718,7 @@ export const DEFAULT_CHANNEL_PREFS: ChannelPrefs = {
   missed_task: { push: true, email: false },
   household_invitation: { push: true, email: true },
   sitter_access: { push: true, email: true },
+  money: { push: true, email: true },
   document_processing: { push: true, email: false },
   account: { push: true, email: true },
   subscription: { push: true, email: true },

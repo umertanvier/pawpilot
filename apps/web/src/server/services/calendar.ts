@@ -401,6 +401,7 @@ export async function getCalendar(
       }
     }
 
+    const MONEY_SOURCES = new Set(['insurance_renewal', 'assistance_followup']);
     // Everything that runs on a reminder schedule (doses, preventive care, events, refills, vaccines).
     const kinds: Record<string, CalendarItemKind> = {
       medication_schedule: 'medication',
@@ -409,6 +410,8 @@ export async function getCalendar(
       refill: 'refill',
       vaccination_due: 'vaccination',
       care_task: 'task',
+      insurance_renewal: 'event',
+      assistance_followup: 'event',
     };
     const sources = Object.entries(kinds)
       .filter(([, k]) => want(k))
@@ -436,6 +439,10 @@ export async function getCalendar(
                                                           from public.task_assignments ta join public.household_members hm on hm.id = ta.member_id
                                                           left join public.member_profiles mp on mp.id = hm.user_id where ta.care_task_id = ct.id))
                                          from public.care_tasks ct where ct.id = r.source_id)
+                 when 'insurance_renewal' then (select jsonb_build_object('title', 'Insurance renews: ' || ip.insurer_name, 'allDay', true, 'status', 'scheduled')
+                                                  from public.insurance_policies ip where ip.id = r.source_id)
+                 when 'assistance_followup' then (select jsonb_build_object('title', 'Follow up: ' || (a.program_snapshot ->> 'name'), 'allDay', true, 'status', 'scheduled')
+                                                    from public.assistance_applications a where a.id = r.source_id)
                end as extra
           from public.reminders r left join public.pets p on p.id = r.pet_id
          where r.source_type = any(${sources}) ${petFilter('r.pet_id')}`;
@@ -509,8 +516,15 @@ export async function getCalendar(
             timezone: r.timezone,
             status,
             recurring: Boolean(r.rrule),
-            canEdit: r.can_edit,
-            canComplete: r.can_complete && kind !== 'vaccination',
+            canEdit: r.can_edit && !MONEY_SOURCES.has(r.source_type),
+            canComplete:
+              r.can_complete && kind !== 'vaccination' && !MONEY_SOURCES.has(r.source_type),
+            link:
+              r.source_type === 'insurance_renewal'
+                ? `/wallet/insurance?policy=${r.source_id}`
+                : r.source_type === 'assistance_followup'
+                  ? `/vet-bills/applications/${r.source_id}`
+                  : null,
           });
         }
       }

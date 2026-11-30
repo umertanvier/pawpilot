@@ -31,7 +31,7 @@ export function estimateCostUsd(model: string, u: Usage): number {
   return Math.round(((u.inputTokens * pin + u.outputTokens * pout) / 1_000_000) * 1e6) / 1e6;
 }
 
-export type AiFeature = 'classify' | 'extract' | 'assistant' | 'embedding';
+export type AiFeature = 'classify' | 'extract' | 'assistant' | 'embedding' | 'bill_explain';
 export type AiStatus = 'ok' | 'error' | 'refused' | 'blocked_budget' | 'blocked_quota';
 
 export async function logAiUsage(entry: {

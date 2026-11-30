@@ -96,6 +96,9 @@ export function mapDbError(err: unknown): AppError | null {
     case '23505':
       return new AppError('CONFLICT', 'That already exists.');
     case '23514':
+      // Our own trigger messages are written for people; Postgres's check-constraint ones aren't.
+      if (msg && !/violates|constraint/i.test(msg)) return new AppError('VALIDATION_FAILED', msg);
+      return new AppError('VALIDATION_FAILED');
     case '22023':
     case '22P02':
       return new AppError('VALIDATION_FAILED');

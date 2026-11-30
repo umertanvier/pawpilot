@@ -871,7 +871,7 @@ create policy "assistance programs: verified listings only"
   on public.financial_assistance_programs for select to authenticated
   using (status = 'active');
 grant insert on public.program_issue_reports to authenticated;
-create policy "program issue reports: anyone signed in can report a verified listing"
+create policy "program issue reports: signed-in users report verified listings"
   on public.program_issue_reports for insert to authenticated
   with check (reported_by = (select auth.uid()) and status = 'open'
               and exists (select 1 from public.financial_assistance_programs p where p.id = program_id));

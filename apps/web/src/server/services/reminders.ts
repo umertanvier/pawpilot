@@ -24,7 +24,9 @@ export type ReminderSource =
   | 'vaccination_due'
   | 'refill'
   | 'custom'
-  | 'care_task';
+  | 'care_task'
+  | 'insurance_renewal'
+  | 'assistance_followup';
 
 export interface ReminderSpec {
   householdId: string;

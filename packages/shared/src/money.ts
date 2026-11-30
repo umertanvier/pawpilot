@@ -9,7 +9,11 @@ import { isoDate, latestAllowedDate } from './pets';
 // ── Money formatting and parsing ────────────────────────────────────────────
 export const MAX_CENTS = 100_000_000; // $1,000,000 — far beyond any single pet expense
 
-export function formatMoney(cents: number | null | undefined, currency = 'USD', opts: { whole?: boolean } = {}): string {
+export function formatMoney(
+  cents: number | null | undefined,
+  currency = 'USD',
+  opts: { whole?: boolean } = {},
+): string {
   if (cents === null || cents === undefined || !Number.isFinite(cents)) return '—';
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -25,8 +29,14 @@ export function formatMoney(cents: number | null | undefined, currency = 'USD', 
  */
 export function parseMoneyToCents(input: string | number | null | undefined): number | null {
   if (input === null || input === undefined) return null;
-  if (typeof input === 'number') return Number.isFinite(input) && input >= 0 ? Math.round(input * 100) : null;
-  const s = input.trim().replace(/^usd\s*/i, '').replace(/\s*usd$/i, '').replace(/^\$\s*/, '').replace(/,/g, '');
+  if (typeof input === 'number')
+    return Number.isFinite(input) && input >= 0 ? Math.round(input * 100) : null;
+  const s = input
+    .trim()
+    .replace(/^usd\s*/i, '')
+    .replace(/\s*usd$/i, '')
+    .replace(/^\$\s*/, '')
+    .replace(/,/g, '');
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
   const [whole, frac = ''] = s.split('.');
   const cents = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
@@ -37,8 +47,18 @@ export function parseMoneyToCents(input: string | number | null | undefined): nu
 export const centsToInput = (cents: number | null | undefined) =>
   cents === null || cents === undefined ? '' : (cents / 100).toFixed(2);
 
-const cents = z.number().int().min(0, 'Amounts can’t be negative.').max(MAX_CENTS, 'That amount is too large.');
-const text = (max: number) => z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
+const cents = z
+  .number()
+  .int()
+  .min(0, 'Amounts can’t be negative.')
+  .max(MAX_CENTS, 'That amount is too large.');
+const text = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((v) => (v ? v : null));
 const currency = z.string().regex(/^[A-Z]{3}$/, 'Use a 3-letter currency code like USD.');
 
 // ── Categories ──────────────────────────────────────────────────────────────
@@ -237,13 +257,19 @@ export const policyCreateSchema = z
     fromReadyDocumentId: z.uuid().optional(),
   })
   .refine(premiumPair, { path: ['premiumInterval'], message: 'Say how often the premium is paid.' })
-  .refine(datesInOrder, { path: ['renewalDate'], message: 'The renewal date can’t be before the start date.' });
+  .refine(datesInOrder, {
+    path: ['renewalDate'],
+    message: 'The renewal date can’t be before the start date.',
+  });
 export const policyUpdateSchema = z
   .object(policyFields)
   .omit({ petId: true })
   .partial()
   .refine(premiumPair, { path: ['premiumInterval'], message: 'Say how often the premium is paid.' })
-  .refine(datesInOrder, { path: ['renewalDate'], message: 'The renewal date can’t be before the start date.' });
+  .refine(datesInOrder, {
+    path: ['renewalDate'],
+    message: 'The renewal date can’t be before the start date.',
+  });
 
 export interface PolicyDto {
   id: string;
@@ -313,7 +339,10 @@ const claimFields = {
   status: z.enum(CLAIM_STATUSES),
   notes: text(4000),
 };
-export const claimCreateSchema = z.object({ ...claimFields, status: claimFields.status.default('draft') });
+export const claimCreateSchema = z.object({
+  ...claimFields,
+  status: claimFields.status.default('draft'),
+});
 export const claimUpdateSchema = z.object(claimFields).omit({ petId: true }).partial();
 
 export const CLAIM_DOC_ROLES = ['invoice', 'medical_record', 'prescription', 'other'] as const;
@@ -377,13 +406,27 @@ export const CLAIM_PACK_NOTICE =
   'PawPilot builds the pack for you to send. It never submits a claim to an insurance company.';
 
 /** What the Claim Pack checklist asks the owner to confirm (M12-55). */
-export function claimChecklist(docs: Pick<ClaimDocumentDto, 'role'>[]): { key: string; label: string; done: boolean }[] {
+export function claimChecklist(
+  docs: Pick<ClaimDocumentDto, 'role'>[],
+): { key: string; label: string; done: boolean }[] {
   const has = (r: ClaimDocRole) => docs.some((d) => d.role === r);
   return [
     { key: 'invoice', label: 'An itemized invoice for the visit', done: has('invoice') },
-    { key: 'medical_record', label: 'The medical record or visit notes', done: has('medical_record') },
-    { key: 'prescription', label: 'Prescriptions, if medication was prescribed', done: has('prescription') },
-    { key: 'form', label: 'Your insurer’s own claim form (download it from their website)', done: false },
+    {
+      key: 'medical_record',
+      label: 'The medical record or visit notes',
+      done: has('medical_record'),
+    },
+    {
+      key: 'prescription',
+      label: 'Prescriptions, if medication was prescribed',
+      done: has('prescription'),
+    },
+    {
+      key: 'form',
+      label: 'Your insurer’s own claim form (download it from their website)',
+      done: false,
+    },
   ];
 }
 
@@ -527,7 +570,12 @@ const daysInMonth = (month: string) => {
  * in the start month's cycle; a cost never lands before it starts or after it ends.
  */
 export function forecastByMonth(
-  item: { amountCents: number; frequency: ForecastFrequency; startsOn: string; endsOn?: string | null },
+  item: {
+    amountCents: number;
+    frequency: ForecastFrequency;
+    startsOn: string;
+    endsOn?: string | null;
+  },
   months: string[],
 ): number[] {
   const startMonth = monthKey(item.startsOn);
@@ -563,7 +611,10 @@ export function forecastByMonth(
 }
 
 /** A plain monthly average for one planned cost (used for "about $X a month"). */
-export function monthlyAverage(item: { amountCents: number; frequency: ForecastFrequency }): number {
+export function monthlyAverage(item: {
+  amountCents: number;
+  frequency: ForecastFrequency;
+}): number {
   switch (item.frequency) {
     case 'once':
       return 0;

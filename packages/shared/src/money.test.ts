@@ -40,10 +40,17 @@ describe('money formatting and parsing', () => {
 });
 
 describe('expense and policy validation', () => {
-  const base = { petId: null, amountCents: 1000, spentOn: '2026-01-02', categoryId: '00000000-0000-4000-8000-000000000001' };
+  const base = {
+    petId: null,
+    amountCents: 1000,
+    spentOn: '2026-01-02',
+    categoryId: '00000000-0000-4000-8000-000000000001',
+  };
   it('a paid expense can’t be in the future; an estimate can', () => {
     expect(expenseCreateSchema.safeParse({ ...base, spentOn: '2099-01-01' }).success).toBe(false);
-    expect(expenseCreateSchema.safeParse({ ...base, spentOn: '2099-01-01', kind: 'estimated' }).success).toBe(true);
+    expect(
+      expenseCreateSchema.safeParse({ ...base, spentOn: '2099-01-01', kind: 'estimated' }).success,
+    ).toBe(true);
     const ok = expenseCreateSchema.parse(base);
     expect(ok.kind).toBe('actual');
     expect(ok.currency).toBe('USD');
@@ -55,8 +62,14 @@ describe('expense and policy validation', () => {
   it('a premium needs its interval, and renewal can’t precede the start', () => {
     const p = { petId: '00000000-0000-4000-8000-000000000002', insurerName: 'Acme' };
     expect(policyCreateSchema.safeParse({ ...p, premiumCents: 4500 }).success).toBe(false);
-    expect(policyCreateSchema.safeParse({ ...p, premiumCents: 4500, premiumInterval: 'monthly' }).success).toBe(true);
-    expect(policyCreateSchema.safeParse({ ...p, startDate: '2026-05-01', renewalDate: '2026-04-01' }).success).toBe(false);
+    expect(
+      policyCreateSchema.safeParse({ ...p, premiumCents: 4500, premiumInterval: 'monthly' })
+        .success,
+    ).toBe(true);
+    expect(
+      policyCreateSchema.safeParse({ ...p, startDate: '2026-05-01', renewalDate: '2026-04-01' })
+        .success,
+    ).toBe(false);
   });
   it('the claim checklist asks for the insurer’s own form', () => {
     const c = claimChecklist([{ role: 'invoice' }]);
@@ -74,17 +87,35 @@ describe('cost forecast math', () => {
     expect(months).toHaveLength(12);
   });
   it('monthly, quarterly, yearly and once', () => {
-    expect(forecastByMonth({ amountCents: 4500, frequency: 'monthly', startsOn: '2026-03-15' }, months)).toEqual([0, 0, ...Array(10).fill(4500)]);
-    const q = forecastByMonth({ amountCents: 9000, frequency: 'quarterly', startsOn: '2026-02-01' }, months);
+    expect(
+      forecastByMonth({ amountCents: 4500, frequency: 'monthly', startsOn: '2026-03-15' }, months),
+    ).toEqual([0, 0, ...Array(10).fill(4500)]);
+    const q = forecastByMonth(
+      { amountCents: 9000, frequency: 'quarterly', startsOn: '2026-02-01' },
+      months,
+    );
     expect(q.filter(Boolean)).toHaveLength(4);
     expect(q[1]).toBe(9000);
     expect(q[4]).toBe(9000);
-    expect(forecastByMonth({ amountCents: 30000, frequency: 'yearly', startsOn: '2025-06-10' }, months)[5]).toBe(30000);
-    expect(forecastByMonth({ amountCents: 80000, frequency: 'once', startsOn: '2026-07-01' }, months).reduce((a, b) => a + b)).toBe(80000);
+    expect(
+      forecastByMonth(
+        { amountCents: 30000, frequency: 'yearly', startsOn: '2025-06-10' },
+        months,
+      )[5],
+    ).toBe(30000);
+    expect(
+      forecastByMonth(
+        { amountCents: 80000, frequency: 'once', startsOn: '2026-07-01' },
+        months,
+      ).reduce((a, b) => a + b),
+    ).toBe(80000);
   });
   it('weekly counts the real number of weeks in each month and respects the end date', () => {
     // Thursdays starting Jan 1 2026: January has 5 Thursdays, February 4.
-    const w = forecastByMonth({ amountCents: 1000, frequency: 'weekly', startsOn: '2026-01-01', endsOn: '2026-02-28' }, months);
+    const w = forecastByMonth(
+      { amountCents: 1000, frequency: 'weekly', startsOn: '2026-01-01', endsOn: '2026-02-28' },
+      months,
+    );
     expect(w[0]).toBe(5000);
     expect(w[1]).toBe(4000);
     expect(w[2]).toBe(0);

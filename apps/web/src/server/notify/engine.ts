@@ -44,7 +44,8 @@ type Prefs = {
 
 type Recipient = { user_id: string; email: string; timezone: string; role: string; prefs: Prefs };
 
-const PERM_FOR: Partial<Record<NotificationCategory, 'view' | 'view_health'>> = {
+const PERM_FOR: Partial<Record<NotificationCategory, 'view' | 'view_health' | 'view_expenses'>> = {
+  money: 'view_expenses',
   medication: 'view_health',
   vaccination: 'view_health',
   preventive_care: 'view_health',
@@ -252,6 +253,10 @@ function deepLinkFor(
       return r.pet_id ? `/pets/${r.pet_id}/health?tab=preventive` : '/calendar';
     case 'care_task':
       return r.source_id ? `/family/tasks?task=${r.source_id}` : '/family/tasks';
+    case 'insurance_renewal':
+      return r.source_id ? `/wallet/insurance?policy=${r.source_id}` : '/wallet/insurance';
+    case 'assistance_followup':
+      return r.source_id ? `/vet-bills/applications/${r.source_id}` : '/vet-bills/applications';
     default:
       return `/calendar?date=${localParts(at, r.timezone).date}`;
   }
@@ -269,7 +274,9 @@ export function composeMessage(
   const dateOnly =
     r.source_type === 'vaccination_due' ||
     r.source_type === 'refill' ||
-    r.source_type === 'preventive_care';
+    r.source_type === 'preventive_care' ||
+    r.source_type === 'insurance_renewal' ||
+    r.source_type === 'assistance_followup';
   const when = dateOnly
     ? dayWords(localParts(at, r.timezone).date, ref, r.timezone)
     : whenWords(at, ref, r.timezone);
@@ -301,6 +308,10 @@ export function composeMessage(
       return { title: r.title, body: body || `Due ${when}.` };
     case 'preventive_care':
       return { title: r.title, body: [`Due ${when}.`, body].filter(Boolean).join(' ') };
+    case 'insurance_renewal':
+      return { title: r.title, body: [`Renews ${when}.`, body].filter(Boolean).join(' ') };
+    case 'assistance_followup':
+      return { title: r.title, body: [`Planned for ${when}.`, body].filter(Boolean).join(' ') };
     case 'care_task':
       return upcoming
         ? { title: `Coming up: ${r.title}`, body: [`Due ${when}.`, body].filter(Boolean).join(' ') }
