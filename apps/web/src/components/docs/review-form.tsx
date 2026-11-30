@@ -29,7 +29,7 @@ type Decision = { action: ReviewAction; value?: string };
 const GROUPS: { title: string; keys: FieldKey[] }[] = [
   { title: 'Clinic and dates', keys: ['clinic_name', 'clinic_phone', 'clinic_address', 'provider_name', 'document_date', 'visit_date'] },
   { title: 'Weight', keys: ['patient_weight'] },
-  { title: 'Costs', keys: ['subtotal', 'tax', 'discount', 'total', 'amount_paid', 'balance_due'] },
+  { title: 'Costs', keys: ['subtotal', 'tax', 'discount', 'total', 'amount_paid', 'balance_due', 'payment_terms', 'exclusions'] },
   { title: 'Insurance', keys: ['insurance_provider', 'insurance_policy_number', 'insurance_claim_number'] },
 ];
 

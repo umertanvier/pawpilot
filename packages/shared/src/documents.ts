@@ -171,6 +171,8 @@ export const FIELD_KEYS = [
   'total',
   'amount_paid',
   'balance_due',
+  'payment_terms',
+  'exclusions',
   'insurance_provider',
   'insurance_policy_number',
   'insurance_claim_number',
@@ -190,6 +192,8 @@ export const FIELD_LABEL: Record<FieldKey, string> = {
   total: 'Total',
   amount_paid: 'Amount paid',
   balance_due: 'Balance due',
+  payment_terms: 'Payment terms (as written)',
+  exclusions: 'What it says isn’t included (as written)',
   insurance_provider: 'Insurance company',
   insurance_policy_number: 'Policy number',
   insurance_claim_number: 'Claim number',
@@ -290,7 +294,14 @@ export const MONEY_FIELDS = new Set([
   'amount',
 ]);
 /** Fields that must be copied exactly as written (never reworded). */
-export const VERBATIM_FIELDS = new Set(['dosage', 'frequency', 'instructions', 'next_due_date']);
+export const VERBATIM_FIELDS = new Set([
+  'dosage',
+  'frequency',
+  'instructions',
+  'next_due_date',
+  'payment_terms',
+  'exclusions',
+]);
 
 export type ExtractedItem = Record<string, ExtractedField>;
 

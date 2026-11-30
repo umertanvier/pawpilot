@@ -30,6 +30,8 @@ const FIELD_KEYS = [
   'total',
   'amount_paid',
   'balance_due',
+  'payment_terms',
+  'exclusions',
   'insurance_provider',
   'insurance_policy_number',
   'insurance_claim_number',

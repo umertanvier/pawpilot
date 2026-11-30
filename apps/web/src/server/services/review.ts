@@ -292,7 +292,16 @@ export async function submitReview(
     }
 
     // Money and insurance → kept until Pet Wallet ships (Phase 6).
-    const totals = pick('subtotal', 'tax', 'discount', 'total', 'amount_paid', 'balance_due');
+    const totals = pick(
+      'subtotal',
+      'tax',
+      'discount',
+      'total',
+      'amount_paid',
+      'balance_due',
+      'payment_terms',
+      'exclusions',
+    );
     if (totals.size) await save('invoice_totals', plain(totals), 'awaiting_feature');
     const ins = pick('insurance_provider', 'insurance_policy_number', 'insurance_claim_number');
     if (ins.size) await save('insurance', plain(ins), 'awaiting_feature');

@@ -329,6 +329,8 @@ export async function createEstimate(
         tax_cents: input.taxCents ?? dollarsToCents(g(tot?.data, 'tax')),
         discount_cents: input.discountCents ?? dollarsToCents(g(tot?.data, 'discount')),
         total_cents: input.totalCents ?? dollarsToCents(g(tot?.data, 'total')),
+        payment_terms: input.paymentTerms ?? textOf(g(tot?.data, 'payment_terms'), 1000),
+        exclusions: input.exclusions ?? textOf(g(tot?.data, 'exclusions'), 2000),
       };
     }
     await tx`insert into public.vet_estimates ${tx({
@@ -1060,6 +1062,10 @@ export async function deleteCase(ctx: AuthContext, id: string) {
 }
 
 // ── Home (M24-H) ───────────────────────────────────────────────────────────
+/** A confirmed text value, trimmed to the column's limit (null when empty or not text). */
+const textOf = (v: unknown, max: number) =>
+  typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null;
+
 const extraDocType = (e: Record<string, unknown>) => e._docType as string | null | undefined;
 function withoutDocType(e: Record<string, unknown>) {
   const { _docType, ...rest } = e;

@@ -144,7 +144,7 @@ async function confirmedDoc(
     title: string;
     date: string;
     clinic?: string;
-    totals?: Record<string, number>;
+    totals?: Record<string, number | string>;
     lines?: { description: string; amount: number; quantity?: number }[];
     insurance?: Record<string, string>;
     pages?: number;
@@ -772,7 +772,11 @@ describe('Vet Bill Rescue', () => {
       title: 'Dental estimate',
       date: daysFromNow(-2),
       clinic: 'Maple Animal Hospital',
-      totals: { total: 1093 },
+      totals: {
+        total: 1093,
+        payment_terms: '50% deposit at drop-off',
+        exclusions: 'Extractions not included',
+      },
       lines: [
         { description: 'Pre-anesthetic blood panel', amount: 145 },
         { description: 'Anesthesia per 30 min', amount: 210 },
@@ -810,6 +814,10 @@ describe('Vet Bill Rescue', () => {
       'other',
       'other',
     ]);
+    expect(e.json).toMatchObject({
+      paymentTerms: '50% deposit at drop-off',
+      exclusions: 'Extractions not included',
+    });
     expect(e.json.totalsCheck.matches).toBe(true);
     // Once opened, it isn't offered again.
     expect((await get(billDocs.GET, h.owner, '/x')).json.data).toEqual([]);

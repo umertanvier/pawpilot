@@ -21,7 +21,7 @@ import {
   type ValidationIssue,
 } from '@pawpilot/shared';
 
-export const PROMPT_VERSION = 'extract-2026-11-12';
+export const PROMPT_VERSION = 'extract-2026-12-01';
 export const SCHEMA_VERSION = 'doc-v1';
 
 // ── What we ask the AI for (strict JSON schema) ─────────────────────────────
@@ -108,7 +108,8 @@ Rules — follow all of them:
 8. "summary": 1–3 plain-English sentences describing what the document is (type, clinic, date, main contents). No medical advice, no opinions about the care or cost.
 9. "pet_names": the patient name(s) written on the document.
 10. "page_texts": if you were given page IMAGES, transcribe the readable text of each page (up to 3000 characters per page). If you were given the text already, return an empty list.
-11. "type_confidence": how sure you are about document_type.`;
+11. "type_confidence": how sure you are about document_type.
+12. "payment_terms" (e.g. deposit required, due on discharge) and "exclusions" (what an estimate says is not included): copy them EXACTLY as written, only when the document states them.`;
 
 // ── Raw AI output types ─────────────────────────────────────────────────────
 export interface RawField {
