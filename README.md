@@ -2,14 +2,14 @@
 
 Your pet's entire care life, under control. Website (Next.js), iPhone and Android apps (Expo), one Supabase backend.
 
-> Planning documents live in [`docs/`](docs/README.md). Progress per requirement: [`docs/FEATURE_CHECKLIST.md`](docs/FEATURE_CHECKLIST.md). Latest milestone: [`docs/milestones/PHASE_1_REPORT.md`](docs/milestones/PHASE_1_REPORT.md).
+> Planning documents live in [`docs/`](docs/README.md). Progress per requirement: [`docs/FEATURE_CHECKLIST.md`](docs/FEATURE_CHECKLIST.md). Latest milestone: [`docs/milestones/PHASE_6_REPORT.md`](docs/milestones/PHASE_6_REPORT.md).
 
 ## Repository layout
 
 ```
 apps/web        Next.js website + API (/api/v1)
 apps/mobile     Expo app for iOS and Android
-packages/shared        validation schemas, plan limits, permissions, safety copy
+packages/shared        validation schemas, plan limits, permissions, safety copy, money and vet-bill logic
 packages/design-tokens colors, type, spacing (with contrast tests)
 supabase/       database migrations, security tests, email templates, config
 docs/           product, architecture, database, security, API, plan, decisions

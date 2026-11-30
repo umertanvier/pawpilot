@@ -118,6 +118,12 @@ export default async function DashboardPage({
               <Upload className="size-4" aria-hidden /> Upload document
             </ButtonLink>
           )}
+          {plan.features.expenses &&
+            (household.role === 'owner' || dash.pets.some((p) => p.permissions.manageExpenses)) && (
+              <ButtonLink href="/wallet/expenses?new=1" size="sm" variant="secondary">
+                <Wallet className="size-4" aria-hidden /> Add expense
+              </ButtonLink>
+            )}
           {dash.pets.some((p) => p.permissions.editRecords) && (
             <>
               <ButtonLink href="/calendar?new=1" size="sm" variant="secondary">

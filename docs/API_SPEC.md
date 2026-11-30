@@ -209,38 +209,42 @@ Endpoints marked **[audit:action]** write an `audit_logs` entry in the same tran
 | `DELETE /share-links/:id` | Turn a link off [audit:share_link.revoked] |
 | `POST /share/:token` `{passcode?}` (`?format=pdf`) | Public, no auth: `{state:'ok', content, allowDownloads, expiresAt}` · `{state:'passcode', wrong}` · `{state:'gone'}`; every attempt is logged with a truncated IP; `X-Robots-Tag: noindex` |
 
-## 14. Pet Wallet: expenses, insurance, claims, forecast (M12, M19)
-| Method & path | Purpose |
-|---|---|
-| `GET /expenses?householdId=&petId=&categoryId=&kind=&from=&to=&q=` · `POST` · `PATCH /expenses/:id` · `DELETE` | perm:view/manage_expenses; plan:expenses |
-| `GET /expense-categories` · `POST` · `PATCH` · `DELETE` (custom only) | |
-| `GET /wallet/summary?householdId=&from=&to=&groupBy=month|year|category|pet` | Totals; actual vs estimated separated |
-| `POST /wallet/reports` | `{format:'pdf'|'csv', range, filters}` → report job |
-| `GET /pets/:id/insurance-policies` · `POST` · `PATCH /insurance-policies/:id` · `DELETE` | perm:view_insurance; plan:insurance |
-| `GET /insurance-claims?petId=&status=` · `POST` · `PATCH /insurance-claims/:id` · `DELETE` | manual status tracking |
-| `PUT /insurance-claims/:id/documents` | `[{documentId, role, sortOrder, checklistDone}]` |
-| `POST /insurance-claims/:id/pack` | Generate claim pack PDF (cover, checklist, index, merged docs) → report job [audit:claim.pack_generated] |
-| `GET /forecasts?petId=` · `POST` · `PATCH /forecasts/:id` · `DELETE` · `PUT /forecasts/:id/items` | M19 |
-| `GET /forecasts/:id/projection?months=12` | Monthly/yearly estimate + actual comparison; response flags `isEstimate:true` |
+## 14. Pet Wallet: expenses, insurance, claims, forecast (M12, M19) — **as built in Phase 6**
+All amounts are whole cents. Plans: expenses and the forecast need Plus or Family, insurance and Claim Pack need Family — refused with **402** and a plain sentence. Permissions per pet: `view_expenses`, `manage_expenses`, `view_insurance`; shared (no-pet) expenses follow D-079.
 
-## 15. Vet Bill Rescue (M24)
 | Method & path | Purpose |
 |---|---|
-| `GET /vet-bills/overview?householdId=&petId=` | Dashboard: cases, pending reviews, applications, cost history |
-| `POST /vet-estimates` | Create from uploaded document (`documentId`) or manual entry |
-| `GET /vet-estimates/:id` · `PATCH` · `DELETE` | Items + confirmation state |
-| `PUT /vet-estimates/:id/items` · `POST /vet-estimates/:id/confirm` | Human confirmation required before analysis/comparison |
-| `POST /vet-estimates/:id/explain` | AI plain-English explanation (quota:ai_messages) → stored `vet_bill_analyses`; safety filtered |
-| `POST /vet-estimates/:id/compare-invoice` | `{finalInvoiceId}` estimate vs invoice differences |
-| `POST /estimate-comparisons` · `GET /estimate-comparisons/:id` · `DELETE` | Side-by-side of 2–4 confirmed estimates; response always includes `notMedicalEquivalenceNotice` |
-| `POST /vet-question-lists` (`{contextType, contextId}`) · `GET/PATCH/DELETE /vet-question-lists/:id` · `POST /:id/export` | Question generator (AI, neutral tone) + owner edits |
-| `GET /assistance/programs?zip=&types=&species=&q=` | Verified directory results for ZIP (national + state + local by service area), each with `lastVerifiedAt`, `sourceUrls`, availability notice |
-| `GET /assistance/programs/:id` | Detail |
-| `POST /assistance/programs/:id/report-issue` | User reports outdated info → admin queue |
-| `GET /assistance-applications` · `POST` · `PATCH /assistance-applications/:id` · `DELETE` | Organizer: status, dates, checklist, contacts, notes, follow-up reminder |
-| `PUT /assistance-applications/:id/documents` | Attach invoices/medical docs |
-| `POST /assistance-applications/:id/pack` | Export application pack PDF (never auto-sent) |
-| `GET /vet-cost-cases` · `POST` · `PATCH /vet-cost-cases/:id` | Financial planning: estimated, billed, reimbursement (owner-entered), assistance received, out-of-pocket |
+| `GET /expense-categories` · `POST {name}` (201; 409 if the name exists) · `PATCH /expense-categories/:id {archived}` | 9 standard categories + your own (custom ones can be archived/restored; standard ones can't) |
+| `GET /expenses?petId=<id>|shared&categoryId=&kind=actual|estimated&from=&to=&q=&sort=date_desc|date_asc|amount_desc|amount_asc&limit=&offset=` | `{data, total, actualCents, estimatedCents}` |
+| `POST /expenses` (201) · `GET/PATCH/DELETE /expenses/:id` | `{petId|null, kind, amountCents, currency, spentOn, categoryId, provider, description, paymentNotes, receiptDocumentId, vetEstimateId}`; `fromReadyDocumentId` turns a confirmed Care Inbox document into an expense (409 if already used); a paid expense can't be dated in the future (422) [audit:expense.*] |
+| `GET /expenses/export?format=csv|pdf&petId=&categoryId=&kind=&from=&to=` | CSV (formula-safe) or PDF report |
+| `GET /wallet/summary?petId=&categoryId=&from=&to=` | Totals by month (every month, zeros included), year, category and pet; `actualCents` vs `estimatedCents`; `upcomingEstimatedCents`; other currencies listed separately |
+| `GET /wallet/ready` · `POST /wallet/ready {documentId, kind}` | Confirmed documents with money details waiting to be added (kind `expense`, `estimate`, `insurance`) · dismiss one |
+| `GET /insurance/policies?petId=` · `POST` (201) · `GET/PATCH/DELETE /insurance/policies/:id` | Insurer, plan, number, dates, premium + interval, deductible + type, reimbursement %, annual limit, coverage text, reimbursement info, notes, status, linked documents; `remindRenewal` + `renewalLeadDays` create a money reminder (calendar link `/wallet/insurance?policy=<id>`) |
+| `GET /insurance/claims?petId=&policyId=` · `POST` (201) · `GET/PATCH/DELETE /insurance/claims/:id` | Manual tracking: reference, dates, claimed / reimbursed amounts, status (`draft` … `closed`), notes |
+| `GET /insurance/claims/:id/documents` · `PUT {documents:[{documentId, role, checklistDone}], order:'chronological'|'custom'}` | Candidates for that pet with a suggested role · set the pack's documents |
+| `GET /insurance/claims/:id/pack` | Claim Pack PDF: cover with claim details, checklist and an index with page numbers, then every document (PDF pages or images) [audit:claim.pack_generated] |
+| `GET /forecasts` · `POST {name, petId?, horizonMonths, prefill}` (201) · `GET/PATCH/DELETE /forecasts/:id` | Forecast with items, month-by-month estimates next to what was actually paid, monthly/yearly/total, by category |
+| `GET /forecasts/:id/suggestions` · `POST /forecasts/:id/items` · `PATCH/DELETE /forecast-items/:id` | Suggestions from premiums, medications, routine care due, repeating expenses and estimated costs (`amountCents: null` when PawPilot can't know the price) · items (once/weekly/monthly/quarterly/yearly) |
+
+## 15. Vet Bill Rescue (M24) — **as built in Phase 6**
+Estimates, comparisons, questions and out-of-pocket need Plus or Family; the Assistance Finder and applications are on every plan (D-075). Every generated sentence passes `checkBillSafety` (no fraud, "unnecessary", guarantees, payment-plan promises, delaying care, price equivalence or diagnosis).
+
+| Method & path | Purpose |
+|---|---|
+| `GET /vet-bills/overview` | Estimates, comparisons, question lists, applications, cost cases, 12-month vet-cost history, number of documents ready, plan flags |
+| `GET /vet-bills/documents` | Confirmed estimates/bills with line items not yet opened in Vet Bill Rescue |
+| `GET /vet-estimates?petId=` · `POST` (201) · `GET/PATCH/DELETE /vet-estimates/:id` | `docKind` estimate / itemized_bill / final_invoice / treatment_breakdown; lines with amount or range, quantity, optional/declined, kind of charge (suggested from the wording); totals, tax, fees, discount, ranges, exclusions, payment terms, notes, `relatedEstimateId`; `fromReadyDocumentId` builds it from the confirmed document. Response includes `totalsCheck` and `urgent` |
+| `GET /vet-estimates/:id/analysis` · `POST {useAi}` | Explanation of each line (glossary first; AI only for unknown lines, needs AI consent and one AI message — 403 `ai_consent` otherwise), unclear lines with suggested questions, look-alike lines, totals check, and for bills the line-by-line difference from the related estimate |
+| `GET /vet-estimates/:id/questions` · `GET /estimate-comparisons/:id/questions` | The question list for that estimate/comparison (created on first request) |
+| `GET/PUT /question-lists/:id` · `POST /question-lists/:id/refresh` | Edit, add your own, mark answered with notes · refresh suggestions keeping yours and anything answered |
+| `GET /vet-estimates/:id/summary` | Printable PDF summary |
+| `GET /estimate-comparisons` · `POST {petId, title, estimateIds (2–4)}` (201) · `GET/PATCH/DELETE /estimate-comparisons/:id` | Side by side by kind of charge with "only on some" flags, totals, exclusions, payment terms, details to ask about, and the lowest-price notice. Never ranked |
+| `GET /cost-cases` · `POST` (201) · `GET/PATCH/DELETE /cost-cases/:id` | Out-of-pocket: links to an estimate, final bill, claim and application, or amounts you enter (yours win); each figure says where it came from and whether it's an estimate |
+| `GET /assistance/search?zip=&types=&types=&species=&radiusMiles=&q=` | Verified directory listings for the ZIP (national, by state, or within distance), grouped by kind, with last-verified date, sources, notice and ZIP data credit; 422 for a non-existent ZIP |
+| `GET /assistance/programs/:id` · `POST /assistance/programs/:id/report {kind, note}` (201) | Detail · report outdated information |
+| `GET /assistance/applications` · `POST {programId | customProgram, petId?}` (201) · `GET/PATCH/DELETE /assistance/applications/:id` | Saved programs (a snapshot of the listing), checklist, status, dates, amounts, contact, notes, follow-up reminder (calendar link `/vet-bills/applications/<id>`) |
+| `PUT /assistance/applications/:id/documents` · `GET /assistance/applications/:id/pack` | Attach documents · application pack PDF (never sent anywhere by PawPilot) |
 
 ## 16. Reports & sharing (M13, M14, M15, M18, M23)
 | Method & path | Purpose |
@@ -282,8 +286,8 @@ Endpoints marked **[audit:action]** write an `audit_logs` entry in the same tran
 | `GET /help/articles` · `GET /help/articles/:slug` [public] | Help center/FAQ (MDX content in repo) |
 
 ## 21. Admin (internal, `app_admins` only, MFA required)
-| `GET/POST/PATCH /admin/assistance-programs` · `POST /admin/assistance-programs/:id/verify` | Directory curation with source URLs + verified date |
-| `GET /admin/assistance-reports` | User-reported issues |
+| `GET /admin/assistance/programs?status=` · `POST` · `PUT /admin/assistance/programs/:id` · `POST /admin/assistance/programs/:id/status {action: verify|pause|retire|unverify, notes}` | **Built in Phase 6.** Directory editors only (others get 404); writes need a password check from the last 10 minutes (403 `REAUTH_REQUIRED`); any edit sends the listing back to unverified. MFA for admins: Phase 10 |
+| `GET /admin/assistance/reports` · `POST /admin/assistance/reports/:id {status}` | **Built in Phase 6.** User-reported issues: fixed / dismissed |
 | `GET/POST/PATCH /admin/checklist-templates` | Life-stage template content |
 | `GET /admin/metrics/ai-cost` | Spend dashboard |
 

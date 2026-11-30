@@ -1,6 +1,6 @@
 # PawPilot — Feature Checklist & Traceability Matrix
 
-> **Status:** updated after Phase 5 · **Date:** 2026-11-16 · Maintained every milestone.
+> **Status:** updated after Phase 6 · **Date:** 2026-11-30 · Maintained every milestone.
 > This file lists **every feature and sub-feature in the master command**, each with an ID, the build phase, where it is implemented (traceability), and its status.
 
 **Status values:** `Not started` · `In progress` · `Implemented` · `Tested` · `Verified complete` · `Blocked`
@@ -22,11 +22,13 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 **After Phase 5 (2026-11-16):** Family & caregiver management (M09), Sitter Mode (M10), the responsibility matrix (M16), handover reports with share links (M18), the audit trail for household events (M22), household settings (M26-07…11) and the matching plan gates (SUB-20/21) moved to Tested, with 7 more database tables (household_invitations, care_tasks, task_assignments, task_completions, sitter_instructions, care_handover_reports, share_links). Invitation email was tested against the local Resend stand-in. The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
 
+**After Phase 6 (2026-11-30):** Pet Wallet (M12 — expenses, categories, totals, reports, insurance, claims, Claim Pack), the cost forecast (M19) and Vet Bill Rescue (M24 — bills explained, estimate vs invoice, comparisons, questions for the vet, Assistance Finder, applications, out-of-pocket) moved to Tested, with 13 more database tables plus 6 supporting ones (insurance_policy_documents, vet_question_lists, program_issue_reports, vet_cost_cases, cost_forecast_items, and the expense permission flags). D-010 resolved with option (a), a human-verified directory: **43 candidate listings are researched but hidden until someone verifies them** (see the Phase 6 report). AI bill explanations were tested against a stand-in; real-model wording needs your OpenAI key. The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
+
 | Area | Checklist rows | Status |
 |---|---|---|
 | Phase 0 planning deliverables (P0) | 22 | Implemented — approved |
 | Product identity, platforms, stack rules (G, PL, ST) | 100 | Not started (1 blocked on GitHub, 1 on D-006) |
-| Feature modules M01–M26 | 784 | M01 mostly Tested (Phase 1) · M02 Tested/Implemented (Phase 2) · M03 partly · others Not started (8 Finder items blocked on D-010) |
+| Feature modules M01–M26 | 784 | M01 mostly Tested (Phase 1) · M02 Tested/Implemented (Phase 2) · M03 partly · M04–M12, M16–M19, M22, M24, M25 Tested/Implemented through Phase 6 · others Not started |
 | Subscriptions, data model, security, UX, pipeline, API, performance, accessibility (SUB, DB, SEC, UX, PIPE, API, PERF, A11Y) | 190 | Not started (design-only items marked Designed/Implemented; SUB-08 blocked on D-007) |
 | Tests & phase gates (T, PH) | 20 rows (≈ 85 individual tests) | Not started |
 | **Total** | **≈ 1,094 rows** (grouped rows like DB-01…49 and SEC-01…28 expand further) | **12 blocked on owner decisions** |
@@ -277,7 +279,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-12 | Recent veterinary visits | 4 | In progress — attended vet appointments appear on each pet’s health timeline; no separate dashboard card yet |
 | M03-13 | Family/caregiver activity | 5 | Tested — Family › Activity feed (web + phone), filtered by what you may see |
 | M03-14 | Assigned tasks | 5 | Tested — “Only mine” filter on care tasks; assignee reminders |
-| M03-15 | Monthly pet expenses | 6 | Not started |
+| M03-15 | Monthly pet expenses | 6 | Tested — dashboard “Pet Wallet” card: spent this month and last 12 months (web E2E) · mobile Home card |
 | M03-16 | Important alerts | 3–8 | In progress — documents to review, details ready to add, notification bell; more alerts in Phases 5–8 |
 | M03-17 | Emergency information shortcut | 7 | Not started |
 | M03-18 | Quick actions container | 2 | Implemented (shows only actions that work today) |
@@ -285,11 +287,11 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-20 | Quick action: Upload document | 3 | Tested (API + end-to-end, AI stand-in) |
 | M03-21 | Quick action: Add medication | 4 | Implemented — “Add medication” quick action (web) · mobile via pet Health |
 | M03-22 | Quick action: Add appointment | 4 | Tested — “Add appointment or reminder” quick action → calendar (web E2E) · mobile Calendar + |
-| M03-23 | Quick action: Add expense | 6 | Not started |
+| M03-23 | Quick action: Add expense | 6 | Tested — “Add expense” quick action (web E2E) |
 | M03-24 | Quick action: Create reminder | 4 | Tested — same quick action (web E2E) · mobile Calendar + |
 | M03-25 | Quick action: Invite caregiver | 5 | Implemented — dashboard quick action “Family & caregivers” → invite |
-| M03-26 | Quick action: Open Pet Wallet | 6 | Not started |
-| M03-27 | Quick action: Open Vet Bill Rescue | 6 | Not started |
+| M03-26 | Quick action: Open Pet Wallet | 6 | Tested — dashboard card and navigation · mobile Home + Settings |
+| M03-27 | Quick action: Open Vet Bill Rescue | 6 | Tested — dashboard card and navigation · mobile Home + Settings |
 | M03-28 | Adapts to user's actual data | 2+ | Implemented |
 | M03-29 | No meaningless empty charts or fake info | 2+ | Implemented |
 
@@ -602,64 +604,64 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M12-01 | Pet Wallet financial area | 6 | Not started |
-| M12-02 | Category: veterinary visits | 6 | Not started |
-| M12-03 | Category: medication | 6 | Not started |
-| M12-04 | Category: food | 6 | Not started |
-| M12-05 | Category: grooming | 6 | Not started |
-| M12-06 | Category: insurance premiums | 6 | Not started |
-| M12-07 | Category: supplies | 6 | Not started |
-| M12-08 | Category: preventive care | 6 | Not started |
-| M12-09 | Category: emergency care | 6 | Not started |
-| M12-10 | Category: custom | 6 | Not started |
-| M12-11 | Expense field: pet | 6 | Not started |
-| M12-12 | Expense field: amount | 6 | Not started |
-| M12-13 | Expense field: currency | 6 | Not started |
-| M12-14 | Expense field: date | 6 | Not started |
-| M12-15 | Expense field: category | 6 | Not started |
-| M12-16 | Expense field: provider/store | 6 | Not started |
-| M12-17 | Expense field: description | 6 | Not started |
-| M12-18 | Expense field: receipt or invoice | 6 | Not started |
-| M12-19 | Expense field: payment notes | 6 | Not started |
-| M12-20 | Manual expense entry | 6 | Not started |
-| M12-21 | Invoice-based extraction with human confirmation | 6 (uses 3) | Not started |
-| M12-22 | Monthly spending | 6 | Not started |
-| M12-23 | Yearly spending | 6 | Not started |
-| M12-24 | Spending by category | 6 | Not started |
-| M12-25 | Spending by pet | 6 | Not started |
-| M12-26 | Expense history | 6 | Not started |
-| M12-27 | Search | 6 | Not started |
-| M12-28 | Filters | 6 | Not started |
-| M12-29 | Reports | 6 | Not started |
-| M12-30 | Date ranges | 6 | Not started |
-| M12-31 | Downloadable reports | 6 | Not started |
-| M12-32 | Distinguish actual vs estimated costs | 6 | Not started |
-| M12-33 | Insurance: company | 6 | Not started |
-| M12-34 | Insurance: policy number | 6 | Not started |
-| M12-35 | Insurance: policy start date | 6 | Not started |
-| M12-36 | Insurance: renewal date | 6 | Not started |
-| M12-37 | Insurance: premium | 6 | Not started |
-| M12-38 | Insurance: coverage details | 6 | Not started |
-| M12-39 | Insurance: deductible | 6 | Not started |
-| M12-40 | Insurance: reimbursement information | 6 | Not started |
-| M12-41 | Claim: reference | 6 | Not started |
-| M12-42 | Claim: date | 6 | Not started |
-| M12-43 | Claim: amount | 6 | Not started |
-| M12-44 | Claim: status | 6 | Not started |
-| M12-45 | Claim: reimbursement amount | 6 | Not started |
-| M12-46 | Insurance/claim notes | 6 | Not started |
-| M12-47 | Insurance related documents | 6 | Not started |
-| M12-48 | Never promise coverage/reimbursement | 6 | Not started |
-| M12-49 | Claim pack: select a pet | 6 | Not started |
-| M12-50 | Claim pack: select invoices | 6 | Not started |
-| M12-51 | Claim pack: select medical records | 6 | Not started |
-| M12-52 | Claim pack: select prescriptions | 6 | Not started |
-| M12-53 | Claim pack: select other supporting docs | 6 | Not started |
-| M12-54 | Claim pack: organize chronologically | 6 | Not started |
-| M12-55 | Claim pack: review document checklist | 6 | Not started |
-| M12-56 | Claim pack: generate downloadable PDF | 6 | Not started |
-| M12-57 | Claim pack: manually track claim status | 6 | Not started |
-| M12-58 | No claim of automatic insurance submission | 6 | Not started |
+| M12-01 | Pet Wallet financial area | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-02 | Category: veterinary visits | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-03 | Category: medication | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-04 | Category: food | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-05 | Category: grooming | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-06 | Category: insurance premiums | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-07 | Category: supplies | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-08 | Category: preventive care | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-09 | Category: emergency care | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-10 | Category: custom | 6 | Tested — custom categories (add, archive, restore); standard ones always present · mobile Implemented |
+| M12-11 | Expense field: pet | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-12 | Expense field: amount | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-13 | Expense field: currency | 6 | Tested — USD by default; other currencies are kept and shown separately, never mixed into totals |
+| M12-14 | Expense field: date | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-15 | Expense field: category | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-16 | Expense field: provider/store | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-17 | Expense field: description | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-18 | Expense field: receipt or invoice | 6 | Tested — receipt linked from the confirmed Care Inbox document; opens the document |
+| M12-19 | Expense field: payment notes | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-20 | Manual expense entry | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-21 | Invoice-based extraction with human confirmation | 6 (uses 3) | Tested — “Ready to add” from documents confirmed in Phase 3 (amount, date, clinic pre-filled; owner checks and saves; one expense per document) |
+| M12-22 | Monthly spending | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-23 | Yearly spending | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-24 | Spending by category | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-25 | Spending by pet | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-26 | Expense history | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-27 | Search | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-28 | Filters | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-29 | Reports | 6 | Tested — PDF report and CSV export for any filter (web) · mobile share sheet |
+| M12-30 | Date ranges | 6 | Tested (API + web E2E) · mobile Implemented |
+| M12-31 | Downloadable reports | 6 | Tested — CSV (spreadsheet formulas neutralized) and PDF · mobile share sheet |
+| M12-32 | Distinguish actual vs estimated costs | 6 | Tested — “Paid” vs “Estimated”; estimates never count as spent; upcoming estimates shown separately |
+| M12-33 | Insurance: company | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-34 | Insurance: policy number | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-35 | Insurance: policy start date | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-36 | Insurance: renewal date | 6 | Tested — renewal date with an optional reminder (category “money”) that also shows on the calendar |
+| M12-37 | Insurance: premium | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-38 | Insurance: coverage details | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-39 | Insurance: deductible | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-40 | Insurance: reimbursement information | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-41 | Claim: reference | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-42 | Claim: date | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-43 | Claim: amount | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-44 | Claim: status | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-45 | Claim: reimbursement amount | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-46 | Insurance/claim notes | 6 | Tested (API + web E2E, Family plan) · mobile Implemented |
+| M12-47 | Insurance related documents | 6 | Tested — documents linked to a policy (must belong to the same pet) |
+| M12-48 | Never promise coverage/reimbursement | 6 | Tested — notice on every insurance and claim screen; PawPilot never states what is covered |
+| M12-49 | Claim pack: select a pet | 6 | Tested (T-FIN-05 + web E2E) · mobile Implemented (share the PDF) |
+| M12-50 | Claim pack: select invoices | 6 | Tested (T-FIN-05 + web E2E) · mobile Implemented (share the PDF) |
+| M12-51 | Claim pack: select medical records | 6 | Tested (T-FIN-05 + web E2E) · mobile Implemented (share the PDF) |
+| M12-52 | Claim pack: select prescriptions | 6 | Tested (T-FIN-05 + web E2E) · mobile Implemented (share the PDF) |
+| M12-53 | Claim pack: select other supporting docs | 6 | Tested (T-FIN-05 + web E2E) · mobile Implemented (share the PDF) |
+| M12-54 | Claim pack: organize chronologically | 6 | Tested — by document date, or a custom order you set |
+| M12-55 | Claim pack: review document checklist | 6 | Tested — checklist: itemized invoice, medical record, prescriptions, insurer’s own form |
+| M12-56 | Claim pack: generate downloadable PDF | 6 | Tested — one PDF: cover page (claim details, checklist, index with page numbers) then each PDF/image document |
+| M12-57 | Claim pack: manually track claim status | 6 | Tested (T-FIN-05 + web E2E) · mobile Implemented (share the PDF) |
+| M12-58 | No claim of automatic insurance submission | 6 | Tested — “PawPilot never submits a claim” shown with every Claim Pack action |
 
 ## M13 — Vet Visit Prep
 
@@ -788,19 +790,19 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M19-01 | Planning tool for estimated expenses | 6 | Not started |
-| M19-02 | Recurring expenses | 6 | Not started |
-| M19-03 | Upcoming known expenses | 6 | Not started |
-| M19-04 | User-entered medication costs | 6 | Not started |
-| M19-05 | Insurance premiums | 6 | Not started |
-| M19-06 | Grooming | 6 | Not started |
-| M19-07 | Routine care | 6 | Not started |
-| M19-08 | Custom expected costs | 6 | Not started |
-| M19-09 | Estimated monthly totals | 6 | Not started |
-| M19-10 | Estimated yearly totals | 6 | Not started |
-| M19-11 | Clearly labeled as estimates | 6 | Not started |
-| M19-12 | Owner changes assumptions | 6 | Not started |
-| M19-13 | Compare estimated vs actual spending | 6 | Not started |
+| M19-01 | Planning tool for estimated expenses | 6 | Tested (API + web E2E) · mobile Implemented |
+| M19-02 | Recurring expenses | 6 | Tested (API + web E2E) · mobile Implemented |
+| M19-03 | Upcoming known expenses | 6 | Tested (API + web E2E) · mobile Implemented |
+| M19-04 | User-entered medication costs | 6 | Tested — active medications are suggested with no price; you enter the cost |
+| M19-05 | Insurance premiums | 6 | Tested — pre-filled from insurance premiums (monthly/quarterly/yearly) |
+| M19-06 | Grooming | 6 | Implemented — grooming comes from repeating grooming expenses or is added by you |
+| M19-07 | Routine care | 6 | Tested — vaccinations and preventive care due in the next 12 months are suggested (you enter the cost) |
+| M19-08 | Custom expected costs | 6 | Tested (API + web E2E) · mobile Implemented |
+| M19-09 | Estimated monthly totals | 6 | Tested (API + web E2E) · mobile Implemented |
+| M19-10 | Estimated yearly totals | 6 | Tested (API + web E2E) · mobile Implemented |
+| M19-11 | Clearly labeled as estimates | 6 | Tested — “Estimate — not a guarantee of future costs.” on every forecast |
+| M19-12 | Owner changes assumptions | 6 | Tested (API + web E2E) · mobile Implemented |
+| M19-13 | Compare estimated vs actual spending | 6 | Tested — each past month shows what you actually paid next to the estimate |
 
 ## M20 — Life-stage checklists
 
@@ -895,112 +897,112 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M24-01 | Dedicated polished Vet Bill Rescue module | 6 | Not started |
-| M24-02 | Financial/paperwork decision support, not diagnosis | 6 | Not started |
-| M24-A01 | Upload vet estimates | 6 | Not started |
-| M24-A02 | Upload itemized bills | 6 | Not started |
-| M24-A03 | Upload final invoices | 6 | Not started |
-| M24-A04 | Upload treatment cost breakdowns | 6 | Not started |
-| M24-A05 | Upload supporting documents | 6 | Not started |
-| M24-A06 | Extract clinic name | 6 | Not started |
-| M24-A07 | Extract pet name | 6 | Not started |
-| M24-A08 | Extract document date | 6 | Not started |
-| M24-A09 | Extract procedure/service descriptions | 6 | Not started |
-| M24-A10 | Extract itemized charges | 6 | Not started |
-| M24-A11 | Extract medication costs | 6 | Not started |
-| M24-A12 | Extract consultation fees | 6 | Not started |
-| M24-A13 | Extract laboratory charges | 6 | Not started |
-| M24-A14 | Extract taxes | 6 | Not started |
-| M24-A15 | Extract additional fees | 6 | Not started |
-| M24-A16 | Extract discounts | 6 | Not started |
-| M24-A17 | Extract total amount | 6 | Not started |
-| M24-A18 | Extract payment terms | 6 | Not started |
-| M24-A19 | Human confirmation required | 6 | Not started |
-| M24-B01 | Explain what each item appears to represent | 6 | Not started |
-| M24-B02 | Explain what the charge means | 6 | Not started |
-| M24-B03 | Identify unclear descriptions | 6 | Not started |
-| M24-B04 | Identify entries needing clarification | 6 | Not started |
-| M24-B05 | Flag items that appear duplicated for review | 6 | Not started |
-| M24-B06 | Estimate vs final invoice differences | 6 | Not started |
-| M24-B07 | Never declare fraud | 6 | Not started |
-| M24-B08 | Never claim procedure medically unnecessary | 6 | Not started |
-| M24-C01 | Compare multiple estimates side by side | 6 | Not started |
-| M24-C02 | Compare service descriptions | 6 | Not started |
-| M24-C03 | Compare procedure line items | 6 | Not started |
-| M24-C04 | Compare medication charges | 6 | Not started |
-| M24-C05 | Compare consultation charges | 6 | Not started |
-| M24-C06 | Compare additional fees | 6 | Not started |
-| M24-C07 | Compare taxes | 6 | Not started |
-| M24-C08 | Compare exclusions | 6 | Not started |
-| M24-C09 | Compare total estimated cost | 6 | Not started |
-| M24-C10 | Compare missing/unclear details | 6 | Not started |
-| M24-C11 | Lowest price ≠ medically equivalent notice | 6 | Not started |
-| M24-C12 | No ranking by medical suitability | 6 | Not started |
-| M24-D01 | Smart Vet Question Generator | 6 | Not started |
-| M24-D02 | Q: itemized estimate? | 6 | Not started |
-| M24-D03 | Q: estimate complete? | 6 | Not started |
-| M24-D04 | Q: additional costs may arise? | 6 | Not started |
-| M24-D05 | Q: alternative treatment approaches? | 6 | Not started |
-| M24-D06 | Q: one-time vs recurring services? | 6 | Not started |
-| M24-D07 | Q: follow-up appointment included? | 6 | Not started |
-| M24-D08 | Q: medication costs included? | 6 | Not started |
-| M24-D09 | Q: payment plans available? | 6 | Not started |
-| M24-D10 | Q: explain a particular charge? | 6 | Not started |
-| M24-D11 | Questions neutral and respectful | 6 | Not started |
-| M24-E01 | Financial Assistance Finder by US ZIP | 6 | **Blocked — needs decision D-010 (data source)** |
-| M24-E02 | Find low-cost veterinary clinics | 6 | Blocked (D-010) |
-| M24-E03 | Find veterinary teaching hospitals | 6 | Blocked (D-010) |
-| M24-E04 | Find nonprofit vet assistance organizations | 6 | Blocked (D-010) |
-| M24-E05 | Find emergency vet financial assistance programs | 6 | Blocked (D-010) |
-| M24-E06 | Find orgs supporting owners with vet bills | 6 | Blocked (D-010) |
-| M24-E07 | Find clinics advertising payment plans | 6 | Blocked (D-010) |
-| M24-E08 | Find relevant local support resources | 6 | Blocked (D-010) |
-| M24-E09 | Result: organization name | 6 | Not started |
-| M24-E10 | Result: description | 6 | Not started |
-| M24-E11 | Result: location/service area | 6 | Not started |
-| M24-E12 | Result: website | 6 | Not started |
-| M24-E13 | Result: contact details | 6 | Not started |
-| M24-E14 | Result: eligibility information | 6 | Not started |
-| M24-E15 | Result: application requirements | 6 | Not started |
-| M24-E16 | Result: relevant source links | 6 | Not started |
-| M24-E17 | Result: last-verified date | 6 | Not started |
-| M24-E18 | Never invent organizations/programs/contacts/eligibility/funding | 6 | Not started |
-| M24-E19 | Verify results through trustworthy sources | 6 | Not started |
-| M24-E20 | State funding/eligibility/availability can change | 6 | Not started |
-| M24-F01 | Save a financial assistance program | 6 | Not started |
-| M24-F02 | Review application requirements | 6 | Not started |
-| M24-F03 | Create a checklist | 6 | Not started |
-| M24-F04 | Attach relevant invoices | 6 | Not started |
-| M24-F05 | Attach medical documents | 6 | Not started |
-| M24-F06 | Record application dates | 6 | Not started |
-| M24-F07 | Track application status | 6 | Not started |
-| M24-F08 | Store contact details | 6 | Not started |
-| M24-F09 | Add notes | 6 | Not started |
-| M24-F10 | Record follow-up dates | 6 | Not started |
-| M24-F11 | Export application document pack | 6 | Not started |
-| M24-F12 | Never submit/share without explicit authorization | 6 | Not started |
-| M24-G01 | Show estimated vet cost | 6 | Not started |
-| M24-G02 | Show actual billed amount | 6 | Not started |
-| M24-G03 | Show insurance reimbursement entered by user | 6 | Not started |
-| M24-G04 | Show financial assistance received | 6 | Not started |
-| M24-G05 | Show remaining out-of-pocket | 6 | Not started |
-| M24-G06 | Distinguish estimates from confirmed payments | 6 | Not started |
-| M24-H01 | Dashboard action: upload an estimate | 6 | Not started |
-| M24-H02 | Dashboard action: understand a bill | 6 | Not started |
-| M24-H03 | Dashboard action: compare estimates | 6 | Not started |
-| M24-H04 | Dashboard action: prepare questions | 6 | Not started |
-| M24-H05 | Dashboard action: find financial assistance | 6 | Not started |
-| M24-H06 | Dashboard action: track assistance applications | 6 | Not started |
-| M24-H07 | Dashboard action: view vet cost history | 6 | Not started |
-| M24-I01 | Never diagnose a pet | 6 | Not started |
-| M24-I02 | Never declare a procedure unnecessary | 6 | Not started |
-| M24-I03 | Never guarantee financial assistance | 6 | Not started |
-| M24-I04 | Never guarantee insurance reimbursement | 6 | Not started |
-| M24-I05 | Never promise a payment plan | 6 | Not started |
-| M24-I06 | Never recommend delaying emergency care | 6 | Not started |
-| M24-I07 | Never claim estimates medically equivalent based on price | 6 | Not started |
-| M24-I08 | Never auto-submit claims/applications | 6 | Not started |
-| M24-I09 | Urgent situations → contact vet/emergency hospital immediately | 6 | Not started |
+| M24-01 | Dedicated polished Vet Bill Rescue module | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-02 | Financial/paperwork decision support, not diagnosis | 6 | Tested — disclaimer on every screen; safety checks on all generated wording |
+| M24-A01 | Upload vet estimates | 6 | Tested — upload in the Care Inbox (Phase 3), open in Vet Bill Rescue as estimate / itemized bill / final invoice / treatment breakdown; or type it in |
+| M24-A02 | Upload itemized bills | 6 | Tested — upload in the Care Inbox (Phase 3), open in Vet Bill Rescue as estimate / itemized bill / final invoice / treatment breakdown; or type it in |
+| M24-A03 | Upload final invoices | 6 | Tested — upload in the Care Inbox (Phase 3), open in Vet Bill Rescue as estimate / itemized bill / final invoice / treatment breakdown; or type it in |
+| M24-A04 | Upload treatment cost breakdowns | 6 | Tested — upload in the Care Inbox (Phase 3), open in Vet Bill Rescue as estimate / itemized bill / final invoice / treatment breakdown; or type it in |
+| M24-A05 | Upload supporting documents | 6 | Tested — supporting documents attach to claims and assistance applications |
+| M24-A06 | Extract clinic name | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A07 | Extract pet name | 6 | Implemented — the document is filed under a pet when uploaded; the pet name on the bill is shown for you to confirm in review |
+| M24-A08 | Extract document date | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A09 | Extract procedure/service descriptions | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A10 | Extract itemized charges | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A11 | Extract medication costs | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A12 | Extract consultation fees | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A13 | Extract laboratory charges | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A14 | Extract taxes | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A15 | Extract additional fees | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A16 | Extract discounts | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A17 | Extract total amount | 6 | Tested with the AI stand-in — read in Phase 3, confirmed by you, then each line is sorted into a kind of charge. Accuracy on real bills not measured yet (needs your OpenAI key) |
+| M24-A18 | Extract payment terms | 6 | Implemented — payment terms entered by you (not read automatically) |
+| M24-A19 | Human confirmation required | 6 | Tested — only confirmed details are used; nothing from an unconfirmed reading |
+| M24-B01 | Explain what each item appears to represent | 6 | Tested — glossary of ~60 common charges (“This appears to be…”); optional AI for unknown wording only, with consent |
+| M24-B02 | Explain what the charge means | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-B03 | Identify unclear descriptions | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-B04 | Identify entries needing clarification | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-B05 | Flag items that appear duplicated for review | 6 | Tested — lines that look alike are flagged as a question, never as a mistake |
+| M24-B06 | Estimate vs final invoice differences | 6 | Tested — line-by-line estimate vs final bill, with differences and a neutral summary |
+| M24-B07 | Never declare fraud | 6 | Tested — safety filter rejects fraud/overcharge wording (AI replies that fail are dropped) |
+| M24-B08 | Never claim procedure medically unnecessary | 6 | Tested — safety filter rejects “unnecessary”/“skip it” wording |
+| M24-C01 | Compare multiple estimates side by side | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C02 | Compare service descriptions | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C03 | Compare procedure line items | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C04 | Compare medication charges | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C05 | Compare consultation charges | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C06 | Compare additional fees | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C07 | Compare taxes | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C08 | Compare exclusions | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C09 | Compare total estimated cost | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C10 | Compare missing/unclear details | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-C11 | Lowest price ≠ medically equivalent notice | 6 | Tested — notice on every comparison |
+| M24-C12 | No ranking by medical suitability | 6 | Tested — never ranked or sorted by price; no “best”/“recommended” wording |
+| M24-D01 | Smart Vet Question Generator | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D02 | Q: itemized estimate? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D03 | Q: estimate complete? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D04 | Q: additional costs may arise? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D05 | Q: alternative treatment approaches? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D06 | Q: one-time vs recurring services? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D07 | Q: follow-up appointment included? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D08 | Q: medication costs included? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D09 | Q: payment plans available? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D10 | Q: explain a particular charge? | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-D11 | Questions neutral and respectful | 6 | Tested — every suggested question passes the safety check; you can edit, add, answer, print and share |
+| M24-E01 | Financial Assistance Finder by US ZIP | 6 | Tested — ZIP search (national, state and distance-based listings; GeoNames ZIP data, credited) · Search by ZIP Tested with verified listings. 43 candidate listings were researched from the organizations’ own pages but stay hidden until a directory editor verifies them |
+| M24-E02 | Find low-cost veterinary clinics | 6 | Implemented — supported, but no low-cost clinic listings researched yet (needs owner/editor research) |
+| M24-E03 | Find veterinary teaching hospitals | 6 | Implemented — curated directory (D-010 option a, free). Search by ZIP Tested with verified listings. 43 candidate listings were researched from the organizations’ own pages but stay hidden until a directory editor verifies them |
+| M24-E04 | Find nonprofit vet assistance organizations | 6 | Implemented — curated directory (D-010 option a, free). Search by ZIP Tested with verified listings. 43 candidate listings were researched from the organizations’ own pages but stay hidden until a directory editor verifies them |
+| M24-E05 | Find emergency vet financial assistance programs | 6 | Implemented — curated directory (D-010 option a, free). Search by ZIP Tested with verified listings. 43 candidate listings were researched from the organizations’ own pages but stay hidden until a directory editor verifies them |
+| M24-E06 | Find orgs supporting owners with vet bills | 6 | Implemented — curated directory (D-010 option a, free). Search by ZIP Tested with verified listings. 43 candidate listings were researched from the organizations’ own pages but stay hidden until a directory editor verifies them |
+| M24-E07 | Find clinics advertising payment plans | 6 | Implemented — curated directory (D-010 option a, free). Search by ZIP Tested with verified listings. 43 candidate listings were researched from the organizations’ own pages but stay hidden until a directory editor verifies them |
+| M24-E08 | Find relevant local support resources | 6 | Implemented — supported, but no local listings researched yet (needs owner/editor research) |
+| M24-E09 | Result: organization name | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E10 | Result: description | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E11 | Result: location/service area | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E12 | Result: website | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E13 | Result: contact details | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E14 | Result: eligibility information | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E15 | Result: application requirements | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E16 | Result: relevant source links | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E17 | Result: last-verified date | 6 | Tested (API + web E2E) · mobile Implemented |
+| M24-E18 | Never invent organizations/programs/contacts/eligibility/funding | 6 | Tested — only human-verified listings are shown; nothing is generated; edits send a listing back for checking |
+| M24-E19 | Verify results through trustworthy sources | 6 | Implemented — editor page (/admin/assistance) with source links, fresh password check and problem reports. Blocked on you: someone must verify the 43 candidates before users see them |
+| M24-E20 | State funding/eligibility/availability can change | 6 | Tested — notice on every result list and application |
+| M24-F01 | Save a financial assistance program | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F02 | Review application requirements | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F03 | Create a checklist | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F04 | Attach relevant invoices | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F05 | Attach medical documents | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F06 | Record application dates | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F07 | Track application status | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F08 | Store contact details | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F09 | Add notes | 6 | Tested (T-FIN-08 + web E2E, every plan) · mobile Implemented |
+| M24-F10 | Record follow-up dates | 6 | Tested — follow-up date with a reminder (and calendar entry) that stops when the application is closed |
+| M24-F11 | Export application document pack | 6 | Tested — application pack PDF |
+| M24-F12 | Never submit/share without explicit authorization | 6 | Tested — PawPilot never sends anything; notice shown |
+| M24-G01 | Show estimated vet cost | 6 | Tested (API) · web + mobile Implemented |
+| M24-G02 | Show actual billed amount | 6 | Tested (API) · web + mobile Implemented |
+| M24-G03 | Show insurance reimbursement entered by user | 6 | Tested (API) · web + mobile Implemented |
+| M24-G04 | Show financial assistance received | 6 | Tested (API) · web + mobile Implemented |
+| M24-G05 | Show remaining out-of-pocket | 6 | Tested (API) · web + mobile Implemented |
+| M24-G06 | Distinguish estimates from confirmed payments | 6 | Tested — every figure shows its source and whether it is an estimate or confirmed |
+| M24-H01 | Dashboard action: upload an estimate | 6 | Tested (web E2E) · mobile Implemented |
+| M24-H02 | Dashboard action: understand a bill | 6 | Tested (web E2E) · mobile Implemented |
+| M24-H03 | Dashboard action: compare estimates | 6 | Tested (web E2E) · mobile Implemented |
+| M24-H04 | Dashboard action: prepare questions | 6 | Tested (web E2E) · mobile Implemented |
+| M24-H05 | Dashboard action: find financial assistance | 6 | Tested (web E2E) · mobile Implemented |
+| M24-H06 | Dashboard action: track assistance applications | 6 | Tested (web E2E) · mobile Implemented |
+| M24-H07 | Dashboard action: view vet cost history | 6 | Tested (web E2E) · mobile Implemented |
+| M24-I01 | Never diagnose a pet | 6 | Tested — safety filter, fixed wording and plan of the screens |
+| M24-I02 | Never declare a procedure unnecessary | 6 | Tested — safety filter, fixed wording and plan of the screens |
+| M24-I03 | Never guarantee financial assistance | 6 | Tested — safety filter, fixed wording and plan of the screens |
+| M24-I04 | Never guarantee insurance reimbursement | 6 | Tested — safety filter, fixed wording and plan of the screens |
+| M24-I05 | Never promise a payment plan | 6 | Tested — safety filter, fixed wording and plan of the screens |
+| M24-I06 | Never recommend delaying emergency care | 6 | Tested — safety filter, fixed wording and plan of the screens |
+| M24-I07 | Never claim estimates medically equivalent based on price | 6 | Tested — safety filter, fixed wording and plan of the screens |
+| M24-I08 | Never auto-submit claims/applications | 6 | Tested — no submit actions exist; notices on claim and application screens |
+| M24-I09 | Urgent situations → contact vet/emergency hospital immediately | 6 | Tested — urgent-care notice first on Vet Bill Rescue and on any bill that mentions emergency/ICU/toxin |
 
 ## M25 — Notification center
 
@@ -1088,7 +1090,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-10 | Plus: AI assistant allowance | 3/8 | Not started |
 | SUB-11 | Plus: searchable document management | 3 | Not started |
 | SUB-12 | Plus: advanced reminders | 4 | Not started — reminder features are on every plan until subscriptions (Phase 8) decide what is Plus-only |
-| SUB-13 | Plus: expense tracking | 6 | Not started |
+| SUB-13 | Plus: expense tracking | 6 | Tested — expenses, forecast and Vet Bill Rescue need Plus or Family (DB trigger + 402); Assistance Finder free |
 | SUB-14 | Plus: vet visit preparation | 7 | Not started |
 | SUB-15 | Plus: downloadable pet reports | 7 | Not started |
 | SUB-16 | Plus: additional smart features | 7 | Not started |
@@ -1097,7 +1099,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-19 | Family: additional household members | 8 | Not started |
 | SUB-20 | Family: advanced caregiver coordination | 5 | Tested — task assignment and sitter windows are refused below the Family plan (DB trigger + 402) |
 | SUB-21 | Family: temporary sitter mode | 5 | Tested — Sitter Mode needs the Family plan (DB trigger + 402) |
-| SUB-22 | Family: insurance organization | 6 | Not started |
+| SUB-22 | Family: insurance organization | 6 | Tested — insurance and Claim Pack need the Family plan (DB trigger + 402) |
 | SUB-23 | Family: higher AI allowance | 8 | Not started |
 | SUB-24 | Family: advanced reports | 7 | Not started |
 | SUB-25 | Family: more document storage | 8 | Not started |
@@ -1145,22 +1147,22 @@ Per-table migration tracker (status updated per phase):
 
 | # | Table | Phase | Status | | # | Table | Phase | Status |
 |---|---|---|---|---|---|---|---|---|
-| 1 | profiles | 1 | Tested | | 26 | expense_categories | 6 | Not started |
-| 2 | households | 1 | Tested | | 27 | insurance_policies | 6 | Not started |
-| 3 | household_members | 1 | Tested | | 28 | insurance_claims | 6 | Not started |
-| 4 | household_invitations | 5 | Tested (RLS pgTAP + API) | | 29 | claim_documents | 6 | Not started |
-| 5 | pets | 2 | Tested (vet links, archive, photo, plan limit) | | 30 | vet_estimates | 6 | Not started |
-| 6 | pet_permissions | 1 | Tested | | 31 | vet_estimate_items | 6 | Not started |
-| 7 | pet_documents | 3 | Tested | | 32 | vet_bill_analyses | 6 | Not started |
-| 8 | document_extractions | 3 | Tested | | 33 | estimate_comparisons | 6 | Not started |
-| 9 | extraction_review_events | 3 | Tested | | 34 | financial_assistance_programs | 6 | Not started |
-| 10 | health_records | 4 | Tested (RLS pgTAP + API) | | 35 | assistance_applications | 6 | Not started |
-| 11 | medications | 4 | Tested (RLS pgTAP + API) | | 36 | assistance_application_documents | 6 | Not started |
+| 1 | profiles | 1 | Tested | | 26 | expense_categories | 6 | Tested (RLS pgTAP + API) |
+| 2 | households | 1 | Tested | | 27 | insurance_policies | 6 | Tested (RLS pgTAP + API) |
+| 3 | household_members | 1 | Tested | | 28 | insurance_claims | 6 | Tested (RLS pgTAP + API) |
+| 4 | household_invitations | 5 | Tested (RLS pgTAP + API) | | 29 | claim_documents | 6 | Tested (RLS pgTAP + API) |
+| 5 | pets | 2 | Tested (vet links, archive, photo, plan limit) | | 30 | vet_estimates | 6 | Tested (RLS pgTAP + API) |
+| 6 | pet_permissions | 1 | Tested | | 31 | vet_estimate_items | 6 | Tested (RLS pgTAP + API) |
+| 7 | pet_documents | 3 | Tested | | 32 | vet_bill_analyses | 6 | Tested (RLS pgTAP + API) |
+| 8 | document_extractions | 3 | Tested | | 33 | estimate_comparisons | 6 | Tested (RLS pgTAP + API) |
+| 9 | extraction_review_events | 3 | Tested | | 34 | financial_assistance_programs | 6 | Tested (RLS pgTAP + API) |
+| 10 | health_records | 4 | Tested (RLS pgTAP + API) | | 35 | assistance_applications | 6 | Tested (RLS pgTAP + API) |
+| 11 | medications | 4 | Tested (RLS pgTAP + API) | | 36 | assistance_application_documents | 6 | Tested (RLS pgTAP + API) |
 | 12 | medication_schedules | 4 | Tested (RLS pgTAP + API) | | 37 | health_passports | 7 | Not started |
 | 13 | medication_logs | 4 | Tested (RLS pgTAP + API) | | 38 | share_links | 5 | Tested (snapshot, passcode, expiry, revocation, access log) |
 | 14 | vaccinations | 4 | Tested (RLS pgTAP + API) | | 39 | emergency_cards | 7 | Not started |
 | 15 | preventive_care | 4 | Tested (RLS pgTAP + API) | | 40 | care_handover_reports | 5 | Tested (RLS pgTAP + API) |
-| 16 | appointments | 4 | Tested (RLS pgTAP + API) | | 41 | cost_forecasts | 6 | Not started |
+| 16 | appointments | 4 | Tested (RLS pgTAP + API) | | 41 | cost_forecasts | 6 | Tested (RLS pgTAP + API) |
 | 17 | calendar_events | 4 | Tested (RLS pgTAP + API) | | 42 | life_stage_checklists | 7 | Not started |
 | 18 | reminders | 4 | Tested (RLS pgTAP + API) | | 43 | checklist_items | 7 | Not started |
 | 19 | notifications | 4 | Tested (RLS pgTAP + API) | | 44 | audit_logs | 1 | Tested |
@@ -1169,7 +1171,7 @@ Per-table migration tracker (status updated per phase):
 | 22 | task_completions | 5 | Tested (RLS pgTAP + API) | | 47 | ai_usage_logs | 3 | Tested |
 | 23 | sitter_access | 5 | Tested (window rules, plan gate, notifications) | | 48 | support_requests | 1 | Tested |
 | 24 | sitter_instructions | 5 | Tested (RLS pgTAP + API) | | 49 | user_notification_preferences | 4 | Tested (RLS pgTAP + API) |
-| 25 | expenses | 6 | Not started | | + | supporting tables: contacts, weight_measurements (Phase 2) · upload sessions, document_duplicates, confirmed_items, document_chunks, jobs, usage_counters, assistant conversations/messages (Phase 3) · reminder_occurrences, … (later) | per feature | Phase 2 + Phase 3 tables Tested; later ones Not started |
+| 25 | expenses | 6 | Tested (RLS pgTAP + API) | | + | supporting tables: contacts, weight_measurements (Phase 2) · upload sessions, document_duplicates, confirmed_items, document_chunks, jobs, usage_counters, assistant conversations/messages (Phase 3) · reminder_occurrences, … (later) | per feature | Phase 2 + Phase 3 tables Tested; later ones Not started |
 
 ## SEC — Security & privacy (§22)
 Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; household access; pet access; roles; private buckets; signed URLs; server-side authz; server-side AI; input validation; file type validation; file size limits; rate limiting; secure invitations; expiring sitter access; immediate revocation; secure share links; share-link expiration; audit logging; subscription verification; account deletion workflow; data export; IDOR protection; prompt-injection protection; malicious uploads; no secrets in frontend; no keys in GitHub; no sensitive data in logs; secure env vars). Plus:
@@ -1344,7 +1346,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | T-MED-01…08 | Create · Schedule reminders · Mark completed · Mark skipped · Missed reminder · End date · Refill reminder · Caregiver permissions | 4–5 | Tested for Phase 4 (API integration T-MED-01…08 + web E2E); caregiver *assignment* parts come in Phase 5 |
 | T-CAL-01…09 | Create appointment · Edit appointment · Recurring event · Timezone · DST transition · Notification delivery · Quiet hours · Snooze · Duplicate prevention | 4 | Tested (API integration T-CAL-01…09, DST unit tests, web E2E) |
 | T-HH-01…08 | Invite · Accept · Revoke invite · Change role · Remove member · Pet-specific permissions · Expired sitter access · Immediate revocation | 5 | Tested (API integration T-HH-01…08, 44 pgTAP incl. before/during/after/revoked sitter window, 6 web E2E journeys) |
-| T-FIN-01…08 | Add expense · Update expense · Category totals · Insurance info · Claim pack generation · Vet estimate extraction · Estimate comparison · Assistance application tracking | 6 | Not started |
+| T-FIN-01…08 | Add expense · Update expense · Category totals · Insurance info · Claim pack generation · Vet estimate extraction · Estimate comparison · Assistance application tracking | 6 | Tested (12 API integration tests incl. T-FIN-01…08, 50 pgTAP checks, 3 web E2E journeys on desktop + phone). Bill-explanation safety tested with an AI stand-in returning unsafe wording |
 | T-EXP-01…07 | Vet Visit Prep PDF · Passport PDF · Emergency card · Handover report · Lost Pet pack · Share-link expiration · Share-link revocation | 5–7 | #4 (handover PDF), #6 and #7 (share-link expiry, revocation, passcode) Tested in Phase 5; others in their phases |
 | T-SUB-01…09 | Free plan · Upgrade · Downgrade · Cancellation · Expiration · Restore purchase · Failed payment · Usage limit · Server-side entitlement validation | 8 | Not started |
 | T-SEC-01…08 | Can't access another user's pet · another household's documents · sitter restricted info · expired invite · expired share link · revoked share link · frontend manipulation bypass · subscription limit bypass | 1–10 | All eight Tested (#4 expired invite, #5/#6 share links added in Phase 5) |
@@ -1356,7 +1358,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | ID | Gate | Status |
 |---|---|---|
 | PH-00 | Phase 0 plan approved by owner | Approved by owner ("start building") |
-| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1–4 milestone reports delivered — owner asked for Phase 5 next |
+| PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1–5 milestone reports delivered — owner asked for Phase 6 next; Phase 6 report delivered |
 | PH-12 | Verify store & payment policies before launch | Not started |
 | PH-13 | Fix all critical & high-priority issues (Phase 10) | Not started |
 | PH-14 | Phase 11 launch prep items (prod DB, env vars, web deploy, domain, builds, icons, splash, screenshots, store descriptions, privacy policy, terms, support info, App Store prep, Google Play prep, monitoring, backups, incident response) | Not started |

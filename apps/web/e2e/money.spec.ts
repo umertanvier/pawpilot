@@ -197,6 +197,12 @@ test.describe('Phase 6 — money', () => {
     const { email } = await signUpAndSetUp(page, { name: 'Priya Shah', household: 'Shah home' });
     await addPet(page, 'Mochi');
     await setPlan(email, 'plus');
+    // The dashboard links to both money areas and offers "Add expense".
+    await page.goto('/dashboard');
+    await expect(page.getByRole('link', { name: /spent this month/ })).toBeVisible();
+    await page.getByRole('link', { name: 'Add expense' }).click();
+    await expect(page.getByRole('dialog', { name: 'Add expense' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await nav(page, 'Vet Bill Rescue');
     await expect(
       page.getByText(/If your pet needs urgent care, don’t wait to compare costs/),

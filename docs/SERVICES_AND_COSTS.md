@@ -25,7 +25,7 @@
 | 14 | **Web billing provider** — Paddle **or** Stripe (decision D-006) | Website subscriptions | Phase 8 | You (business verification) | API keys + webhook secret (server only) |
 | 15 | **Domain registrar** (e.g., Cloudflare Registrar, Namecheap) | pawpilot domain, email sending, universal links | Phase 4–11 | You | DNS access |
 | 16 | **ZIP code reference data** | ZIP → state/city/coordinates for the Assistance Finder | Phase 6 | Me (public dataset, e.g., US Census ZCTA / GeoNames under its license) | none |
-| 17 | *(optional)* **Google Maps Platform – Places API** | Find nearby low-cost clinics if D-010 option (b) chosen | Phase 6 | You | API key restricted to server |
+| 17 | *(optional)* **Google Maps Platform – Places API** | Find nearby low-cost clinics if D-010 option (b) chosen — **not used**: Phase 6 shipped option (a) (curated directory, free). Only add with your approval | Phase 6 | You | API key restricted to server |
 | 18 | *(optional, Phase 10)* malware scanning (ClamAV host or API) | Scan uploads | Phase 10 | You | server-only |
 | 19 | Password manager (e.g., Bitwarden, 1Password) | Keep all your logins/keys safe | Now | You | — |
 | 20 | Lawyer / accountant (professional services) | Privacy policy, terms, trademark, tax setup | Before Phase 11 | You | — |
