@@ -90,6 +90,8 @@ describe('pets', () => {
       viewHealth: true,
       editRecords: true,
       viewInsurance: true,
+      viewExpenses: true,
+      manageExpenses: true,
       viewDocuments: true,
       manageDocuments: true,
       completeTasks: true,
@@ -472,6 +474,8 @@ describe('permissions for non-owners', () => {
       viewHealth: false,
       editRecords: false,
       viewInsurance: false,
+      viewExpenses: false,
+      manageExpenses: false,
       viewDocuments: false,
       manageDocuments: false,
       completeTasks: true, // caregivers may log care by default (can_complete_tasks defaults to true)

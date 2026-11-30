@@ -193,6 +193,9 @@ export interface WalletSummaryDto {
   byCategory: WalletTotalsRow[];
   byPet: WalletTotalsRow[]; // key = pet id or 'shared'
   otherCurrencies: { currency: string; actualCents: number; count: number }[];
+  /** Estimated costs dated after today, whatever the period (planned, not spent). */
+  upcomingEstimatedCents: number;
+  upcomingCount: number;
 }
 
 export const walletSummaryQuerySchema = z.object({

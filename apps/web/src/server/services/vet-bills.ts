@@ -317,6 +317,7 @@ export async function createEstimate(
         k: string,
       ) => o?.[k]?.normalized ?? o?.[k]?.value ?? null;
       extra = {
+        _docType: d.document_type,
         document_id: fromDoc,
         provenance: 'document_confirmed',
         clinic_name:
@@ -335,7 +336,7 @@ export async function createEstimate(
       household_id: pet.household_id,
       pet_id: input.petId,
       ...estCols(input),
-      ...extra,
+      ...withoutDocType(extra),
       confirmed: true,
       confirmed_by: ctx.userId,
       confirmed_at: now(),
@@ -347,7 +348,9 @@ export async function createEstimate(
       items,
       fromDoc && !input.items.length ? 'document_confirmed' : 'owner_entered',
     );
-    if (fromDoc)
+    // An estimate is used up here. An invoice stays offered in the Pet Wallet's "Ready to add",
+    // because explaining a bill isn't the same as recording that you paid it.
+    if (fromDoc && extraDocType(extra) !== 'vet_invoice')
       await tx`update public.confirmed_items set status = 'applied', applied_table = 'vet_estimates', applied_id = ${id}
                 where document_id = ${fromDoc} and status = 'awaiting_feature' and kind in ('invoice_totals', 'line_item')`;
     return oneEstimate(tx, id);
@@ -1057,6 +1060,68 @@ export async function deleteCase(ctx: AuthContext, id: string) {
 }
 
 // ── Home (M24-H) ───────────────────────────────────────────────────────────
+const extraDocType = (e: Record<string, unknown>) => e._docType as string | null | undefined;
+function withoutDocType(e: Record<string, unknown>) {
+  const { _docType, ...rest } = e;
+  void _docType;
+  return rest;
+}
+
+/** Confirmed estimates and bills (with line items) that haven't been opened in Vet Bill Rescue yet. */
+async function billDocumentRows(tx: Tx, householdId: string) {
+  return tx<
+    {
+      id: string;
+      title: string;
+      document_type: string;
+      document_date: Date | null;
+      pet_id: string;
+      pet_name: string;
+      lines: number;
+    }[]
+  >`
+    select d.id, d.title, d.document_type::text, d.document_date, d.pet_id, p.name as pet_name,
+           (select count(*)::int from public.confirmed_items li where li.document_id = d.id and li.kind = 'line_item' and li.status <> 'dismissed') as lines
+      from public.pet_documents d join public.pets p on p.id = d.pet_id
+     where d.household_id = ${householdId} and d.archived_at is null
+       and d.document_type in ('vet_estimate', 'vet_invoice', 'treatment_plan')
+       and exists (select 1 from public.confirmed_items ci where ci.document_id = d.id
+                    and ci.kind in ('invoice_totals', 'line_item') and ci.status <> 'dismissed')
+       and not exists (select 1 from public.vet_estimates ve where ve.document_id = d.id)
+       and public.pp_has_pet_perm(d.pet_id, 'manage_expenses')
+     order by d.document_date desc nulls last, d.created_at desc limit 50`;
+}
+
+export interface BillDocumentCandidate {
+  documentId: string;
+  title: string;
+  documentType: string;
+  docKind: 'estimate' | 'final_invoice';
+  documentDate: string | null;
+  petId: string;
+  petName: string;
+  lineCount: number;
+}
+export async function billDocumentCandidates(
+  ctx: AuthContext,
+  householdId?: string,
+): Promise<BillDocumentCandidate[]> {
+  return withUser(ctx, async (tx) => {
+    const h = await moneyHousehold(tx, ctx, householdId);
+    const rows = await billDocumentRows(tx, h.id);
+    return rows.map((r) => ({
+      documentId: r.id,
+      title: r.title,
+      documentType: r.document_type,
+      docKind: r.document_type === 'vet_invoice' ? 'final_invoice' : 'estimate',
+      documentDate: dateStr(r.document_date),
+      petId: r.pet_id,
+      petName: r.pet_name,
+      lineCount: r.lines,
+    }));
+  });
+}
+
 export async function billRescueOverview(
   ctx: AuthContext,
   householdId?: string,
@@ -1074,12 +1139,8 @@ export async function billRescueOverview(
          and c.slug in ('vet_visits', 'emergency_care', 'medication', 'preventive_care')
          and e.spent_on >= (date_trunc('month', ${now()}::timestamptz) - interval '11 months')::date
        group by 1 order by 1`;
-    const [ready] = await tx<{ n: number }[]>`
-      select count(distinct ci.document_id)::int as n from public.confirmed_items ci join public.pet_documents d on d.id = ci.document_id
-       where ci.household_id = ${h.id} and ci.status = 'awaiting_feature' and ci.kind in ('invoice_totals', 'line_item')
-         and d.document_type in ('vet_estimate', 'vet_invoice', 'treatment_plan')
-         and public.pp_has_pet_perm(d.pet_id, 'manage_expenses')`;
-    return { id: h.id, vbr, af, history, ready: ready?.n ?? 0 };
+    const ready = await billDocumentRows(tx, h.id);
+    return { id: h.id, vbr, af, history, ready: ready.length };
   });
   const [estimates, comparisons, questionLists, applications, cases] = await Promise.all([
     listEstimates(ctx, { householdId: flags.id }),

@@ -41,7 +41,7 @@ export const PERMISSION_LABEL: Record<(typeof PET_PERMISSIONS)[number], string> 
   manage_sharing: 'Share records with vets',
   invite: 'Invite other people',
 };
-/** The permissions that mean something today (expenses, insurance and sharing arrive in later phases). */
+/** The permissions that mean something today (sharing with vets arrives in a later phase). */
 export const EDITABLE_PERMISSIONS = [
   'view',
   'view_health',
@@ -49,6 +49,9 @@ export const EDITABLE_PERMISSIONS = [
   'edit_records',
   'view_documents',
   'manage_documents',
+  'view_expenses',
+  'manage_expenses',
+  'view_insurance',
   'invite',
 ] as const;
 

@@ -10,6 +10,8 @@ import {
   Stethoscope,
   Upload,
   Users,
+  Wallet,
+  HandCoins,
 } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -21,6 +23,7 @@ import {
   formatAge,
   formatDateUS,
   formatWeight,
+  formatMoney,
   addDays,
   calendarQuerySchema,
   todayIn,
@@ -37,6 +40,7 @@ import { ButtonLink } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getDashboard } from '@/server/services/dashboard';
+import { walletSummary } from '@/server/services/expenses';
 import { PendingInvitations } from '@/components/family/pending-invitations';
 import { myPendingInvitations } from '@/server/services/members';
 import { requirePageUser } from '@/server/session';
@@ -84,6 +88,11 @@ export default async function DashboardPage({
         listReadyToAdd(auth),
       ])
     : [[], []];
+  const seesMoney =
+    plan.features.expenses &&
+    (household.role === 'owner' || dash.pets.some((p) => p.permissions.viewExpenses));
+  const money = seesMoney ? await walletSummary(auth, { householdId: household.id }) : null;
+  const thisMonth = money?.byMonth.at(-1);
   const todayItems = todayAll
     .filter((i) => i.status !== 'cancelled')
     .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start));
@@ -291,13 +300,74 @@ export default async function DashboardPage({
         </section>
       )}
 
+      <section aria-labelledby="money-title" className="grid gap-4 sm:grid-cols-2">
+        <h2 id="money-title" className="sr-only">
+          Money
+        </h2>
+        {money ? (
+          <Link
+            href="/wallet"
+            className="flex flex-col gap-1 rounded-xl bg-surface p-5 shadow-card hover:bg-surface-muted/60"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-muted">
+              <Wallet className="size-4" aria-hidden /> Pet Wallet
+            </span>
+            <span className="tabular text-2xl font-extrabold text-ink">
+              {formatMoney(thisMonth?.actualCents ?? 0)}
+            </span>
+            <span className="text-[15px] text-muted">
+              spent this month · {formatMoney(money.actualCents, 'USD', { whole: true })} in the
+              last 12 months
+            </span>
+          </Link>
+        ) : (
+          household.role === 'owner' && (
+            <Link
+              href="/wallet"
+              className="flex flex-col gap-1 rounded-xl bg-surface p-5 shadow-card hover:bg-surface-muted/60"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-muted">
+                <Wallet className="size-4" aria-hidden /> Pet Wallet
+              </span>
+              <span className="text-[15px] text-ink">
+                Track what your pets cost — available on the Plus and Family plans.
+              </span>
+            </Link>
+          )
+        )}
+        <Link
+          href="/vet-bills"
+          className="flex flex-col gap-1 rounded-xl bg-surface p-5 shadow-card hover:bg-surface-muted/60"
+        >
+          <span className="flex items-center gap-2 text-sm font-semibold text-muted">
+            <HandCoins className="size-4" aria-hidden /> Vet Bill Rescue
+          </span>
+          <span className="text-[15px] text-ink">
+            Facing a big vet bill? Understand the estimate, compare quotes and find financial help
+            near you.
+          </span>
+        </Link>
+      </section>
+
       <Card>
         <CardHeader
           title={household.name}
           description={`${household.role === 'owner' ? 'You’re the owner' : 'You’re a member'} · ${plan.name} plan · ${dash.pets.length} of ${plan.limits.maxPets} pet${plan.limits.maxPets === 1 ? '' : 's'}`}
         />
         <p className="text-[15px] text-muted">
-          Reminders, care tasks and expenses will appear on this page as those features arrive.
+          <Link
+            href="/settings/household"
+            className="font-semibold text-primary-strong hover:underline"
+          >
+            Household settings
+          </Link>{' '}
+          ·{' '}
+          <Link
+            href="/settings/subscription"
+            className="font-semibold text-primary-strong hover:underline"
+          >
+            Plan
+          </Link>
         </p>
       </Card>
       <p className="text-sm text-muted">{SAFETY_COPY.emergency}</p>

@@ -30,6 +30,10 @@ export const palette = {
     dangerBg: '#FBE9E7',
     info: '#2D6CB5',
     infoBg: '#E7F0FB',
+    // Money charts (validated for color-vision deficiency against the surface): paid vs estimated.
+    chartPaid: '#0089A6',
+    chartEstimated: '#B8601C',
+    chartGrid: '#EEE6DC',
   },
   dark: {
     bg: '#1A1612',
@@ -54,6 +58,9 @@ export const palette = {
     dangerBg: '#3D211F',
     info: '#7FB1EE',
     infoBg: '#1E2A3A',
+    chartPaid: '#1FAAB6',
+    chartEstimated: '#D9843E',
+    chartGrid: '#3A332C',
   },
 } as const;
 

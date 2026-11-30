@@ -1,6 +1,7 @@
 'use client';
 import {
   CalendarDays,
+  HandCoins,
   HeartPulse,
   Home,
   Inbox,
@@ -11,6 +12,7 @@ import {
   Settings,
   Sparkles,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -20,16 +22,15 @@ import { apiFetch } from '@/lib/api-client';
 import { Logo } from '../logo';
 import { NotificationBell } from '../notifications/notification-center';
 
-/**
- * Navigation shows only modules that are actually built. Later phases add:
- * Pet Wallet, Vet Bill Rescue, Reports.
- */
+/** Navigation shows only modules that are actually built. Reports arrive in a later phase. */
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', Icon: Home },
   { href: '/pets', label: 'My Pets', Icon: PawPrint },
   { href: '/health', label: 'Health', Icon: HeartPulse },
   { href: '/calendar', label: 'Calendar', Icon: CalendarDays },
   { href: '/family', label: 'Family & Caregivers', Icon: Users },
+  { href: '/wallet', label: 'Pet Wallet', Icon: Wallet },
+  { href: '/vet-bills', label: 'Vet Bill Rescue', Icon: HandCoins },
   { href: '/inbox', label: 'Care Inbox', Icon: Inbox },
   { href: '/assistant', label: 'Assistant', Icon: Sparkles },
   { href: '/settings', label: 'Settings', Icon: Settings },
@@ -115,7 +116,7 @@ export function AppShell({
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
-      <aside className="hidden flex-col gap-8 bg-surface-muted/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start">
+      <aside className="hidden flex-col print:!hidden gap-8 bg-surface-muted/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start">
         <div className="flex items-center justify-between px-2">
           <Logo href={sitter ? '/sitter' : '/dashboard'} />
           <NotificationBell />
@@ -123,7 +124,7 @@ export function AppShell({
         {nav}
       </aside>
 
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between print:hidden border-b border-line bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">
         <Logo href={sitter ? '/sitter' : '/dashboard'} />
         <div className="flex items-center gap-1">
           <NotificationBell onNavigate={() => setOpen(false)} />

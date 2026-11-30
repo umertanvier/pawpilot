@@ -20,6 +20,9 @@ const APP_PREFIXES = [
   '/notifications',
   '/family',
   '/sitter',
+  '/wallet',
+  '/vet-bills',
+  '/admin',
 ];
 
 export async function proxy(request: NextRequest) {

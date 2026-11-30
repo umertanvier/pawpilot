@@ -599,13 +599,14 @@ function ItemDialog({
 
   const when = `${longDate(item.localDate)}${item.allDay || !item.localTime ? '' : ` at ${formatTimeOfDay(item.localTime)}`}`;
   const link =
-    item.kind === 'medication' || item.kind === 'refill'
+    item.link ??
+    (item.kind === 'medication' || item.kind === 'refill'
       ? item.petId && `/pets/${item.petId}/health/medications/${item.id}`
       : item.kind === 'vaccination'
         ? item.petId && `/pets/${item.petId}/health?tab=vaccinations`
         : item.kind === 'preventive'
           ? item.petId && `/pets/${item.petId}/health?tab=preventive`
-          : null;
+          : null);
 
   if (mode === 'edit' && appt)
     return (
@@ -801,7 +802,11 @@ function ItemDialog({
             href={link}
             className="text-[15px] font-semibold text-primary-strong hover:underline"
           >
-            Open in {item.petName ? `${item.petName}’s` : 'the'} health records
+            {item.link?.startsWith('/wallet')
+              ? 'Open the policy'
+              : item.link?.startsWith('/vet-bills')
+                ? 'Open the application'
+                : `Open in ${item.petName ? `${item.petName}’s` : 'the'} health records`}
           </Link>
         )}
       </div>

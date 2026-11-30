@@ -24,6 +24,9 @@
   --color-danger-bg: var(--pp-danger-bg);
   --color-info: var(--pp-info);
   --color-info-bg: var(--pp-info-bg);
+  --color-chart-paid: var(--pp-chart-paid);
+  --color-chart-estimated: var(--pp-chart-estimated);
+  --color-chart-grid: var(--pp-chart-grid);
   --font-sans:
     'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --radius-sm: 8px;

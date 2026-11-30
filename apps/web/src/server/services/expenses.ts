@@ -2,6 +2,7 @@ import 'server-only';
 import {
   AppError,
   EXPENSE_KIND_LABEL,
+  addDays,
   addMonths,
   csvCell,
   formatMoney,
@@ -343,6 +344,11 @@ export async function walletSummary(ctx: AuthContext, q: SummaryQuery): Promise<
         from ${FROM(tx)} where ${where}
        group by 1, 2, 3, 4, 5, 6, 7, 8`;
     const usd = rows.filter((r) => r.currency === 'USD');
+    // Estimated costs dated after today (shown as "coming up", never as spent).
+    const [up] = await tx<{ cents: string | null; n: number }[]>`
+      select sum(e.amount_cents) as cents, count(*)::int as n from ${FROM(tx)}
+       where ${filters(tx, h.id, { petId: q.petId, categoryId: q.categoryId, from: addDays(today, 1) })}
+         and e.kind = 'estimated' and e.currency = 'USD'`;
     const roll = (
       key: (r: (typeof rows)[number]) => string,
       label: (r: (typeof rows)[number]) => string,
@@ -410,6 +416,8 @@ export async function walletSummary(ctx: AuthContext, q: SummaryQuery): Promise<
         ).values(),
       ].sort(sortDesc),
       otherCurrencies: [...other.values()],
+      upcomingEstimatedCents: Number(up?.cents ?? 0),
+      upcomingCount: up?.n ?? 0,
     };
   });
 }

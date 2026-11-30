@@ -48,6 +48,8 @@ interface PetRow {
   can_health: boolean;
   can_edit: boolean;
   can_insurance: boolean;
+  can_view_expenses: boolean;
+  can_manage_expenses: boolean;
   can_view_docs: boolean;
   can_manage_docs: boolean;
   can_complete: boolean;
@@ -104,6 +106,8 @@ function toDto(r: PetRow): PetDto {
       viewHealth: r.can_health,
       editRecords: r.can_edit,
       viewInsurance: r.can_insurance,
+      viewExpenses: r.can_view_expenses,
+      manageExpenses: r.can_manage_expenses,
       viewDocuments: r.can_view_docs,
       manageDocuments: r.can_manage_docs,
       completeTasks: r.can_complete,
@@ -134,6 +138,8 @@ async function selectPets(
            public.pp_has_pet_perm(p.id, 'view_health')    as can_health,
            public.pp_has_pet_perm(p.id, 'edit_records')   as can_edit,
            public.pp_has_pet_perm(p.id, 'view_insurance') as can_insurance,
+           public.pp_has_pet_perm(p.id, 'view_expenses') as can_view_expenses,
+           public.pp_has_pet_perm(p.id, 'manage_expenses') as can_manage_expenses,
            public.pp_has_pet_perm(p.id, 'view_documents') as can_view_docs,
            public.pp_has_pet_perm(p.id, 'manage_documents') as can_manage_docs,
            public.pp_has_pet_perm(p.id, 'complete_tasks') as can_complete,

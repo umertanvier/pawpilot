@@ -424,7 +424,13 @@ describe('Pet Wallet', () => {
     await add(h.petId, 99900, 'emergency_care', 'estimated', today());
     await add(h.petId, 11100, 'emergency_care', 'estimated', daysFromNow(20)); // after the period
     const s = await get(summary.GET, h.owner, '/x');
-    expect(s.json).toMatchObject({ actualCents: 24000, estimatedCents: 99900, count: 5 });
+    expect(s.json).toMatchObject({
+      actualCents: 24000,
+      estimatedCents: 99900,
+      count: 5,
+      upcomingEstimatedCents: 11100,
+      upcomingCount: 1,
+    });
     expect(s.json.byMonth).toHaveLength(12);
     expect(s.json.byCategory.find((r: Json) => r.label === 'Vet visits')).toMatchObject({
       actualCents: 17000,
