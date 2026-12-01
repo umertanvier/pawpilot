@@ -196,11 +196,11 @@ test.describe('pets', () => {
     await expect(page.getByText('The Free plan includes one pet.')).toBeVisible();
     await shot(page, 'pets-list', info.project.name);
     await page.goto('/dashboard');
-    await expect(page.getByRole('link', { name: /Biscuit/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Photo of Biscuit/ })).toBeVisible();
     await shot(page, 'dashboard-with-pet', info.project.name);
 
     // Archive and restore.
-    await page.getByRole('link', { name: /Biscuit/ }).click();
+    await page.getByRole('link', { name: /^Photo of Biscuit/ }).click();
     await page.getByRole('button', { name: 'Archive' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Archive' }).click();
     await expect(page).toHaveURL(/archived=1/);

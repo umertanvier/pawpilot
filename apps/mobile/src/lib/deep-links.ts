@@ -11,6 +11,14 @@ export function appPathFor(link: string | null | undefined): AppRoute | null {
   m = path!.match(/^\/pets\/([^/]+)\/health$/);
   if (m)
     return { pathname: '/pet/[id]/health', params: { id: m[1]!, tab: q.get('tab') ?? 'timeline' } };
+  // Phase 7 — pet reports and checklists.
+  m = path!.match(/^\/pets\/([^/]+)\/vet-visit\/([0-9a-f-]{36})$/);
+  if (m) return { pathname: '/prep/[id]', params: { id: m[2]! } };
+  m = path!.match(/^\/pets\/([^/]+)\/(checklists|emergency-card|passport|lost-pet|vet-visit)$/);
+  if (m) return { pathname: `/pet/[id]/${m[2]}`, params: { id: m[1]! } };
+  m = path!.match(/^\/pets\/([0-9a-f-]{36})$/);
+  if (m) return { pathname: '/pet/[id]', params: { id: m[1]! } };
+  if (path === '/search') return '/search';
   m = path!.match(/^\/inbox\/([^/]+)\/review$/);
   if (m) return { pathname: '/document/[id]/review', params: { id: m[1]! } };
   m = path!.match(/^\/inbox\/([^/]+)$/);
@@ -28,6 +36,8 @@ export function appPathFor(link: string | null | undefined): AppRoute | null {
   if (path === '/family' || path === '/dashboard') return '/family';
   if (path === '/sitter') return '/sitter';
   // Phase 6 — money.
+  if (path === '/wallet/insurance' && q.get('claim'))
+    return { pathname: '/claim/[id]', params: { id: q.get('claim')! } };
   if (path === '/wallet/insurance')
     return { pathname: '/insurance', params: q.get('policy') ? { policy: q.get('policy')! } : {} };
   if (path === '/wallet/expenses') return '/expenses';

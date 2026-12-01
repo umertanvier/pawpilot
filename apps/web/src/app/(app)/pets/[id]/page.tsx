@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import {
   Cake,
+  ClipboardList,
+  FileHeart,
   Hash,
   HeartPulse,
+  ListChecks,
+  Megaphone,
+  Siren,
   Pencil,
   Phone,
   Scale,
@@ -44,6 +49,31 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="text-[15px] text-muted">{label}</dt>
       <dd className="text-[15px] font-medium text-ink">{value}</dd>
     </div>
+  );
+}
+
+function ToolLink({
+  href,
+  icon,
+  title,
+  children,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex gap-3 rounded-lg border border-line p-4 transition-colors hover:border-primary hover:bg-surface-muted/50"
+    >
+      <span className="mt-0.5 text-primary-strong">{icon}</span>
+      <span>
+        <span className="block font-semibold text-ink">{title}</span>
+        <span className="block text-sm text-muted">{children}</span>
+      </span>
+    </Link>
   );
 }
 
@@ -287,6 +317,53 @@ export default async function PetPage({
           )}
         </Card>
       )}
+
+      <Card aria-labelledby="tools-title">
+        <h2 id="tools-title" className="mb-4 text-lg font-bold tracking-tight text-ink">
+          Reports and checklists
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ToolLink
+            href={`/pets/${pet.id}/emergency-card`}
+            icon={<Siren className="size-5" aria-hidden />}
+            title="Emergency Pet Card"
+          >
+            The essentials for a sitter or an emergency vet.
+          </ToolLink>
+          {pet.permissions.viewHealth && (
+            <ToolLink
+              href={`/pets/${pet.id}/vet-visit`}
+              icon={<ClipboardList className="size-5" aria-hidden />}
+              title="Vet Visit Prep"
+            >
+              History, medications and your questions on one page.
+            </ToolLink>
+          )}
+          {pet.permissions.viewHealth && (
+            <ToolLink
+              href={`/pets/${pet.id}/passport`}
+              icon={<FileHeart className="size-5" aria-hidden />}
+              title="Health Passport"
+            >
+              A health summary to print or share.
+            </ToolLink>
+          )}
+          <ToolLink
+            href={`/pets/${pet.id}/checklists`}
+            icon={<ListChecks className="size-5" aria-hidden />}
+            title="Life-stage checklists"
+          >
+            What to organize for {pet.name}’s age.
+          </ToolLink>
+          <ToolLink
+            href={`/pets/${pet.id}/lost-pet`}
+            icon={<Megaphone className="size-5" aria-hidden />}
+            title="If lost"
+          >
+            A flyer and a link to post, ready in minutes.
+          </ToolLink>
+        </div>
+      </Card>
 
       <PetActions pet={pet} />
     </div>

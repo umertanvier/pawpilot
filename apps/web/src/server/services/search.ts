@@ -24,7 +24,15 @@ import { moneyHousehold, requireFeature } from './money-common';
  * deterministic parser (no AI, nothing leaves PawPilot).
  */
 
-type Row = { id: string; title: string; body: string | null; pet_id: string | null; pet_name: string | null; d: string | null; extra: string | null };
+type Row = {
+  id: string;
+  title: string;
+  body: string | null;
+  pet_id: string | null;
+  pet_name: string | null;
+  d: string | null;
+  extra: string | null;
+};
 
 const esc = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);
 
@@ -71,7 +79,12 @@ const DOC_TYPE_LABEL: Record<string, string> = {
  * A meaning vector for the search words — only when AI is set up, the person agreed to AI reading,
  * and their documents have vectors. Otherwise null (word matching still works).
  */
-async function queryEmbedding(tx: Tx, userId: string, householdId: string, text: string): Promise<string | null> {
+async function queryEmbedding(
+  tx: Tx,
+  userId: string,
+  householdId: string,
+  text: string,
+): Promise<string | null> {
   if (!aiAvailable()) return null;
   const [x] = await tx<{ consent: boolean; vectors: boolean }[]>`
     select (select privacy_prefs->>'ai_processing_consent_at' is not null from public.profiles where id = ${userId}) as consent,
@@ -80,7 +93,15 @@ async function queryEmbedding(tx: Tx, userId: string, householdId: string, text:
   try {
     const t = Date.now();
     const e = await aiProvider()!.embed([text], env.aiModelEmbedding);
-    await logAiUsage({ householdId, userId, feature: 'embedding', model: env.aiModelEmbedding, usage: e.usage, latencyMs: Date.now() - t, status: 'ok' });
+    await logAiUsage({
+      householdId,
+      userId,
+      feature: 'embedding',
+      model: env.aiModelEmbedding,
+      usage: e.usage,
+      latencyMs: Date.now() - t,
+      status: 'ok',
+    });
     const v = e.vectors[0];
     return v ? `[${v.join(',')}]` : null;
   } catch {
@@ -96,24 +117,45 @@ export async function search(
     const h = await moneyHousehold(tx, ctx);
     let interpreted: InterpretedQuery | null = null;
     if (query.natural && query.q) {
-      await requireFeature(tx, h.id, 'naturalLanguageSearch', 'Searching in everyday words is part of the Plus and Family plans. Keyword search is free.');
-      const pets = await tx<{ id: string; name: string; species: string }[]>`select id, name, species::text from public.pets where archived_at is null`;
+      await requireFeature(
+        tx,
+        h.id,
+        'naturalLanguageSearch',
+        'Searching in everyday words is part of the Plus and Family plans. Keyword search is free.',
+      );
+      const pets = await tx<
+        { id: string; name: string; species: string }[]
+      >`select id, name, species::text from public.pets where archived_at is null`;
       interpreted = interpretQuery(query.q, { pets, today: todayIn(h.timezone) });
     }
     const keywords = (interpreted ? interpreted.keywords : query.q).toLowerCase();
-    const words = keywords.split(/\s+/).filter((w) => w.length > 0).slice(0, 8);
-    const petIds = query.petId ? [query.petId] : interpreted?.petIds.length ? interpreted.petIds : null;
+    const words = keywords
+      .split(/\s+/)
+      .filter((w) => w.length > 0)
+      .slice(0, 8);
+    const petIds = query.petId
+      ? [query.petId]
+      : interpreted?.petIds.length
+        ? interpreted.petIds
+        : null;
     const documentType = query.documentType ?? interpreted?.documentType ?? null;
     const from = query.from ?? interpreted?.from ?? null;
     const to = query.to ?? interpreted?.to ?? null;
-    let types: SearchType[] = query.types?.length ? query.types : (interpreted?.types ?? [...SEARCH_TYPES]);
+    let types: SearchType[] = query.types?.length
+      ? query.types
+      : (interpreted?.types ?? [...SEARCH_TYPES]);
     if (documentType) types = types.filter((t) => t === 'document');
     if (!words.length && !petIds && !from && !to && !documentType && !interpreted?.types)
       return { results: [], interpreted };
     const pet = (col: string) => (petIds ? tx`and ${tx.unsafe(col)} = any(${petIds})` : tx``);
     const lim = query.limit;
     const out: SearchResultDto[] = [];
-    const add = (type: SearchType, rows: Row[], link: (r: Row) => string, title?: (r: Row) => string) => {
+    const add = (
+      type: SearchType,
+      rows: Row[],
+      link: (r: Row) => string,
+      title?: (r: Row) => string,
+    ) => {
       for (const r of rows)
         out.push({
           type,
@@ -144,11 +186,25 @@ export async function search(
          where d.archived_at is null ${pet('d.pet_id')}
            ${documentType ? tx`and d.document_type = ${documentType}` : tx``}
            ${dateRange(tx, 'coalesce(d.document_date, d.created_at::date)', from, to)}
-           ${text ? tx`and ((true ${matchAll(tx, ['d.title', 'd.original_filename', "array_to_string(d.category_tags, ' ')", 'd.document_type::text'], words)})
+           ${
+             text
+               ? tx`and ((true ${matchAll(tx, ['d.title', 'd.original_filename', "array_to_string(d.category_tags, ' ')", 'd.document_type::text'], words)})
                         or d.search_tsv @@ plainto_tsquery('english', ${text})
-                        or exists (select 1 from public.document_chunks c where c.document_id = d.id and c.search_tsv @@ plainto_tsquery('english', ${text})))` : tx``}
+                        or exists (select 1 from public.document_chunks c where c.document_id = d.id and c.search_tsv @@ plainto_tsquery('english', ${text})))`
+               : tx``
+           }
          order by coalesce(d.document_date, d.created_at::date) desc, d.created_at desc limit ${lim}`;
-      add('document', rows, (r) => `/inbox/${r.id}`, (r) => (r.extra && DOC_TYPE_LABEL[r.extra] && !r.title.toLowerCase().includes(DOC_TYPE_LABEL[r.extra]!.toLowerCase()) ? `${r.title} (${DOC_TYPE_LABEL[r.extra]})` : r.title));
+      add(
+        'document',
+        rows,
+        (r) => `/inbox/${r.id}`,
+        (r) =>
+          r.extra &&
+          DOC_TYPE_LABEL[r.extra] &&
+          !r.title.toLowerCase().includes(DOC_TYPE_LABEL[r.extra]!.toLowerCase())
+            ? `${r.title} (${DOC_TYPE_LABEL[r.extra]})`
+            : r.title,
+      );
       // Everyday-wording mode also looks for the meaning inside document text (any word, ranked;
       // by meaning too when AI reading is on and documents have been indexed).
       if (interpreted && text) {
@@ -248,7 +304,9 @@ export async function search(
           from public.checklist_items i join public.life_stage_checklists c on c.id = i.checklist_id join public.pets p on p.id = c.pet_id
          where i.note is not null ${pet('c.pet_id')} ${matchAll(tx, ['i.note'], words)}
         limit ${lim}`;
-      add('note', rows, (r) => (r.title.startsWith('Checklist: ') ? `/pets/${r.pet_id}/checklists` : `/pets/${r.pet_id}`));
+      add('note', rows, (r) =>
+        r.title.startsWith('Checklist: ') ? `/pets/${r.pet_id}/checklists` : `/pets/${r.pet_id}`,
+      );
     }
 
     out.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
@@ -260,4 +318,3 @@ export async function search(
     return { results, interpreted };
   });
 }
-

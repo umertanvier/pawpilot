@@ -11,5 +11,7 @@ export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) =>
 export const POST = apiRoute(
   { auth: 'required', body: checklistCreateSchema, rateLimit: { name: 'general', by: 'user' } },
   async ({ auth, body, params }) =>
-    NextResponse.json(await createChecklist(auth!, parseId(params.id), body.lifeStage), { status: 201 }),
+    NextResponse.json(await createChecklist(auth!, parseId(params.id), body.lifeStage), {
+      status: 201,
+    }),
 );

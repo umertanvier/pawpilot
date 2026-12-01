@@ -1,6 +1,6 @@
 # PawPilot — Feature Checklist & Traceability Matrix
 
-> **Status:** updated after Phase 6 · **Date:** 2026-11-30 · Maintained every milestone.
+> **Status:** updated after Phase 7 · **Date:** 2026-12-01 · Maintained every milestone.
 > This file lists **every feature and sub-feature in the master command**, each with an ID, the build phase, where it is implemented (traceability), and its status.
 
 **Status values:** `Not started` · `In progress` · `Implemented` · `Tested` · `Verified complete` · `Blocked`
@@ -23,6 +23,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 **After Phase 5 (2026-11-16):** Family & caregiver management (M09), Sitter Mode (M10), the responsibility matrix (M16), handover reports with share links (M18), the audit trail for household events (M22), household settings (M26-07…11) and the matching plan gates (SUB-20/21) moved to Tested, with 7 more database tables (household_invitations, care_tasks, task_assignments, task_completions, sitter_instructions, care_handover_reports, share_links). Invitation email was tested against the local Resend stand-in. The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
 
 **After Phase 6 (2026-11-30):** Pet Wallet (M12 — expenses, categories, totals, reports, insurance, claims, Claim Pack), the cost forecast (M19) and Vet Bill Rescue (M24 — bills explained, estimate vs invoice, comparisons, questions for the vet, Assistance Finder, applications, out-of-pocket) moved to Tested, with 13 more database tables plus 6 supporting ones (insurance_policy_documents, vet_question_lists, program_issue_reports, vet_cost_cases, cost_forecast_items, and the expense permission flags). D-010 resolved with option (a), a human-verified directory: **43 candidate listings are researched but hidden until someone verifies them** (see the Phase 6 report). AI bill explanations were tested against a stand-in; real-model wording needs your OpenAI key. The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
+
+**After Phase 7 (2026-12-01):** Vet Visit Prep (M13), the Pet Health Passport with share links (M14), the Emergency Pet Card with PDF, image and an offline copy on the phone (M15), life-stage checklists (M20), smart search (M21), the Lost Pet pack (M23), Download my data and shared-link management (M26-25/28), the public help center (M26-30) and the dashboard emergency shortcut (M03-17) moved to Tested, with 6 more database tables (vet_visit_preps, health_passports, emergency_cards, lost_pet_packs, life_stage_checklists, checklist_items). The phone screens were type-checked, bundled for iOS and Android, and opened in a phone-size browser from the app’s web build; **they were not run on a real phone or simulator**.
 
 | Area | Checklist rows | Status |
 |---|---|---|
@@ -107,7 +109,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | PL-I07 | Secure authentication (iOS) | 1 | SecureStore | Implemented |
 | PL-I08 | Deep links / universal links (iOS) | 5, 9 | associated domains | Not started |
 | PL-I09 | Subscription integration (iOS) | 8 | RevenueCat | Not started |
-| PL-I10 | Offline access to selected emergency info (iOS) | 7, 9 | encrypted cache | Not started |
+| PL-I10 | Offline access to selected emergency info (iOS) | 7, 9 | encrypted cache | Implemented — the card is kept in the app’s private storage; check on a real iPhone in Phase 9 |
 | PL-I11 | App lifecycle & permissions handling (iOS) | 9 | — | Not started |
 | PL-I12 | App Store-ready structure (icons, splash, privacy manifest, usage strings) | 9, 11 | app.config | In progress |
 | PL-A01 | Android app with React Native + Expo | 1 | apps/mobile | Implemented (bundle compiles; not yet run on a device) |
@@ -118,7 +120,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | PL-A06 | Secure authentication (Android Keystore) | 1 | — | Implemented |
 | PL-A07 | Deep links / App Links (Android) | 5, 9 | assetlinks.json | Not started |
 | PL-A08 | Subscription integration (Android) | 8 | RevenueCat / Play Billing | Not started |
-| PL-A09 | Offline emergency info (Android) | 7, 9 | — | Not started |
+| PL-A09 | Offline emergency info (Android) | 7, 9 | — | Implemented — the card is kept in the app’s private storage; check on a real Android phone in Phase 9 |
 | PL-A10 | Google Play-ready structure (target SDK, data safety, icons) | 9, 11 | — | In progress |
 | PL-S01 | One account across all three platforms | 1 | Supabase Auth | Implemented — needs live Supabase to test |
 | PL-S02 | Same pets, documents, records, reminders, expenses, caregivers, settings everywhere | 2+ | single backend | Not started |
@@ -201,7 +203,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M01-14 | Notification preferences | 4 | DB user_notification_preferences | Tested (API + web E2E) · mobile Implemented |
 | M01-15 | Privacy preferences (AI consent, marketing, analytics) | 1 | profiles.privacy_prefs | Tested |
 | M01-16 | Subscription information in account | 8 | API §19 | Not started |
-| M01-17 | Data export | 7 | POST /me/export · T: I | Not started |
+| M01-17 | Data export | 7 | POST /me/export · T: I | Tested — see M26-25 |
 | M01-18 | Account deletion (in-app, both stores) | 1 (flow), 10 (purge tests) | DATABASE_DESIGN §6 · T: I,R | In progress (request/cancel/deactivate tested; purge function tested; daily purge job not built) |
 | M01-19 | Re-authentication for sensitive actions | 1 | POST /auth/reauth · T: I | Tested (enforcement); re-auth check itself needs live Supabase |
 | M01-20 | Appropriate (generic, plain-English) error messages | 1 | error catalog | Tested |
@@ -281,7 +283,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M03-14 | Assigned tasks | 5 | Tested — “Only mine” filter on care tasks; assignee reminders |
 | M03-15 | Monthly pet expenses | 6 | Tested — dashboard “Pet Wallet” card: spent this month and last 12 months (web E2E) · mobile Home card |
 | M03-16 | Important alerts | 3–8 | In progress — documents to review, details ready to add, notification bell; more alerts in Phases 5–8 |
-| M03-17 | Emergency information shortcut | 7 | Not started |
+| M03-17 | Emergency information shortcut | 7 | Tested — “In an emergency” on the dashboard (web and phone): each pet’s card and a call button for the emergency vet |
 | M03-18 | Quick actions container | 2 | Implemented (shows only actions that work today) |
 | M03-19 | Quick action: Add pet | 2 | Tested |
 | M03-20 | Quick action: Upload document | 3 | Tested (API + end-to-end, AI stand-in) |
@@ -667,69 +669,69 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M13-01 | Generate structured pre-appointment summary | 7 | Not started |
-| M13-02 | Section: pet profile | 7 | Not started |
-| M13-03 | Section: medical history | 7 | Not started |
-| M13-04 | Section: current medications | 7 | Not started |
-| M13-05 | Section: allergies | 7 | Not started |
-| M13-06 | Section: recent vet records | 7 | Not started |
-| M13-07 | Section: previous visits | 7 | Not started |
-| M13-08 | Section: owner observations | 7 | Not started |
-| M13-09 | Section: questions for the vet | 7 | Not started |
-| M13-10 | Section: relevant documents | 7 | Not started |
-| M13-11 | Section: recent weight history | 7 | Not started |
-| M13-12 | Choose sections | 7 | Not started |
-| M13-13 | Edit summary | 7 | Not started |
-| M13-14 | Add questions | 7 | Not started |
-| M13-15 | Remove sensitive/irrelevant info | 7 | Not started |
-| M13-16 | Preview | 7 | Not started |
-| M13-17 | Download PDF | 7 | Not started |
-| M13-18 | Share intentionally | 7 | Not started |
-| M13-19 | Never share automatically | 7 | Not started |
+| M13-01 | Generate structured pre-appointment summary | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-02 | Section: pet profile | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-03 | Section: medical history | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-04 | Section: current medications | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-05 | Section: allergies | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-06 | Section: recent vet records | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-07 | Section: previous visits | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-08 | Section: owner observations | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-09 | Section: questions for the vet | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-10 | Section: relevant documents | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-11 | Section: recent weight history | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-12 | Choose sections | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-13 | Edit summary | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-14 | Add questions | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-15 | Remove sensitive/irrelevant info | 7 | Tested — remove any line, untick sections, own notes; removed lines stay out of PDF and links |
+| M13-16 | Preview | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M13-17 | Download PDF | 7 | Tested — PDF from the same content (T-EXP-01); phone shares it |
+| M13-18 | Share intentionally | 7 | Tested — private expiring link to a frozen copy, optional passcode, chosen documents (T-EXP-01) |
+| M13-19 | Never share automatically | 7 | Tested — nothing leaves PawPilot until you download or make a link; Free plan refused (402) |
 
 ## M14 — Pet Health Passport
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M14-01 | Pet Health Passport | 7 | Not started |
-| M14-02 | Pet photo | 7 | Not started |
-| M14-03 | Name | 7 | Not started |
-| M14-04 | Species and breed | 7 | Not started |
-| M14-05 | Important profile info | 7 | Not started |
-| M14-06 | Emergency contacts | 7 | Not started |
-| M14-07 | Veterinary clinic | 7 | Not started |
-| M14-08 | Allergies | 7 | Not started |
-| M14-09 | Current medications | 7 | Not started |
-| M14-10 | Vaccination records | 7 | Not started |
-| M14-11 | Important health information | 7 | Not started |
-| M14-12 | Selected supporting documents | 7 | Not started |
-| M14-13 | Downloadable PDF | 7 | Not started |
-| M14-14 | Controlled sharing | 7 | Not started |
-| M14-15 | Temporary share links | 7 | Not started |
-| M14-16 | Expiry dates | 7 | Not started |
-| M14-17 | Immediate revocation | 7 | Not started |
-| M14-18 | Permission controls | 7 | Not started |
-| M14-19 | Never public by default | 7 | Not started |
+| M14-01 | Pet Health Passport | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-02 | Pet photo | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-03 | Name | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-04 | Species and breed | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-05 | Important profile info | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-06 | Emergency contacts | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-07 | Veterinary clinic | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-08 | Allergies | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-09 | Current medications | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-10 | Vaccination records | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-11 | Important health information | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-12 | Selected supporting documents | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-13 | Downloadable PDF | 7 | Tested — PDF on Plus/Family; Free gets 402 with a plain sentence (T-EXP-02) |
+| M14-14 | Controlled sharing | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M14-15 | Temporary share links | 7 | Tested — share links with optional passcode; chosen documents downloadable only if allowed (T-EXP-02) |
+| M14-16 | Expiry dates | 7 | Tested — 1 to 90 days; expired links show “no longer available” (T-EXP-06) |
+| M14-17 | Immediate revocation | 7 | Tested — “Turn off” on the passport, in Settings → Privacy, and per link (T-EXP-07) |
+| M14-18 | Permission controls | 7 | Tested — needs “see health details”; sharing needs owner or “manage sharing”; documents need document access |
+| M14-19 | Never public by default | 7 | Tested — reports are private until you make a link; share pages are noindex |
 
 ## M15 — Emergency Pet Card
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M15-01 | Quick-access emergency card per pet | 7 | Not started |
-| M15-02 | Pet photo | 7 | Not started |
-| M15-03 | Pet name | 7 | Not started |
-| M15-04 | Emergency contact | 7 | Not started |
-| M15-05 | Veterinary clinic | 7 | Not started |
-| M15-06 | Emergency vet contact | 7 | Not started |
-| M15-07 | Allergies | 7 | Not started |
-| M15-08 | Current medications | 7 | Not started |
-| M15-09 | Important owner-entered notes | 7 | Not started |
-| M15-10 | Easy access from app | 7 | Not started |
-| M15-11 | Readable emergency layout | 7 | Not started |
-| M15-12 | Downloadable copy | 7 | Not started |
-| M15-13 | Secure offline availability (mobile) | 7, 9 | Not started |
-| M15-14 | Clear last-updated date | 7 | Not started |
-| M15-15 | Not presented as substitute for emergency vet care | 7 | Not started |
+| M15-01 | Quick-access emergency card per pet | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-02 | Pet photo | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-03 | Pet name | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-04 | Emergency contact | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-05 | Veterinary clinic | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-06 | Emergency vet contact | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-07 | Allergies | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-08 | Current medications | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-09 | Important owner-entered notes | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-10 | Easy access from app | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-11 | Readable emergency layout | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M15-12 | Downloadable copy | 7 | Tested — PDF to print and a phone-sized PNG image (T-EXP-03) |
+| M15-13 | Secure offline availability (mobile) | 7, 9 | Tested in the web build (offline after one load) · native phones: kept in the app’s private storage; real-device check in Phase 9 |
+| M15-14 | Clear last-updated date | 7 | Tested — “information last updated” from the card, pet and medication changes |
+| M15-15 | Not presented as substitute for emergency vet care | 7 | Tested — “For information only. In an emergency, call a veterinarian…” on card, PDF and image |
 
 ## M16 — Household responsibility matrix
 
@@ -808,45 +810,45 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M20-01 | Checklist: puppy | 7 | Not started |
-| M20-02 | Checklist: adult dog | 7 | Not started |
-| M20-03 | Checklist: senior dog | 7 | Not started |
-| M20-04 | Checklist: kitten | 7 | Not started |
-| M20-05 | Checklist: adult cat | 7 | Not started |
-| M20-06 | Checklist: senior cat | 7 | Not started |
-| M20-07 | Content is general organizational guidance only | 7 | Not started |
-| M20-08 | Mark items complete | 7 | Not started |
-| M20-09 | Add notes | 7 | Not started |
-| M20-10 | Set reminders | 7 | Not started |
-| M20-11 | Hide irrelevant tasks | 7 | Not started |
-| M20-12 | Review progress | 7 | Not started |
-| M20-13 | No invented medical schedules; doesn't replace vet advice | 7 | Not started |
+| M20-01 | Checklist: puppy | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-02 | Checklist: adult dog | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-03 | Checklist: senior dog | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-04 | Checklist: kitten | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-05 | Checklist: adult cat | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-06 | Checklist: senior cat | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-07 | Content is general organizational guidance only | 7 | Tested — templates are organizing prompts; a unit test checks no doses or schedules |
+| M20-08 | Mark items complete | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-09 | Add notes | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-10 | Set reminders | 7 | Tested — one-time reminder on a date you pick; shows in the calendar; retired when the item is done |
+| M20-11 | Hide irrelevant tasks | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-12 | Review progress | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M20-13 | No invented medical schedules; doesn't replace vet advice | 7 | Tested — notice on every checklist; templates never set vaccine or treatment schedules |
 
 ## M21 — Smart search
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M21-01 | Global search across authorized data | 7 | Not started |
-| M21-02 | Search pet profiles | 7 | Not started |
-| M21-03 | Search documents | 3/7 | Not started |
-| M21-04 | Search health records | 7 | Not started |
-| M21-05 | Search medications | 7 | Not started |
-| M21-06 | Search vaccinations | 7 | Not started |
-| M21-07 | Search appointments | 7 | Not started |
-| M21-08 | Search expenses | 7 | Not started |
-| M21-09 | Search insurance claims | 7 | Not started |
-| M21-10 | Search care tasks | 7 | Not started |
-| M21-11 | Search notes | 7 | Not started |
-| M21-12 | Keyword search | 7 | Not started |
-| M21-13 | Filters | 7 | Not started |
-| M21-14 | Pet-specific search | 7 | Not started |
-| M21-15 | Date ranges | 7 | Not started |
-| M21-16 | Document categories | 7 | Not started |
-| M21-17 | Relevant result previews | 7 | Not started |
-| M21-18 | Natural-language search where practical | 7 | Not started |
-| M21-19 | Example: "Find the invoice from my last veterinary visit." | 7 | Not started |
-| M21-20 | Example: "Show all documents uploaded for my cat in September." | 7 | Not started |
-| M21-21 | Only authorized results | 7 | Not started |
+| M21-01 | Global search across authorized data | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-02 | Search pet profiles | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-03 | Search documents | 3/7 | Tested — titles, file names, tags, kind and the text inside documents |
+| M21-04 | Search health records | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-05 | Search medications | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-06 | Search vaccinations | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-07 | Search appointments | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-08 | Search expenses | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-09 | Search insurance claims | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-10 | Search care tasks | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-11 | Search notes | 7 | Tested — pet notes and checklist notes |
+| M21-12 | Keyword search | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-13 | Filters | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-14 | Pet-specific search | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-15 | Date ranges | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-16 | Document categories | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-17 | Relevant result previews | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M21-18 | Natural-language search where practical | 7 | Tested — Plus/Family; understood without AI (pet names, species, months, “last”, document kinds); meaning search inside documents when AI reading is on |
+| M21-19 | Example: "Find the invoice from my last veterinary visit." | 7 | Tested — returns only the newest invoice for that pet (integration + web E2E) |
+| M21-20 | Example: "Show all documents uploaded for my cat in September." | 7 | Tested (unit) — species, “documents” and the month are understood; the date used is the document date, else the upload date |
+| M21-21 | Only authorized results | 7 | Tested — every query runs with your own database permissions (search authorization tests) |
 
 ## M22 — Care activity audit trail
 
@@ -866,7 +868,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M22-12 | Track sitter access creation | 5 | Tested (audit entries + Activity feed) |
 | M22-13 | Track sitter access expiration | 5 | Tested (audit entries + Activity feed) |
 | M22-14 | Track access revocation | 5 | Tested (audit entries + Activity feed) |
-| M22-15 | Track sharing events | 7 | Not started |
+| M22-15 | Track sharing events | 7 | Tested — every new share link is in the activity history (kind, expiry, number of documents; never the token) |
 | M22-16 | Track important account changes | 1 | Tested |
 | M22-17 | Entry: actor | 1 | Tested |
 | M22-18 | Entry: action | 1 | Tested |
@@ -879,19 +881,19 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| M23-01 | Pet photo | 7 | Not started |
-| M23-02 | Name | 7 | Not started |
-| M23-03 | Species | 7 | Not started |
-| M23-04 | Breed | 7 | Not started |
-| M23-05 | Color & identifying features | 7 | Not started |
-| M23-06 | Microchip number if provided | 7 | Not started |
-| M23-07 | Owner contact details | 7 | Not started |
-| M23-08 | Emergency contact details | 7 | Not started |
-| M23-09 | Other owner-entered identifying info | 7 | Not started |
-| M23-10 | Generate shareable document | 7 | Not started |
-| M23-11 | Generate downloadable document | 7 | Not started |
-| M23-12 | Clear privacy controls | 7 | Not started |
-| M23-13 | Not GPS/live tracking (copy) | 7 | Not started |
+| M23-01 | Pet photo | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M23-02 | Name | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M23-03 | Species | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M23-04 | Breed | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M23-05 | Color & identifying features | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M23-06 | Microchip number if provided | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M23-07 | Owner contact details | 7 | Tested — your phone (on by default) and email (off by default), each a switch |
+| M23-08 | Emergency contact details | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M23-09 | Other owner-entered identifying info | 7 | Tested (API + web E2E) · mobile Tested (web build smoke) |
+| M23-10 | Generate shareable document | 7 | Tested — public link; asks for your password first (T-EXP-05); turn it off when your pet is home |
+| M23-11 | Generate downloadable document | 7 | Tested — printable flyer PDF with a large photo |
+| M23-12 | Clear privacy controls | 7 | Tested — microchip number, phone, email and emergency contacts each optional; health details never shown |
+| M23-13 | Not GPS/live tracking (copy) | 7 | Tested — “PawPilot doesn’t track pets’ locations” on the page, flyer and link |
 
 ## M24 — Vet Bill Rescue
 
@@ -1061,12 +1063,12 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M26-22 | Subscription: downgrade | 8 | Not started |
 | M26-23 | Subscription: cancellation | 8 | Not started |
 | M26-24 | Subscription: restore purchases on mobile | 8 | Not started |
-| M26-25 | Data & privacy: export data | 7 | Not started |
+| M26-25 | Data & privacy: export data | 7 | Tested — ZIP with JSON + CSV per kind of record, documents and photos; password first; completeness test |
 | M26-26 | Data & privacy: delete account | 1 | Tested |
 | M26-27 | Data & privacy: privacy controls | 1 | Tested |
-| M26-28 | Data & privacy: shared link management | 7 | Not started |
+| M26-28 | Data & privacy: shared link management | 7 | Tested — Settings → Privacy lists every active link with “Turn off” (web and phone) |
 | M26-29 | Data & privacy: connected services where applicable (Google/Apple sign-in, calendar feeds) | 1/4 | In progress (Google/Apple sign-in shown when configured) |
-| M26-30 | Help: help center | 7/11 | Not started |
+| M26-30 | Help: help center | 7/11 | Tested — public /help with 8 articles, also in the phone app’s Help screen |
 | M26-31 | Help: contact support | 1 | Tested |
 | M26-32 | Help: FAQs | 11 | Not started |
 | M26-33 | Help: report a problem | 1 | Tested |
@@ -1091,9 +1093,9 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-11 | Plus: searchable document management | 3 | Not started |
 | SUB-12 | Plus: advanced reminders | 4 | Not started — reminder features are on every plan until subscriptions (Phase 8) decide what is Plus-only |
 | SUB-13 | Plus: expense tracking | 6 | Tested — expenses, forecast and Vet Bill Rescue need Plus or Family (DB trigger + 402); Assistance Finder free |
-| SUB-14 | Plus: vet visit preparation | 7 | Not started |
-| SUB-15 | Plus: downloadable pet reports | 7 | Not started |
-| SUB-16 | Plus: additional smart features | 7 | Not started |
+| SUB-14 | Plus: vet visit preparation | 7 | Tested — Vet Visit Prep needs Plus or Family (DB trigger + 402) |
+| SUB-15 | Plus: downloadable pet reports | 7 | Tested — passport PDF and links need Plus or Family; Emergency card and Lost Pet pack stay free |
+| SUB-16 | Plus: additional smart features | 7 | Tested — searching in everyday words needs Plus or Family; keyword search is free |
 | SUB-17 | Family: proposed $5.99/month | 8 | Not started |
 | SUB-18 | Family: multiple pets up to configurable limit | 8 | Not started |
 | SUB-19 | Family: additional household members | 8 | Not started |
@@ -1101,7 +1103,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-21 | Family: temporary sitter mode | 5 | Tested — Sitter Mode needs the Family plan (DB trigger + 402) |
 | SUB-22 | Family: insurance organization | 6 | Tested — insurance and Claim Pack need the Family plan (DB trigger + 402) |
 | SUB-23 | Family: higher AI allowance | 8 | Not started |
-| SUB-24 | Family: advanced reports | 7 | Not started |
+| SUB-24 | Family: advanced reports | 7 | Implemented — Family has every Plus report; no Family-only report yet (to decide with Phase 8) |
 | SUB-25 | Family: more document storage | 8 | Not started |
 | SUB-26 | All limits in central configuration | 1 | Tested |
 | SUB-27 | No hard-coded limits across app | 1+ | Tested |
@@ -1158,13 +1160,13 @@ Per-table migration tracker (status updated per phase):
 | 9 | extraction_review_events | 3 | Tested | | 34 | financial_assistance_programs | 6 | Tested (RLS pgTAP + API) |
 | 10 | health_records | 4 | Tested (RLS pgTAP + API) | | 35 | assistance_applications | 6 | Tested (RLS pgTAP + API) |
 | 11 | medications | 4 | Tested (RLS pgTAP + API) | | 36 | assistance_application_documents | 6 | Tested (RLS pgTAP + API) |
-| 12 | medication_schedules | 4 | Tested (RLS pgTAP + API) | | 37 | health_passports | 7 | Not started |
+| 12 | medication_schedules | 4 | Tested (RLS pgTAP + API) | | 37 | health_passports | 7 | Tested (RLS pgTAP + API) |
 | 13 | medication_logs | 4 | Tested (RLS pgTAP + API) | | 38 | share_links | 5 | Tested (snapshot, passcode, expiry, revocation, access log) |
-| 14 | vaccinations | 4 | Tested (RLS pgTAP + API) | | 39 | emergency_cards | 7 | Not started |
+| 14 | vaccinations | 4 | Tested (RLS pgTAP + API) | | 39 | emergency_cards | 7 | Tested (RLS pgTAP + API) |
 | 15 | preventive_care | 4 | Tested (RLS pgTAP + API) | | 40 | care_handover_reports | 5 | Tested (RLS pgTAP + API) |
 | 16 | appointments | 4 | Tested (RLS pgTAP + API) | | 41 | cost_forecasts | 6 | Tested (RLS pgTAP + API) |
-| 17 | calendar_events | 4 | Tested (RLS pgTAP + API) | | 42 | life_stage_checklists | 7 | Not started |
-| 18 | reminders | 4 | Tested (RLS pgTAP + API) | | 43 | checklist_items | 7 | Not started |
+| 17 | calendar_events | 4 | Tested (RLS pgTAP + API) | | 42 | life_stage_checklists | 7 | Tested (RLS pgTAP + API) |
+| 18 | reminders | 4 | Tested (RLS pgTAP + API) | | 43 | checklist_items | 7 | Tested (RLS pgTAP + API) |
 | 19 | notifications | 4 | Tested (RLS pgTAP + API) | | 44 | audit_logs | 1 | Tested |
 | 20 | care_tasks | 5 | Tested (RLS pgTAP + API) | | 45 | subscriptions | 1 | Tested |
 | 21 | task_assignments | 5 | Tested (RLS pgTAP + API) | | 46 | subscription_entitlements | 1 | Implemented |
@@ -1222,7 +1224,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | UX-31 | Web nav: Family & Caregivers | 5 | Tested (nav item; sitters get a focused “Sitter Mode” nav) |
 | UX-32 | Web nav: Pet Wallet | 6 | Not started |
 | UX-33 | Web nav: Vet Bill Rescue | 6 | Not started |
-| UX-34 | Web nav: Reports | 7 | Not started |
+| UX-34 | Web nav: Reports | 7 | Implemented — reports live on each pet’s page (“Reports and checklists”); the nav gained Search (D-088) |
 | UX-35 | Web nav: Settings | 1 | Implemented |
 | UX-36 | Mobile navigation adapted (bottom tabs), not a copied sidebar | 2 | Implemented |
 | UX-37 | Every important action has a working interaction | all | In progress |

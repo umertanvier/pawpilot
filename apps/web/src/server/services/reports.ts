@@ -62,7 +62,8 @@ import { getPet, listWeights } from './pets';
 
 // ───────────────────────────── shared helpers ─────────────────────────────
 
-const PLUS_REPORTS = 'Downloading and sharing the Health Passport is part of the Plus and Family plans.';
+const PLUS_REPORTS =
+  'Downloading and sharing the Health Passport is part of the Plus and Family plans.';
 const PLUS_PREP = 'Vet Visit Prep is part of the Plus and Family plans.';
 
 type HouseholdInfo = { id: string; timezone: string; ownerId: string; role: string | null };
@@ -151,7 +152,11 @@ function profileItems(pet: PetDto, today: string, opts: { microchip?: boolean } 
 }
 
 /** Documents of this pet the caller may see (RLS), in the order chosen. */
-async function visibleDocs(ctx: AuthContext, petId: string, ids: string[]): Promise<ReportDocumentRef[]> {
+async function visibleDocs(
+  ctx: AuthContext,
+  petId: string,
+  ids: string[],
+): Promise<ReportDocumentRef[]> {
   if (!ids.length) return [];
   const rows = await withUser(
     ctx,
@@ -270,7 +275,11 @@ async function prepDto(tx: Tx, r: PrepRow): Promise<PrepDto> {
   for (const k of PREP_SECTIONS) {
     const s = r.sections?.[k];
     if (s)
-      sections[k] = { included: s.included ?? true, text: s.text ?? null, removed: s.removed ?? [] };
+      sections[k] = {
+        included: s.included ?? true,
+        text: s.text ?? null,
+        removed: s.removed ?? [],
+      };
   }
   return {
     id: r.id,
@@ -320,7 +329,9 @@ export async function createPrep(
     await requireFeature(tx, pet.householdId, 'vetVisitPrep', PLUS_PREP);
     let title = input.title;
     if (!title && input.appointmentId) {
-      const [a] = await tx<{ title: string }[]>`select title from public.appointments where id = ${input.appointmentId} and pet_id = ${pet.id}`;
+      const [a] = await tx<
+        { title: string }[]
+      >`select title from public.appointments where id = ${input.appointmentId} and pet_id = ${pet.id}`;
       if (!a) throw new AppError('VALIDATION_FAILED', 'That appointment isn’t for this pet.');
       title = a.title;
     }
@@ -352,7 +363,10 @@ export async function updatePrep(
     if (patch.documentIds !== undefined) {
       const docs = await visibleDocs(ctx, cur.petId, patch.documentIds);
       if (docs.length !== patch.documentIds.length)
-        throw new AppError('VALIDATION_FAILED', 'One of those documents isn’t available for this pet.');
+        throw new AppError(
+          'VALIDATION_FAILED',
+          'One of those documents isn’t available for this pet.',
+        );
       cols.document_ids = patch.documentIds;
     }
     if (!Object.keys(cols).length) return;
@@ -365,15 +379,17 @@ export async function deletePrep(ctx: AuthContext, id: string): Promise<void> {
   const cur = await getPrep(ctx, id);
   if (!cur.canEdit) throw new AppError('FORBIDDEN', 'You can view this summary but not delete it.');
   await withUser(ctx, async (tx) => {
-    const [r] = await tx<{ household_id: string }[]>`delete from public.vet_visit_preps where id = ${id} returning household_id`;
-    if (r) await audit(tx, r.household_id, 'vet_visit_prep.deleted', 'vet_visit_prep', id, cur.petId);
+    const [r] = await tx<
+      { household_id: string }[]
+    >`delete from public.vet_visit_preps where id = ${id} returning household_id`;
+    if (r)
+      await audit(tx, r.household_id, 'vet_visit_prep.deleted', 'vet_visit_prep', id, cur.petId);
   });
   await revokeLinksFor('vet_visit_prep', id);
 }
 
-/** Everything the prep would show, before the owner's removals — used by the editor to list items. */
-export async function prepContent(ctx: AuthContext, id: string): Promise<ReportContent> {
-  const prep = await getPrep(ctx, id);
+/** Every line each section could show (before the owner's removals and section choices). */
+async function prepItems(ctx: AuthContext, prep: PrepDto) {
   const pet = await getPet(ctx, prep.petId);
   const h = await householdOf(ctx, pet);
   const today = todayIn(h.timezone);
@@ -392,7 +408,8 @@ export async function prepContent(ctx: AuthContext, id: string): Promise<ReportC
       ...(pet.specialCareNotes ? [`Special care: ${pet.specialCareNotes}`] : []),
     ],
     medications: meds.map(
-      (m) => `${m.name} — ${m.dosageText}, ${m.frequencyText}${m.startDate ? ` (since ${formatDateUS(m.startDate)})` : ''}`,
+      (m) =>
+        `${m.name} — ${m.dosageText}, ${m.frequencyText}${m.startDate ? ` (since ${formatDateUS(m.startDate)})` : ''}`,
     ),
     allergies: [
       ...(pet.allergies ?? []).map((a) => `Allergy: ${a}`),
@@ -406,14 +423,31 @@ export async function prepContent(ctx: AuthContext, id: string): Promise<ReportC
           `${formatDateUS(e.date)} · ${HEALTH_RECORD_TYPE_LABEL[e.recordType]}: ${e.title}${e.detail ? ` — ${e.detail}` : ''}`,
       ),
     visits: appts
-      .filter((a) => a.kind === 'vet' && a.status !== 'cancelled' && a.id !== prep.appointmentId && a.localDate <= today)
+      .filter(
+        (a) =>
+          a.kind === 'vet' &&
+          a.status !== 'cancelled' &&
+          a.id !== prep.appointmentId &&
+          a.localDate <= today,
+      )
       .slice(0, 8)
-      .map((a) => `${formatDateUS(a.localDate)} · ${a.title}${a.providerName ? ` at ${a.providerName}` : ''}${a.reason ? ` — ${a.reason}` : ''}`),
+      .map(
+        (a) =>
+          `${formatDateUS(a.localDate)} · ${a.title}${a.providerName ? ` at ${a.providerName}` : ''}${a.reason ? ` — ${a.reason}` : ''}`,
+      ),
     observations: [],
     questions: prep.questions.map((q) => q.text),
     documents: docs.map(docLine),
     weight: weights.slice(0, 6).map((w) => `${formatDateUS(w.measuredOn)}: ${w.weight} ${w.unit}`),
   };
+  const appt = prep.appointmentId ? appts.find((a) => a.id === prep.appointmentId) : null;
+  return { pet, h, items, docs, appt };
+}
+
+/** The summary as it reads now: live records, minus what the owner removed, plus their words. */
+export async function prepContent(ctx: AuthContext, id: string): Promise<ReportContent> {
+  const prep = await getPrep(ctx, id);
+  const { pet, h, items, docs, appt } = await prepItems(ctx, prep);
   const sections: ReportSection[] = [];
   for (const k of PREP_SECTIONS) {
     const s = prep.sections[k];
@@ -423,7 +457,6 @@ export async function prepContent(ctx: AuthContext, id: string): Promise<ReportC
     if (!text && !list.length && k !== 'questions' && k !== 'observations') continue;
     sections.push({ key: k, label: PREP_SECTION_LABEL[k], text, items: list });
   }
-  const appt = prep.appointmentId ? appts.find((a) => a.id === prep.appointmentId) : null;
   return {
     kind: 'vet_visit_prep',
     title: prep.title,
@@ -438,12 +471,15 @@ export async function prepContent(ctx: AuthContext, id: string): Promise<ReportC
   };
 }
 
-/** All candidate items per section (including removed ones), so the editor can put items back. */
-export async function prepCandidates(ctx: AuthContext, id: string): Promise<Record<string, string[]>> {
+/** Every line each section could show, including removed ones, so the editor can put items back. */
+export async function prepCandidates(
+  ctx: AuthContext,
+  id: string,
+): Promise<Record<string, string[]>> {
   const prep = await getPrep(ctx, id);
-  const all = await prepContent(ctx, id);
+  const { items } = await prepItems(ctx, prep);
   const out: Record<string, string[]> = {};
-  for (const s of all.sections) out[s.key] = [...s.items, ...prep.sections[s.key as PrepSection].removed];
+  for (const k of PREP_SECTIONS) out[k] = [...new Set([...items[k], ...prep.sections[k].removed])];
   return out;
 }
 
@@ -456,7 +492,10 @@ export async function sharePrep(
   const pet = await getPet(ctx, prep.petId);
   const h = await householdOf(ctx, pet);
   if (!(await canSharePet(ctx, h, pet.id)))
-    throw new AppError('FORBIDDEN', 'Only the owner, or someone allowed to share this pet, can make a link.');
+    throw new AppError(
+      'FORBIDDEN',
+      'Only the owner, or someone allowed to share this pet, can make a link.',
+    );
   await withUser(ctx, (tx) => requireFeature(tx, h.id, 'vetVisitPrep', PLUS_PREP));
   const content = await prepContent(ctx, id);
   return createLink(ctx, h.id, pet.id, 'vet_visit_prep', id, content, input);
@@ -469,16 +508,34 @@ export async function prepLinks(ctx: AuthContext, id: string) {
 
 // ───────────────────────────── Pet Health Passport (M14) ─────────────────────────────
 
-const DEFAULT_PASSPORT: PassportSection[] = ['profile', 'contacts', 'vet', 'allergies', 'medications', 'vaccinations', 'health'];
+const DEFAULT_PASSPORT: PassportSection[] = [
+  'profile',
+  'contacts',
+  'vet',
+  'allergies',
+  'medications',
+  'vaccinations',
+  'health',
+];
 
 export async function getPassport(ctx: AuthContext, petId: string): Promise<PassportDto> {
   const pet = await getPet(ctx, petId);
   if (!pet.permissions.viewHealth)
-    throw new AppError('FORBIDDEN', 'The Health Passport needs permission to see health details for this pet.');
+    throw new AppError(
+      'FORBIDDEN',
+      'The Health Passport needs permission to see health details for this pet.',
+    );
   const h = await householdOf(ctx, pet);
   const [row] = await withUser(
     ctx,
-    (tx) => tx<{ sections: PassportSection[]; document_ids: string[]; notes: string | null; updated_at: Date }[]>`
+    (tx) => tx<
+      {
+        sections: PassportSection[];
+        document_ids: string[];
+        notes: string | null;
+        updated_at: Date;
+      }[]
+    >`
       select sections, document_ids, notes, updated_at from public.health_passports where pet_id = ${petId}`,
   );
   const plan = await withUser(ctx, (tx) => planFeature(tx, h.id, 'downloadableReports'));
@@ -503,12 +560,17 @@ export async function updatePassport(
   const cur = await getPassport(ctx, petId);
   if (!cur.canEdit) throw new AppError('FORBIDDEN', 'You can view the passport but not change it.');
   const pet = await getPet(ctx, petId);
-  const sections = patch.sections ? PASSPORT_SECTIONS.filter((s) => patch.sections!.includes(s)) : cur.sections;
+  const sections = patch.sections
+    ? PASSPORT_SECTIONS.filter((s) => patch.sections!.includes(s))
+    : cur.sections;
   let docIds = cur.documentIds;
   if (patch.documentIds !== undefined) {
     const docs = await visibleDocs(ctx, petId, patch.documentIds);
     if (docs.length !== patch.documentIds.length)
-      throw new AppError('VALIDATION_FAILED', 'One of those documents isn’t available for this pet.');
+      throw new AppError(
+        'VALIDATION_FAILED',
+        'One of those documents isn’t available for this pet.',
+      );
     docIds = patch.documentIds;
   }
   const notes = patch.notes !== undefined ? patch.notes : cur.notes;
@@ -542,7 +604,9 @@ export async function passportContent(ctx: AuthContext, petId: string): Promise<
       text: null,
       items: [
         `Owner: ${owner.name}${owner.phone ? ` · ${owner.phone}` : ''}`,
-        ...(card?.emergency_contacts ?? []).map((p) => `${p.name}${p.relation ? ` (${p.relation})` : ''} · ${p.phone}`),
+        ...(card?.emergency_contacts ?? []).map(
+          (p) => `${p.name}${p.relation ? ` (${p.relation})` : ''} · ${p.phone}`,
+        ),
         ...contacts.filter((c) => c.kind === 'emergency_person').map((c) => contactLine(c)!),
       ],
     },
@@ -555,11 +619,17 @@ export async function passportContent(ctx: AuthContext, petId: string): Promise<
     },
     allergies: {
       text: null,
-      items: [...(pet.allergies ?? []).map((a) => `Allergy: ${a}`), ...(pet.sensitivities ?? []).map((s) => `Sensitivity: ${s}`)],
+      items: [
+        ...(pet.allergies ?? []).map((a) => `Allergy: ${a}`),
+        ...(pet.sensitivities ?? []).map((s) => `Sensitivity: ${s}`),
+      ],
     },
     medications: {
       text: null,
-      items: meds.map((m) => `${m.name} — ${m.dosageText}, ${m.frequencyText}${m.instructions ? ` (${m.instructions})` : ''}`),
+      items: meds.map(
+        (m) =>
+          `${m.name} — ${m.dosageText}, ${m.frequencyText}${m.instructions ? ` (${m.instructions})` : ''}`,
+      ),
     },
     vaccinations: {
       text: null,
@@ -599,7 +669,9 @@ export async function passportContent(ctx: AuthContext, petId: string): Promise<
 /** PDF/printing and sharing the passport are Plus features (viewing it is free). */
 export async function requirePassportDownloads(ctx: AuthContext, petId: string) {
   const pet = await getPet(ctx, petId);
-  await withUser(ctx, (tx) => requireFeature(tx, pet.householdId, 'downloadableReports', PLUS_REPORTS));
+  await withUser(ctx, (tx) =>
+    requireFeature(tx, pet.householdId, 'downloadableReports', PLUS_REPORTS),
+  );
 }
 
 export async function sharePassport(
@@ -612,7 +684,10 @@ export async function sharePassport(
   const h = await householdOf(ctx, pet);
   await withUser(ctx, (tx) => requireFeature(tx, h.id, 'downloadableReports', PLUS_REPORTS));
   if (!(await canSharePet(ctx, h, petId)))
-    throw new AppError('FORBIDDEN', 'Only the owner, or someone allowed to share this pet, can make a link.');
+    throw new AppError(
+      'FORBIDDEN',
+      'Only the owner, or someone allowed to share this pet, can make a link.',
+    );
   void pp;
   const content = await passportContent(ctx, petId);
   return createLink(ctx, h.id, petId, 'health_passport', petId, content, input);
@@ -655,12 +730,21 @@ export async function getCard(ctx: AuthContext, petId: string): Promise<CardDto>
   };
   // Health fields the owner chose to show, read with service rights (the pet visibility check passed above).
   const [health] = await withService(
-    (tx) => tx<{ allergies: string[]; sensitivities: string[]; medical_conditions: string[]; updated_at: Date }[]>`
+    (tx) => tx<
+      {
+        allergies: string[];
+        sensitivities: string[];
+        medical_conditions: string[];
+        updated_at: Date;
+      }[]
+    >`
       select allergies, sensitivities, medical_conditions, updated_at from public.pets where id = ${petId}`,
   );
   const meds = card.includeMedications
     ? await withService(
-        (tx) => tx<{ name: string; dosage_text: string; frequency_text: string; updated_at: Date }[]>`
+        (tx) => tx<
+          { name: string; dosage_text: string; frequency_text: string; updated_at: Date }[]
+        >`
           select name, dosage_text, frequency_text, updated_at from public.medications
            where pet_id = ${petId} and status = 'active' order by name`,
       )
@@ -679,7 +763,12 @@ export async function getCard(ctx: AuthContext, petId: string): Promise<CardDto>
       ...(health?.sensitivities ?? []).map((s) => `Sensitivity: ${s}`),
       ...(health?.medical_conditions ?? []).map((c) => `Condition: ${c}`),
     ];
-    sections.push({ key: 'allergies', label: 'Allergies and conditions', text: list.length ? null : 'None recorded.', items: list });
+    sections.push({
+      key: 'allergies',
+      label: 'Allergies and conditions',
+      text: list.length ? null : 'None recorded.',
+      items: list,
+    });
   }
   if (card.includeMedications)
     sections.push({
@@ -704,8 +793,12 @@ export async function getCard(ctx: AuthContext, petId: string): Promise<CardDto>
     label: 'Who to call',
     text: null,
     items: [
-      card.showOwnerPhone && owner.phone ? `${owner.name} (owner) · ${owner.phone}` : `${owner.name} (owner)`,
-      ...card.emergencyContacts.map((p) => `${p.name}${p.relation ? ` (${p.relation})` : ''} · ${p.phone}`),
+      card.showOwnerPhone && owner.phone
+        ? `${owner.name} (owner) · ${owner.phone}`
+        : `${owner.name} (owner)`,
+      ...card.emergencyContacts.map(
+        (p) => `${p.name}${p.relation ? ` (${p.relation})` : ''} · ${p.phone}`,
+      ),
     ],
   });
   const stamps = [row?.updated_at, health?.updated_at, ...meds.map((m) => m.updated_at)]
@@ -722,7 +815,7 @@ export async function getCard(ctx: AuthContext, petId: string): Promise<CardDto>
       title: `Emergency card: ${pet.name}`,
       subtitle: `${SPECIES_LABEL[pet.species]}${pet.breed ? ` · ${pet.breed}` : ''}`,
       generatedAt: now().toISOString(),
-    timezone: h.timezone,
+      timezone: h.timezone,
       lastUpdated: stamps.length ? new Date(Math.max(...stamps)).toISOString() : null,
       photo: await petPhotoDataUrl(petId, 240),
       notice: REPORT_NOTICE.emergency_card,
@@ -793,20 +886,29 @@ export async function getLostPack(ctx: AuthContext, petId: string): Promise<Lost
   const contact = [
     s.showOwnerPhone && owner.phone ? `${owner.name} · ${owner.phone}` : null,
     s.showOwnerEmail && owner.email ? `${owner.name} · ${owner.email}` : null,
-    ...(s.showEmergencyContacts ? (card?.emergency_contacts ?? []).map((p) => `${p.name} · ${p.phone}`) : []),
+    ...(s.showEmergencyContacts
+      ? (card?.emergency_contacts ?? []).map((p) => `${p.name} · ${p.phone}`)
+      : []),
     s.extraContact,
   ].filter((x): x is string => Boolean(x));
   const describe = [
     `${SPECIES_LABEL[pet.species]}${pet.breed ? ` · ${pet.breed}` : ''}`,
-    [pet.sex !== 'unknown' ? SEX_LABEL[pet.sex] : null, formatAge(pet, todayIn(h.timezone))].filter(Boolean).join(', ') || null,
+    [pet.sex !== 'unknown' ? SEX_LABEL[pet.sex] : null, formatAge(pet, todayIn(h.timezone))]
+      .filter(Boolean)
+      .join(', ') || null,
     pet.color ? `Color: ${pet.color}` : null,
     pet.identifyingFeatures ? `Markings: ${pet.identifyingFeatures}` : null,
-    s.showMicrochip && pet.microchipNumber ? `Microchipped: ${pet.microchipNumber}` : pet.microchipNumber ? 'Microchipped' : null,
+    s.showMicrochip && pet.microchipNumber
+      ? `Microchipped: ${pet.microchipNumber}`
+      : pet.microchipNumber
+        ? 'Microchipped'
+        : null,
   ].filter((x): x is string => Boolean(x));
   const sections: ReportSection[] = [
     { key: 'description', label: 'What they look like', text: s.identifyingInfo, items: describe },
   ];
-  if (s.lastSeen) sections.push({ key: 'last_seen', label: 'Last seen', text: s.lastSeen, items: [] });
+  if (s.lastSeen)
+    sections.push({ key: 'last_seen', label: 'Last seen', text: s.lastSeen, items: [] });
   sections.push({
     key: 'contact',
     label: 'If you’ve seen them, please contact',
@@ -825,7 +927,7 @@ export async function getLostPack(ctx: AuthContext, petId: string): Promise<Lost
       title: `Lost ${pet.species}: ${pet.name}`,
       subtitle: s.lastSeen ? `Last seen: ${s.lastSeen}` : null,
       generatedAt: now().toISOString(),
-    timezone: h.timezone,
+      timezone: h.timezone,
       lastUpdated: null,
       photo: await petPhotoDataUrl(petId, 600),
       notice: REPORT_NOTICE.lost_pet_pack,
@@ -843,7 +945,7 @@ export async function updateLostPack(
   const cur = await getLostPack(ctx, petId);
   if (!cur.canEdit) throw new AppError('FORBIDDEN', 'You can view this pack but not change it.');
   const pet = await getPet(ctx, petId);
-  const v = <T,>(p: T | undefined, c: T) => (p !== undefined ? p : c);
+  const v = <T>(p: T | undefined, c: T) => (p !== undefined ? p : c);
   const next = {
     identifying_info: v(patch.identifyingInfo, cur.identifyingInfo),
     last_seen: v(patch.lastSeen, cur.lastSeen),
@@ -874,7 +976,10 @@ export async function shareLostPack(
   await requireRecentReauth(ctx);
   const pack = await getLostPack(ctx, petId);
   if (!pack.canShare)
-    throw new AppError('FORBIDDEN', 'Only the owner, or someone allowed to share this pet, can make a link.');
+    throw new AppError(
+      'FORBIDDEN',
+      'Only the owner, or someone allowed to share this pet, can make a link.',
+    );
   const pet = await getPet(ctx, petId);
   return createLink(ctx, pet.householdId, petId, 'lost_pet_pack', petId, pack.content, input);
 }
@@ -896,7 +1001,11 @@ export async function sharedDocumentFile(
   const bytes = await fileStore().get('pet-documents', d.storage_path);
   if (!bytes) throw new AppError('NOT_FOUND', 'That document is no longer available.');
   const ext = d.storage_path.split('.').pop();
-  const safe = d.title.replace(/[^\w .()-]+/g, '').trim().slice(0, 100) || 'document';
+  const safe =
+    d.title
+      .replace(/[^\w .()-]+/g, '')
+      .trim()
+      .slice(0, 100) || 'document';
   return { bytes, mime: d.mime_type, filename: `${safe}.${ext}` };
 }
 
@@ -905,3 +1014,49 @@ export const reportFilename = (c: ReportContent, ext: string) =>
     .replace(/[^\w .()-]+/g, '')
     .replace(/\s+/g, '-')
     .slice(0, 80) + `.${ext}`;
+
+// ───────────────────────────── all share links (Settings → Privacy) ─────────────────────────────
+
+export interface SharedLinkOverview extends ShareLinkSummary {
+  kind: string;
+  kindLabel: string;
+  subject: string;
+  manageHref: string | null;
+}
+
+/** Every link the person can manage: all of the household's for the owner, their own otherwise. */
+export async function listAllShareLinks(ctx: AuthContext): Promise<SharedLinkOverview[]> {
+  const rows = await withUser(
+    ctx,
+    (tx) => tx<(LinkRow & { subject: string | null; pet_id: string | null })[]>`
+      select l.id, l.household_id, l.kind::text, l.subject_id, l.passcode_hash, l.allow_downloads, l.expires_at, l.revoked_at,
+             l.access_count, l.last_accessed_at, l.created_at, l.document_ids,
+             case l.kind
+               when 'handover_report' then (select r.title from public.care_handover_reports r where r.id = l.subject_id)
+               when 'vet_visit_prep' then (select v.title || ' (' || p.name || ')' from public.vet_visit_preps v join public.pets p on p.id = v.pet_id where v.id = l.subject_id)
+               else (select p.name from public.pets p where p.id = l.subject_id)
+             end as subject,
+             case l.kind
+               when 'vet_visit_prep' then (select v.pet_id from public.vet_visit_preps v where v.id = l.subject_id)
+               when 'handover_report' then null
+               else l.subject_id
+             end as pet_id
+        from public.share_links l order by l.created_at desc limit 200`,
+  );
+  return rows.map((r) => ({
+    ...linkSummary(r),
+    kind: r.kind,
+    kindLabel: REPORT_KIND_LABEL[r.kind as ReportKind | 'handover_report'] ?? 'Shared report',
+    subject: r.subject ?? 'Deleted item',
+    manageHref:
+      r.kind === 'handover_report'
+        ? '/family/handover'
+        : r.kind === 'vet_visit_prep' && r.pet_id
+          ? `/pets/${r.pet_id}/vet-visit/${r.subject_id}`
+          : r.kind === 'health_passport' && r.pet_id
+            ? `/pets/${r.pet_id}/passport`
+            : r.kind === 'lost_pet_pack' && r.pet_id
+              ? `/pets/${r.pet_id}/lost-pet`
+              : null,
+  }));
+}

@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { TextField } from '../ui/field';
+import type { ReportContent, ReportDocumentRef } from '@pawpilot/shared';
+import { ReportContentView } from '../reports/report-view';
 import { HandoverContentView, type HandoverContentView as Content } from './handover-panel';
 
 type State =
@@ -11,7 +13,13 @@ type State =
   | { kind: 'passcode'; wrong: boolean }
   | { kind: 'gone' }
   | { kind: 'error' }
-  | { kind: 'ok'; content: Content; allowDownloads: boolean; expiresAt: string };
+  | {
+      kind: 'ok';
+      reportKind: string;
+      content: Content | ReportContent;
+      allowDownloads: boolean;
+      expiresAt: string;
+    };
 
 export function ShareView({ token }: { token: string }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
@@ -30,6 +38,7 @@ export function ShareView({ token }: { token: string }) {
       else if (json.state === 'ok')
         setState({
           kind: 'ok',
+          reportKind: json.kind ?? 'handover_report',
           content: json.content,
           allowDownloads: json.allowDownloads,
           expiresAt: json.expiresAt,
@@ -55,6 +64,7 @@ export function ShareView({ token }: { token: string }) {
         else if (json.state === 'ok')
           setState({
             kind: 'ok',
+            reportKind: json.kind ?? 'handover_report',
             content: json.content,
             allowDownloads: json.allowDownloads,
             expiresAt: json.expiresAt,
@@ -144,7 +154,26 @@ export function ShareView({ token }: { token: string }) {
         )}
       </div>
       <div className="rounded-xl bg-surface p-6 shadow-card sm:p-8">
-        <HandoverContentView content={state.content} />
+        {state.reportKind === 'handover_report' ? (
+          <HandoverContentView content={state.content as Content} />
+        ) : (
+          <ReportContentView
+            content={state.content as ReportContent}
+            documentAction={
+              state.allowDownloads
+                ? (d: ReportDocumentRef) => (
+                    <button
+                      type="button"
+                      onClick={() => void downloadDocument(token, passcode, d)}
+                      className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary-strong hover:underline"
+                    >
+                      <Download className="size-4" aria-hidden /> Download
+                    </button>
+                  )
+                : undefined
+            }
+          />
+        )}
       </div>
     </div>
   );
@@ -157,11 +186,27 @@ async function downloadPdf(token: string, passcode: string) {
     body: JSON.stringify(passcode ? { passcode } : {}),
   });
   if (!res.ok) return;
+  await saveBlob(res, 'report.pdf');
+}
+
+async function downloadDocument(token: string, passcode: string, d: ReportDocumentRef) {
+  const res = await fetch(`/api/v1/share/${token}/documents/${d.id}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(passcode ? { passcode } : {}),
+  });
+  if (!res.ok) return;
+  await saveBlob(res, d.title);
+}
+
+async function saveBlob(res: Response, fallback: string) {
+  const name =
+    /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? fallback;
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'handover.pdf';
+  a.download = name;
   a.click();
   URL.revokeObjectURL(url);
 }

@@ -3,7 +3,7 @@ import { ShareView } from '@/components/family/share-view';
 import { Logo } from '@/components/logo';
 
 export const metadata: Metadata = {
-  title: 'Shared handover report',
+  title: 'Shared from PawPilot',
   robots: { index: false, follow: false, noarchive: true },
 };
 export const dynamic = 'force-dynamic';

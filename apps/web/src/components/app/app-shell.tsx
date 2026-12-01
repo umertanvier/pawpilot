@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   PawPrint,
+  Search,
   Settings,
   Sparkles,
   Users,
@@ -22,9 +23,10 @@ import { apiFetch } from '@/lib/api-client';
 import { Logo } from '../logo';
 import { NotificationBell } from '../notifications/notification-center';
 
-/** Navigation shows only modules that are actually built. Reports arrive in a later phase. */
+/** Navigation shows only modules that are actually built. Pet reports live on each pet's page. */
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', Icon: Home },
+  { href: '/search', label: 'Search', Icon: Search },
   { href: '/pets', label: 'My Pets', Icon: PawPrint },
   { href: '/health', label: 'Health', Icon: HeartPulse },
   { href: '/calendar', label: 'Calendar', Icon: CalendarDays },
@@ -127,6 +129,15 @@ export function AppShell({
       <div className="sticky top-0 z-30 flex items-center justify-between print:hidden border-b border-line bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">
         <Logo href={sitter ? '/sitter' : '/dashboard'} />
         <div className="flex items-center gap-1">
+          {!sitter && (
+            <Link
+              href="/search"
+              className="grid size-11 place-items-center rounded-lg text-ink hover:bg-surface"
+            >
+              <Search className="size-5" aria-hidden />
+              <span className="sr-only">Search</span>
+            </Link>
+          )}
           <NotificationBell onNavigate={() => setOpen(false)} />
           <button
             type="button"

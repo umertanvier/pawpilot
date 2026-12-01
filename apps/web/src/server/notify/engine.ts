@@ -315,7 +315,10 @@ export function composeMessage(
     case 'assistance_followup':
       return { title: r.title, body: [`Planned for ${when}.`, body].filter(Boolean).join(' ') };
     case 'checklist_item':
-      return { title: `Checklist: ${r.title}`, body: [`Planned for ${when}.`, body].filter(Boolean).join(' ') };
+      return {
+        title: `Checklist: ${r.title}`,
+        body: [`Planned for ${when}.`, body].filter(Boolean).join(' '),
+      };
     case 'care_task':
       return upcoming
         ? { title: `Coming up: ${r.title}`, body: [`Due ${when}.`, body].filter(Boolean).join(' ') }

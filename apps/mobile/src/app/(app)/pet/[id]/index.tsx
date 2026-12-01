@@ -204,6 +204,27 @@ export default function PetScreen() {
           onPress={() => router.push({ pathname: '/pet/[id]/health', params: { id: p.id } })}
         />
       ) : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {(
+          [
+            ['Emergency card', '/pet/[id]/emergency-card', true],
+            ['Vet Visit Prep', '/pet/[id]/vet-visit', p.permissions.viewHealth],
+            ['Health Passport', '/pet/[id]/passport', p.permissions.viewHealth],
+            ['Checklists', '/pet/[id]/checklists', true],
+            ['If lost', '/pet/[id]/lost-pet', true],
+          ] as const
+        )
+          .filter(([, , show]) => show)
+          .map(([label, pathname]) => (
+            <View key={pathname} style={{ flexGrow: 1, flexBasis: '45%' }}>
+              <Button
+                title={label}
+                variant="secondary"
+                onPress={() => router.push({ pathname, params: { id: p.id } })}
+              />
+            </View>
+          ))}
+      </View>
       {p.archivedAt ? (
         <Alert
           tone="info"

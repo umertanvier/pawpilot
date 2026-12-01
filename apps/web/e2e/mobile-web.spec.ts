@@ -1,7 +1,7 @@
 /**
  * Smoke test for the PHONE APP's screens, run in a phone-size browser from the app's web build
  * (`expo export --platform web`). It signs in through the app's own sign-in screen, then opens
- * every Phase 6 screen and fails on any crash, uncaught error or error banner. It does not
+ * every Phase 6 and Phase 7 screen and fails on any crash, uncaught error or error banner. It does not
  * replace a test on a real iPhone/Android (native pickers, share sheet, notifications).
  *
  * Run: build the app for web into a folder, then
@@ -259,4 +259,101 @@ test('phone app: every Pet Wallet and Vet Bill Rescue screen opens without error
     )
     .toBe(1);
   expect(errors).toEqual([]);
+});
+
+test('phone app: every Phase 7 screen opens without errors; the emergency card opens offline', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(240_000);
+  const { email } = await signUpAndSetUp(page, { name: 'Robin Park', household: 'Park home' });
+  await sql(
+    (
+      s,
+    ) => s`update public.subscriptions x set plan_code = 'plus', current_period_end = now() + interval '30 days'
+               from public.households h join auth.users u on u.id = h.owner_id where x.household_id = h.id and u.email = ${email}`,
+  );
+  await page.goto('/pets/new');
+  await page.getByLabel('Name').fill('Mochi');
+  await page.getByRole('button', { name: 'Add pet' }).click();
+  await expect(page.getByRole('heading', { name: 'Mochi', level: 1 })).toBeVisible();
+  const petId = page.url().split('/pets/')[1]!.split(/[?#]/)[0]!;
+  const h = { origin: NEXT };
+  expect(
+    (
+      await page.request.patch(`/api/v1/pets/${petId}`, {
+        headers: h,
+        data: { allergies: ['Chicken'] },
+      })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await page.request.patch(`/api/v1/pets/${petId}/emergency-card`, {
+        headers: h,
+        data: { emergencyContacts: [{ name: 'Sam Lee', phone: '555-0101', relation: 'Neighbor' }] },
+      })
+    ).status(),
+  ).toBe(200);
+  const prep = await (
+    await page.request.post('/api/v1/vet-visit-preps', {
+      headers: h,
+      data: { petId, title: 'Ear recheck' },
+    })
+  ).json();
+
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/favicon|DevTools|was preloaded|font/i.test(m.text()))
+      errors.push(m.text());
+  });
+  await page.goto(APP);
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText(/Good (morning|afternoon|evening)|Mochi/).first()).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByText('In an emergency')).toBeVisible();
+
+  const p = info.project.name;
+  await visit(
+    page,
+    `/pet/${petId}/emergency-card`,
+    'Sam Lee (Neighbor) · 555-0101',
+    errors,
+    'emergency-card',
+    p,
+  );
+  await visit(page, `/pet/${petId}/passport`, 'Choose what to include', errors, 'passport', p);
+  await visit(page, `/pet/${petId}/vet-visit`, 'Start a new summary', errors, 'vet-visit', p);
+  await visit(page, `/prep/${prep.id}`, 'Questions for the vet', errors, 'prep', p);
+  await visit(page, `/pet/${petId}/lost-pet`, 'Act quickly', errors, 'lost-pet', p);
+  await visit(page, `/pet/${petId}/checklists`, 'Start a checklist', errors, 'checklists', p);
+  await page.getByRole('button', { name: 'Start checklist' }).click();
+  await expect(page.getByText('Adult dog checklist')).toBeVisible();
+  await page.getByRole('checkbox', { name: /Set up the Emergency Pet Card/ }).click();
+  await expect(page.getByText('1 of 10 done')).toBeVisible();
+  await visit(page, '/search', 'Search for', errors, 'search', p);
+  await page.getByLabel('Search for').fill('mochi');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page.getByText(/^Pets · Mochi/).first()).toBeVisible();
+  await visit(page, '/privacy', 'Download my data', errors, 'privacy', p);
+  await visit(page, '/help', 'Help articles', errors, 'help', p);
+  await visit(page, '/help-article?slug=lost-pet', 'No tracking', errors, 'help-article', p);
+  expect(errors).toEqual([]);
+
+  // The card was saved on the "phone" when it opened; with no connection it still opens.
+  await go(page, '/search');
+  await context.setOffline(true);
+  await go(page, `/pet/${petId}/emergency-card`);
+  await expect(page.getByText('You’re offline')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Sam Lee (Neighbor) · 555-0101')).toBeVisible();
+  await expect(page.getByText('Allergy: Chicken')).toBeVisible();
+  await page.screenshot({
+    path: `test-results/screens/${p}-app-emergency-card-offline.png`,
+    fullPage: true,
+  });
+  await context.setOffline(false);
 });

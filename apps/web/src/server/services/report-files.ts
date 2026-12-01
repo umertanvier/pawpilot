@@ -14,7 +14,9 @@ const when = (iso: string, tz = 'America/New_York') =>
   new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz });
 
 const photoBytes = (c: ReportContent) =>
-  c.photo?.startsWith('data:image/jpeg;base64,') ? Buffer.from(c.photo.split(',')[1]!, 'base64') : null;
+  c.photo?.startsWith('data:image/jpeg;base64,')
+    ? Buffer.from(c.photo.split(',')[1]!, 'base64')
+    : null;
 
 export async function reportPdf(c: ReportContent): Promise<Uint8Array> {
   const t = await TextPdf.create(c.title);
@@ -46,8 +48,17 @@ export async function reportPdf(c: ReportContent): Promise<Uint8Array> {
     }
     t.text(c.title, { size: 20, bold: true, indent, gap: 2 });
     if (c.subtitle) t.text(c.subtitle, { size: 12, muted: true, indent });
-    t.text(`${REPORT_KIND_LABEL[c.kind]} · prepared ${when(c.generatedAt, c.timezone)}`, { size: 9, muted: true, indent });
-    if (c.lastUpdated) t.text(`Information last updated ${when(c.lastUpdated, c.timezone)}`, { size: 9, muted: true, indent });
+    t.text(`${REPORT_KIND_LABEL[c.kind]} · prepared ${when(c.generatedAt, c.timezone)}`, {
+      size: 9,
+      muted: true,
+      indent,
+    });
+    if (c.lastUpdated)
+      t.text(`Information last updated ${when(c.lastUpdated, c.timezone)}`, {
+        size: 9,
+        muted: true,
+        indent,
+      });
     if (jpg) t.y = Math.min(t.y, top - 104);
     t.rule();
     for (const s of c.sections) {
@@ -68,18 +79,26 @@ export async function reportPdf(c: ReportContent): Promise<Uint8Array> {
 
 // ── Emergency Pet Card image ───────────────────────────────────────────────────────────────────
 
-function fontFile(bold: boolean) {
-  const name = bold ? 'DejaVuSans-Bold.ttf' : 'DejaVuSans.ttf';
-  for (const base of [path.join(process.cwd(), 'src/server/data/fonts'), path.join(process.cwd(), 'apps/web/src/server/data/fonts')]) {
-    const f = path.join(base, name);
-    if (existsSync(f)) return f;
-  }
-  return undefined;
-}
+const FONT_FILES = {
+  regular: [
+    path.join(process.cwd(), 'src/server/data/fonts/DejaVuSans.ttf'),
+    path.join(process.cwd(), 'apps/web/src/server/data/fonts/DejaVuSans.ttf'),
+  ],
+  bold: [
+    path.join(process.cwd(), 'src/server/data/fonts/DejaVuSans-Bold.ttf'),
+    path.join(process.cwd(), 'apps/web/src/server/data/fonts/DejaVuSans-Bold.ttf'),
+  ],
+};
+/** The bundled DejaVu Sans (free licence, see fonts/LICENSE-DejaVu.txt), so text renders the same on any server. */
+const fontFile = (bold: boolean) =>
+  FONT_FILES[bold ? 'bold' : 'regular'].find((f) => existsSync(f));
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-async function textBlock(text: string, opts: { size: number; bold?: boolean; color: string; width: number }) {
+async function textBlock(
+  text: string,
+  opts: { size: number; bold?: boolean; color: string; width: number },
+) {
   const img = sharp({
     text: {
       text: `<span foreground="${opts.color}">${esc(text)}</span>`,
@@ -107,10 +126,17 @@ export async function cardPng(c: ReportContent): Promise<Uint8Array> {
   const layers: OverlayOptions[] = [];
   let y = 0;
   // Header band.
-  const head = await textBlock('Emergency pet card', { size: 40, bold: true, color: '#FFFFFF', width: W - 2 * PAD });
+  const head = await textBlock('Emergency pet card', {
+    size: 40,
+    bold: true,
+    color: '#FFFFFF',
+    width: W - 2 * PAD,
+  });
   const headH = head.height + 56;
   layers.push({
-    input: Buffer.from(`<svg width="${W}" height="${headH}"><rect width="${W}" height="${headH}" fill="${RED}"/></svg>`),
+    input: Buffer.from(
+      `<svg width="${W}" height="${headH}"><rect width="${W}" height="${headH}" fill="${RED}"/></svg>`,
+    ),
     top: 0,
     left: 0,
   });
@@ -121,11 +147,22 @@ export async function cardPng(c: ReportContent): Promise<Uint8Array> {
   const photo = 220;
   const textLeft = jpg ? PAD + photo + 32 : PAD;
   if (jpg) {
-    const mask = Buffer.from(`<svg width="${photo}" height="${photo}"><rect width="${photo}" height="${photo}" rx="28" fill="#fff"/></svg>`);
-    const rounded = await sharp(jpg).resize(photo, photo).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
+    const mask = Buffer.from(
+      `<svg width="${photo}" height="${photo}"><rect width="${photo}" height="${photo}" rx="28" fill="#fff"/></svg>`,
+    );
+    const rounded = await sharp(jpg)
+      .resize(photo, photo)
+      .composite([{ input: mask, blend: 'dest-in' }])
+      .png()
+      .toBuffer();
     layers.push({ input: rounded, top: y, left: PAD });
   }
-  const name = await textBlock(c.title.replace(/^Emergency card: /, ''), { size: 54, bold: true, color: INK, width: W - textLeft - PAD });
+  const name = await textBlock(c.title.replace(/^Emergency card: /, ''), {
+    size: 54,
+    bold: true,
+    color: INK,
+    width: W - textLeft - PAD,
+  });
   layers.push({ input: name.buf, top: y + 10, left: textLeft });
   let ty = y + 10 + name.height + 10;
   if (c.subtitle) {
@@ -144,7 +181,12 @@ export async function cardPng(c: ReportContent): Promise<Uint8Array> {
       y += b.height + 30;
       continue;
     }
-    const label = await textBlock(s.label, { size: 30, bold: true, color: RED, width: W - 2 * PAD });
+    const label = await textBlock(s.label, {
+      size: 30,
+      bold: true,
+      color: RED,
+      width: W - 2 * PAD,
+    });
     layers.push({ input: label.buf, top: y, left: PAD });
     y += label.height + 10;
     const body = [s.text, ...s.items.map((i) => `• ${i}`)].filter(Boolean).join('\n');
@@ -156,7 +198,9 @@ export async function cardPng(c: ReportContent): Promise<Uint8Array> {
     y += 30;
   }
   const foot = await textBlock(
-    [c.lastUpdated ? `Last updated ${when(c.lastUpdated, c.timezone)}` : null, c.notice].filter(Boolean).join('\n'),
+    [c.lastUpdated ? `Last updated ${when(c.lastUpdated, c.timezone)}` : null, c.notice]
+      .filter(Boolean)
+      .join('\n'),
     { size: 20, color: MUTED, width: W - 2 * PAD },
   );
   layers.push({ input: foot.buf, top: y + 6, left: PAD });

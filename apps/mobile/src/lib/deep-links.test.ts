@@ -57,4 +57,26 @@ describe('notification links open the right app screen', () => {
     expect(appPathFor('/wallet')).toBe('/wallet');
     expect(appPathFor('/vet-bills/assistance')).toBe('/assistance');
   });
+  it('maps Phase 7 report, checklist and search links', () => {
+    const pet = '11111111-1111-4111-8111-111111111111';
+    const prep = '22222222-2222-4222-8222-222222222222';
+    expect(appPathFor(`/pets/${pet}/checklists`)).toEqual({
+      pathname: '/pet/[id]/checklists',
+      params: { id: pet },
+    });
+    expect(appPathFor(`/pets/${pet}/emergency-card`)).toEqual({
+      pathname: '/pet/[id]/emergency-card',
+      params: { id: pet },
+    });
+    expect(appPathFor(`/pets/${pet}/vet-visit/${prep}`)).toEqual({
+      pathname: '/prep/[id]',
+      params: { id: prep },
+    });
+    expect(appPathFor(`/pets/${pet}`)).toEqual({ pathname: '/pet/[id]', params: { id: pet } });
+    expect(appPathFor('/wallet/insurance?claim=c1')).toEqual({
+      pathname: '/claim/[id]',
+      params: { id: 'c1' },
+    });
+    expect(appPathFor('/search')).toBe('/search');
+  });
 });

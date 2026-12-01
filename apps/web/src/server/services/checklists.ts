@@ -38,7 +38,14 @@ type ItemRow = {
   note: string | null;
   reminder_date: string | null;
 };
-type ListRow = { id: string; pet_id: string; pet_name: string; life_stage: LifeStage; created_at: Date; can_edit: boolean };
+type ListRow = {
+  id: string;
+  pet_id: string;
+  pet_name: string;
+  life_stage: LifeStage;
+  created_at: Date;
+  can_edit: boolean;
+};
 
 async function loadChecklist(tx: Tx, l: ListRow): Promise<ChecklistDto> {
   const rows = await tx<ItemRow[]>`
@@ -67,7 +74,11 @@ async function loadChecklist(tx: Tx, l: ListRow): Promise<ChecklistDto> {
     lifeStage: l.life_stage,
     label: LIFE_STAGE_LABEL[l.life_stage],
     items,
-    progress: { done: shown.filter((i) => i.completedAt).length, total: shown.length, hidden: items.length - shown.length },
+    progress: {
+      done: shown.filter((i) => i.completedAt).length,
+      total: shown.length,
+      hidden: items.length - shown.length,
+    },
     canEdit: l.can_edit,
     createdAt: new Date(l.created_at).toISOString(),
   };
@@ -81,20 +92,35 @@ const LIST_SQL = (tx: Tx) => tx`
 export async function listChecklists(
   ctx: AuthContext,
   petId: string,
-): Promise<{ checklists: ChecklistDto[]; suggested: LifeStage | null; available: LifeStage[]; canEdit: boolean }> {
+): Promise<{
+  checklists: ChecklistDto[];
+  suggested: LifeStage | null;
+  available: LifeStage[];
+  canEdit: boolean;
+}> {
   const pet = await getPet(ctx, petId);
   const lists = await withUser(ctx, async (tx) => {
-    const rows = await tx<ListRow[]>`${LIST_SQL(tx)} where c.pet_id = ${petId} order by c.created_at desc`;
+    const rows = await tx<
+      ListRow[]
+    >`${LIST_SQL(tx)} where c.pet_id = ${petId} order by c.created_at desc`;
     return Promise.all(rows.map((r) => loadChecklist(tx, r)));
   });
   const birth = pet.dateOfBirth ?? pet.estimatedBirthMonth;
   const ageMonths = birth
-    ? Math.max(0, Math.floor((now().getTime() - Date.parse(`${birth}T00:00:00Z`)) / (30.44 * 86_400_000)))
+    ? Math.max(
+        0,
+        Math.floor((now().getTime() - Date.parse(`${birth}T00:00:00Z`)) / (30.44 * 86_400_000)),
+      )
     : null;
   const available = (Object.keys(LIFE_STAGE_SPECIES) as LifeStage[]).filter(
     (s) => LIFE_STAGE_SPECIES[s] === pet.species && !lists.some((l) => l.lifeStage === s),
   );
-  return { checklists: lists, suggested: suggestLifeStage(pet.species, ageMonths), available, canEdit: pet.permissions.editRecords };
+  return {
+    checklists: lists,
+    suggested: suggestLifeStage(pet.species, ageMonths),
+    available,
+    canEdit: pet.permissions.editRecords,
+  };
 }
 
 export async function getChecklist(ctx: AuthContext, id: string): Promise<ChecklistDto> {
@@ -105,15 +131,30 @@ export async function getChecklist(ctx: AuthContext, id: string): Promise<Checkl
   });
 }
 
-export async function createChecklist(ctx: AuthContext, petId: string, stage: LifeStage): Promise<ChecklistDto> {
+export async function createChecklist(
+  ctx: AuthContext,
+  petId: string,
+  stage: LifeStage,
+): Promise<ChecklistDto> {
   const pet = await getPet(ctx, petId);
   if (!pet.permissions.editRecords)
-    throw new AppError('FORBIDDEN', 'Starting a checklist needs permission to add records for this pet.');
+    throw new AppError(
+      'FORBIDDEN',
+      'Starting a checklist needs permission to add records for this pet.',
+    );
   if (LIFE_STAGE_SPECIES[stage] !== pet.species)
-    throw new AppError('VALIDATION_FAILED', `The ${LIFE_STAGE_LABEL[stage].toLowerCase()} checklist is for ${LIFE_STAGE_SPECIES[stage]}s.`);
+    throw new AppError(
+      'VALIDATION_FAILED',
+      `The ${LIFE_STAGE_LABEL[stage].toLowerCase()} checklist is for ${LIFE_STAGE_SPECIES[stage]}s.`,
+    );
   const id = await withUser(ctx, async (tx) => {
-    const [exists] = await tx`select 1 from public.life_stage_checklists where pet_id = ${petId} and life_stage = ${stage}`;
-    if (exists) throw new AppError('CONFLICT', `${pet.name} already has the ${LIFE_STAGE_LABEL[stage].toLowerCase()} checklist.`);
+    const [exists] =
+      await tx`select 1 from public.life_stage_checklists where pet_id = ${petId} and life_stage = ${stage}`;
+    if (exists)
+      throw new AppError(
+        'CONFLICT',
+        `${pet.name} already has the ${LIFE_STAGE_LABEL[stage].toLowerCase()} checklist.`,
+      );
     const [c] = await tx<{ id: string }[]>`
       insert into public.life_stage_checklists (household_id, pet_id, life_stage, template_version, created_by)
       values (${pet.householdId}, ${petId}, ${stage}, ${CHECKLIST_VERSION}, ${ctx.userId}) returning id`;
@@ -127,7 +168,9 @@ export async function createChecklist(ctx: AuthContext, petId: string, stage: Li
       sort_order: (i + 1) * 10,
     }));
     await tx`insert into public.checklist_items ${tx(items)}`;
-    await audit(tx, pet.householdId, 'checklist.created', 'checklist', c!.id, petId, { life_stage: stage });
+    await audit(tx, pet.householdId, 'checklist.created', 'checklist', c!.id, petId, {
+      life_stage: stage,
+    });
     return c!.id;
   });
   return getChecklist(ctx, id);
@@ -135,18 +178,37 @@ export async function createChecklist(ctx: AuthContext, petId: string, stage: Li
 
 export async function deleteChecklist(ctx: AuthContext, id: string): Promise<void> {
   const cl = await getChecklist(ctx, id);
-  if (!cl.canEdit) throw new AppError('FORBIDDEN', 'Removing a checklist needs permission to add records for this pet.');
+  if (!cl.canEdit)
+    throw new AppError(
+      'FORBIDDEN',
+      'Removing a checklist needs permission to add records for this pet.',
+    );
   await withUser(ctx, async (tx) => {
     await tx`delete from public.reminders where id in (select reminder_id from public.checklist_items where checklist_id = ${id} and reminder_id is not null)`;
-    const [r] = await tx<{ household_id: string }[]>`delete from public.life_stage_checklists where id = ${id} returning household_id`;
-    if (r) await audit(tx, r.household_id, 'checklist.deleted', 'checklist', id, cl.petId, { life_stage: cl.lifeStage });
+    const [r] = await tx<
+      { household_id: string }[]
+    >`delete from public.life_stage_checklists where id = ${id} returning household_id`;
+    if (r)
+      await audit(tx, r.household_id, 'checklist.deleted', 'checklist', id, cl.petId, {
+        life_stage: cl.lifeStage,
+      });
   });
 }
 
 async function itemContext(ctx: AuthContext, itemId: string) {
   const [x] = await withUser(
     ctx,
-    (tx) => tx<{ checklist_id: string; pet_id: string; household_id: string; title: string; reminder_id: string | null; can_edit: boolean; can_tick: boolean }[]>`
+    (tx) => tx<
+      {
+        checklist_id: string;
+        pet_id: string;
+        household_id: string;
+        title: string;
+        reminder_id: string | null;
+        can_edit: boolean;
+        can_tick: boolean;
+      }[]
+    >`
       select i.checklist_id, c.pet_id, c.household_id, i.title, i.reminder_id,
              public.pp_has_pet_perm(c.pet_id, 'edit_records') as can_edit,
              public.pp_has_pet_perm(c.pet_id, 'complete_tasks') as can_tick
@@ -162,8 +224,10 @@ export async function addCustomItem(
   input: z.output<typeof checklistCustomItemSchema>,
 ): Promise<ChecklistDto> {
   const cl = await getChecklist(ctx, checklistId);
-  if (!cl.canEdit) throw new AppError('FORBIDDEN', 'Adding items needs permission to add records for this pet.');
-  if (cl.items.length >= 60) throw new AppError('VALIDATION_FAILED', 'A checklist can have up to 60 items.');
+  if (!cl.canEdit)
+    throw new AppError('FORBIDDEN', 'Adding items needs permission to add records for this pet.');
+  if (cl.items.length >= 60)
+    throw new AppError('VALIDATION_FAILED', 'A checklist can have up to 60 items.');
   await withUser(
     ctx,
     (tx) => tx`
@@ -204,7 +268,8 @@ export async function updateItem(
 
 export async function deleteItem(ctx: AuthContext, itemId: string): Promise<ChecklistDto> {
   const x = await itemContext(ctx, itemId);
-  if (!x.can_edit) throw new AppError('FORBIDDEN', 'Removing items needs permission to add records for this pet.');
+  if (!x.can_edit)
+    throw new AppError('FORBIDDEN', 'Removing items needs permission to add records for this pet.');
   await withUser(ctx, async (tx) => {
     if (x.reminder_id) await tx`delete from public.reminders where id = ${x.reminder_id}`;
     await tx`delete from public.checklist_items where id = ${itemId}`;
@@ -219,13 +284,19 @@ export async function setItemReminder(
   input: z.output<typeof checklistReminderSchema>,
 ): Promise<ChecklistDto> {
   const x = await itemContext(ctx, itemId);
-  if (!x.can_edit) throw new AppError('FORBIDDEN', 'Setting reminders needs permission to add records for this pet.');
+  if (!x.can_edit)
+    throw new AppError(
+      'FORBIDDEN',
+      'Setting reminders needs permission to add records for this pet.',
+    );
   await withUser(ctx, async (tx) => {
     if (input.remove) {
       if (x.reminder_id) await tx`delete from public.reminders where id = ${x.reminder_id}`;
       return;
     }
-    const [h] = await tx<{ timezone: string }[]>`select timezone from public.households where id = ${x.household_id}`;
+    const [h] = await tx<
+      { timezone: string }[]
+    >`select timezone from public.households where id = ${x.household_id}`;
     const id = await saveReminder(tx, x.reminder_id, {
       householdId: x.household_id,
       petId: x.pet_id,
@@ -241,7 +312,8 @@ export async function setItemReminder(
       timezone: h!.timezone,
       leadMinutes: [0],
     });
-    if (id !== x.reminder_id) await tx`update public.checklist_items set reminder_id = ${id} where id = ${itemId}`;
+    if (id !== x.reminder_id)
+      await tx`update public.checklist_items set reminder_id = ${id} where id = ${itemId}`;
   });
   return getChecklist(ctx, x.checklist_id);
 }

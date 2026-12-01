@@ -6,7 +6,9 @@ import { createPrep, listPreps } from '@/server/services/reports';
 /** Vet Visit Prep summaries (M13). `?petId=` narrows to one pet. */
 export const GET = apiRoute({ auth: 'required' }, async ({ auth, req }) => {
   const petId = new URL(req.url).searchParams.get('petId') ?? undefined;
-  return { data: await listPreps(auth!, petId && /^[0-9a-f-]{36}$/i.test(petId) ? petId : undefined) };
+  return {
+    data: await listPreps(auth!, petId && /^[0-9a-f-]{36}$/i.test(petId) ? petId : undefined),
+  };
 });
 
 export const POST = apiRoute(

@@ -16,13 +16,29 @@ const today = '2026-11-30';
 describe('understanding everyday search wording', () => {
   it('"Find the invoice from my last veterinary visit."', () => {
     const q = interpretQuery('Find the invoice from my last veterinary visit.', { pets, today })!;
-    expect(q).toMatchObject({ documentType: 'vet_invoice', types: ['document'], latestOnly: true, petIds: [] });
+    expect(q).toMatchObject({
+      documentType: 'vet_invoice',
+      types: ['document'],
+      latestOnly: true,
+      petIds: [],
+    });
     expect(q.keywords).toBe('');
   });
   it('"Show all documents uploaded for my cat in September."', () => {
-    const q = interpretQuery('Show all documents uploaded for my cat in September.', { pets, today })!;
-    expect(q).toMatchObject({ types: ['document'], petIds: ['p2'], from: '2026-09-01', to: '2026-09-30', latestOnly: false });
-    expect(q.explanation).toEqual(expect.arrayContaining(['For your cat', 'Only documents', 'In September 2026']));
+    const q = interpretQuery('Show all documents uploaded for my cat in September.', {
+      pets,
+      today,
+    })!;
+    expect(q).toMatchObject({
+      types: ['document'],
+      petIds: ['p2'],
+      from: '2026-09-01',
+      to: '2026-09-30',
+      latestOnly: false,
+    });
+    expect(q.explanation).toEqual(
+      expect.arrayContaining(['For your cat', 'Only documents', 'In September 2026']),
+    );
   });
   it('uses last year for a month that hasn’t come yet this year', () => {
     const q = interpretQuery('vaccines in december', { pets, today: '2026-03-01' })!;

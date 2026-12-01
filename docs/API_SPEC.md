@@ -72,8 +72,7 @@ Endpoints marked **[audit:action]** write an `audit_logs` entry in the same tran
 | `GET /me/sessions` · `DELETE /me/sessions/:id` | Active sessions where practical | |
 | `GET /me/privacy` · `PATCH /me/privacy` | AI consent, marketing opt-in, analytics opt-in | |
 | `GET /me/onboarding` · `PATCH /me/onboarding` | Step status, skip/dismiss | |
-| `POST /me/export` [reauth] | Start full data export (202, job id) | [audit:account.export_requested] |
-| `GET /me/export/:jobId` | Status + signed download URL | |
+| `POST /me/export` (`{includeDocuments=true}`) [reauth; rate limit: dataExport 5/h] | **As built (Phase 7):** returns the ZIP directly — `README.txt`, `manifest.json`, `data/<table>.json|csv` for every table the caller can read (row-level security), `documents/<pet>/…`, `photos/…`; secrets and search indexes left out (D-086) | [audit:account.data_exported] |
 | `POST /me/deletion` [reauth] | Request account deletion with household decisions | 202 [audit] |
 | `DELETE /me/deletion` | Cancel during grace period | |
 
@@ -246,28 +245,41 @@ Estimates, comparisons, questions and out-of-pocket need Plus or Family; the Ass
 | `GET /assistance/applications` · `POST {programId | customProgram, petId?}` (201) · `GET/PATCH/DELETE /assistance/applications/:id` | Saved programs (a snapshot of the listing), checklist, status, dates, amounts, contact, notes, follow-up reminder (calendar link `/vet-bills/applications/<id>`) |
 | `PUT /assistance/applications/:id/documents` · `GET /assistance/applications/:id/pack` | Attach documents · application pack PDF (never sent anywhere by PawPilot) |
 
-## 16. Reports & sharing (M13, M14, M15, M18, M23)
+## 16. Reports & sharing (M13, M14, M15, M18, M23) — **as built in Phase 7**
+Every report is assembled on request from live data the caller may see, as one `ReportContent` shape (`kind, title, subtitle, generatedAt, timezone, lastUpdated, photo (small JPEG data URL), notice, sections[{key,label,text,items[]}], documents[]`). The editor preview, the PDF, the card image and share links all use it. Nothing is stored as a generated file.
+
 | Method & path | Purpose |
 |---|---|
-| `POST /vet-visit-preps` (`{petId, appointmentId?}`) · `GET/PATCH /vet-visit-preps/:id` | Builds draft sections from data; owner edits/removes |
-| `POST /vet-visit-preps/:id/render` | PDF |
-| `GET /pets/:id/health-passport` · `PUT` | Section/document selection |
-| `POST /pets/:id/health-passport/render` | PDF |
-| `GET /pets/:id/emergency-card` · `PUT` | Card content & options; includes `lastUpdatedAt` |
-| `POST /pets/:id/emergency-card/render?format=pdf|png` | Download |
-| `GET /emergency-cards/offline-bundle` | Mobile: all accessible cards + sitter instructions (encrypted client-side) |
-| `GET /pets/:id/lost-pet-pack` · `PUT` · `POST /render` | Flyer PDF |
-| `POST /share-links` [reauth for lost_pet_pack] | `{kind, subjectId, expiresAt, passcode?, allowDownloads, documentIds[]}` → `{url (shown once), id}` [audit:share.created] |
-| `GET /share-links?kind=&active=` · `POST /share-links/:id/revoke` · `POST /share-links/:id/refresh-snapshot` | Management [audit:share.revoked] |
-| `GET /s/:token` [token] (web page) · `POST /s/:token/unlock` (passcode) · `GET /s/:token/files/:docId` | Public viewer — snapshot only, signed URLs ≤ 300 s, logs access |
-| `GET /reports/:id` | Status + signed download URL for any generated report |
+| `GET /vet-visit-preps?petId=` · `POST /vet-visit-preps` (`{petId, appointmentId?, title?}`) [Plus/Family; view_health + edit_records] | List / start a summary (201) [audit:vet_visit_prep.created] |
+| `GET /vet-visit-preps/:id` | The summary + `content` + `candidates` (every line per section, incl. removed ones) + `shareLinks` |
+| `PATCH /vet-visit-preps/:id` (`title, appointmentId, sections{key:{included,text,removed[]}}, observations, questions[], documentIds[]`) · `DELETE` | Edit / delete (delete turns its links off) |
+| `GET /vet-visit-preps/:id/file` | PDF |
+| `POST /vet-visit-preps/:id/share` (`{expiresInDays 1–90, passcode?, allowDownloads}`) | Link to a frozen copy (201, URL shown once) |
+| `GET /pets/:id/passport` [view_health] · `PATCH` (`sections[], documentIds[], notes`) [edit_records] | Passport settings + `content` + `shareLinks`, `canShare` |
+| `GET /pets/:id/passport/file` · `POST /pets/:id/passport/share` [Plus/Family; owner or manage_sharing] | PDF · link with chosen documents |
+| `GET /pets/:id/emergency-card` [view] · `PATCH` (`emergencyContacts ≤4, showOwnerPhone, includeAllergies, includeMedications, importantNotes`) [edit_records] | Card for everyone caring for the pet (D-083) |
+| `GET /pets/:id/emergency-card/file?format=pdf|png` | PDF to print or phone-sized PNG (1080 px wide) |
+| `GET /pets/:id/lost-pet` · `PATCH` (`identifyingInfo, lastSeen, showMicrochip, showOwnerPhone, showOwnerEmail, showEmergencyContacts, extraContact`) | Lost Pet pack |
+| `GET /pets/:id/lost-pet/file` · `POST /pets/:id/lost-pet/share` [reauth] | Flyer PDF · public link |
+| `GET /share-links` | Every link the caller can manage (owner: the household’s; others: their own) with kind and subject |
+| `DELETE /share-links/:id` | Turn a link off at once [audit:share_link.updated] |
+| `POST /share/:token` (`{passcode?}`) [public, rate-limited] · `?format=pdf` | Opens the frozen copy (`state: ok|passcode|gone`, `kind`), logs every open with a truncated IP |
+| `POST /share/:token/documents/:docId` (`{passcode?}`) [public] | One of the link’s documents, only when downloads are allowed |
 
-## 17. Checklists (M20)
-| `GET /pets/:id/checklists` · `POST /pets/:id/checklists` (`{lifeStage}`) · `PATCH /checklist-items/:id` (`completed, note, hidden`) · `POST /checklist-items/:id/reminder` · `GET /pets/:id/checklists/:cid/progress` |
+## 17. Checklists (M20) — **as built in Phase 7**
+| Method & path | Purpose |
+|---|---|
+| `GET /pets/:id/checklists` | Checklists, the suggested life stage and the ones still available for the pet’s species |
+| `POST /pets/:id/checklists` (`{lifeStage}`) [edit_records] | Start one from its template (201; 409 if it exists; 422 wrong species) |
+| `GET /checklists/:id` · `DELETE` | One checklist / remove it (and its reminders) |
+| `POST /checklists/:id/items` (`{title, description?}`) [edit_records] | Your own item |
+| `PATCH /checklist-items/:id` (`completed, note` [complete_tasks or edit_records], `hidden` [edit_records]) · `DELETE` | Tick, note, hide, delete — returns the whole checklist |
+| `PUT /checklist-items/:id/reminder` (`{date, time='09:00', remove?}`) [edit_records] | One-time reminder (`source_type checklist_item`, category `checklist`) |
 
-## 18. Search (M21)
-| `GET /search?q=&petId=&types=&from=&to=&categories=&limit=` | Keyword + semantic, permission-filtered; results `{type, id, title, snippet(highlighted), petId, date, deepLink}` |
-| `POST /search/natural` | `{query}` → AI translates to filters (quota:ai_messages, cheap model) → returns `{interpretedFilters, results}` so users see how it was understood |
+## 18. Search (M21) — **as built in Phase 7**
+| Method & path | Purpose |
+|---|---|
+| `GET /search?q=&petId=&types=&from=&to=&documentType=&natural=&limit=` [rate limit: search] | Runs every query with the caller’s own database permissions. Types: pet, document (title, file name, tags, kind, text inside), health_record, medication, vaccination, appointment, expense, claim, task, note. Results `{type, id, title, snippet, petId, petName, date, link}` newest first. `natural=true` [Plus/Family] returns `interpreted {keywords, petIds, types, documentType, from, to, latestOnly, explanation[]}` — understood without AI; adds meaning search inside documents only when AI reading is on and the household has indexed documents |
 
 ## 19. Subscriptions & usage (M26, §20 of master command)
 | Method & path | Purpose |

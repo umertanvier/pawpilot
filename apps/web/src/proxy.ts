@@ -23,6 +23,7 @@ const APP_PREFIXES = [
   '/wallet',
   '/vet-bills',
   '/admin',
+  '/search',
 ];
 
 export async function proxy(request: NextRequest) {

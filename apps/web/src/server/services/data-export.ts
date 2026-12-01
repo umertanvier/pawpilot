@@ -19,7 +19,8 @@ import { audit } from './audit';
 export const EXPORT_EXCLUDED_TABLES: Record<string, string> = {
   app_admins: 'PawPilot staff roles, not your data',
   plan_definitions: 'PawPilot’s plan catalogue, the same for everyone',
-  financial_assistance_programs: 'the public directory of assistance programs, the same for everyone',
+  financial_assistance_programs:
+    'the public directory of assistance programs, the same for everyone',
 };
 
 /** Columns never exported: secrets, internal file paths and search indexes. */
@@ -45,30 +46,47 @@ const MAX_FILE_BYTES = 300 * 1024 * 1024;
 function csvCell(v: unknown): string {
   if (v == null) return '';
   const s =
-    v instanceof Date
-      ? v.toISOString()
-      : typeof v === 'object'
-        ? JSON.stringify(v)
-        : String(v);
+    v instanceof Date ? v.toISOString() : typeof v === 'object' ? JSON.stringify(v) : String(v);
   const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; // never let a spreadsheet run a formula
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 function toCsv(columns: string[], rows: Record<string, unknown>[]): string {
-  return [columns.join(','), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(','))].join('\r\n') + '\r\n';
+  return (
+    [columns.join(','), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(','))].join(
+      '\r\n',
+    ) + '\r\n'
+  );
 }
-const safeName = (s: string) => s.replace(/[^\w .()-]+/g, '').trim().slice(0, 80) || 'file';
+const safeName = (s: string) =>
+  s
+    .replace(/[^\w .()-]+/g, '')
+    .trim()
+    .slice(0, 80) || 'file';
 
 export interface ExportResult {
   zip: Uint8Array;
   filename: string;
-  manifest: { tables: Record<string, number>; documents: number; skippedDocuments: number; photos: number };
+  manifest: {
+    tables: Record<string, number>;
+    documents: number;
+    skippedDocuments: number;
+    photos: number;
+  };
 }
 
-export async function exportMyData(ctx: AuthContext, opts: { includeDocuments: boolean }): Promise<ExportResult> {
+export async function exportMyData(
+  ctx: AuthContext,
+  opts: { includeDocuments: boolean },
+): Promise<ExportResult> {
   await requireRecentReauth(ctx);
   const stamp = now().toISOString().slice(0, 10);
   const files: Record<string, Uint8Array> = {};
-  const manifest: ExportResult['manifest'] = { tables: {}, documents: 0, skippedDocuments: 0, photos: 0 };
+  const manifest: ExportResult['manifest'] = {
+    tables: {},
+    documents: 0,
+    skippedDocuments: 0,
+    photos: 0,
+  };
   const skipped: string[] = [];
 
   const { docs, photos } = await withUser(ctx, async (tx) => {
@@ -89,13 +107,24 @@ export async function exportMyData(ctx: AuthContext, opts: { includeDocuments: b
           return `case when public.pp_has_pet_perm(id, 'view_insurance') then "${c}" end as "${c}"`;
         return `"${c}"`;
       });
-      const rows = (await tx.unsafe(`select ${select.join(', ')} from public."${t.table}"`)) as Record<string, unknown>[];
+      const rows = (await tx.unsafe(
+        `select ${select.join(', ')} from public."${t.table}"`,
+      )) as Record<string, unknown>[];
       manifest.tables[t.table] = rows.length;
       files[`data/${t.table}.json`] = strToU8(JSON.stringify(rows, null, 2));
       files[`data/${t.table}.csv`] = strToU8(toCsv(cols, rows));
     }
     const docs = opts.includeDocuments
-      ? await tx<{ id: string; title: string; storage_path: string; document_date: string | null; created_at: Date; pet_name: string }[]>`
+      ? await tx<
+          {
+            id: string;
+            title: string;
+            storage_path: string;
+            document_date: string | null;
+            created_at: Date;
+            pet_name: string;
+          }[]
+        >`
           select d.id, d.title, d.storage_path, d.document_date::text, d.created_at, p.name as pet_name
             from public.pet_documents d join public.pets p on p.id = d.pet_id order by p.name, d.created_at`
       : [];
@@ -122,7 +151,9 @@ export async function exportMyData(ctx: AuthContext, opts: { includeDocuments: b
     const name = `${safeName(d.title)} (${date}).${ext}`;
     if (!bytes || total + bytes.length > MAX_FILE_BYTES) {
       manifest.skippedDocuments++;
-      skipped.push(`${d.pet_name}: ${d.title}${bytes ? ' (the download was getting too large)' : ' (file missing)'}`);
+      skipped.push(
+        `${d.pet_name}: ${d.title}${bytes ? ' (the download was getting too large)' : ' (file missing)'}`,
+      );
       continue;
     }
     total += bytes.length;
@@ -156,7 +187,13 @@ export async function exportMyData(ctx: AuthContext, opts: { includeDocuments: b
     '- Internal search indexes and storage paths.',
     ...Object.entries(EXPORT_EXCLUDED_TABLES).map(([t, why]) => `- ${t}: ${why}.`),
     ...(opts.includeDocuments ? [] : ['- Documents: you chose to download records only.']),
-    ...(skipped.length ? ['', 'Documents not included (download them one by one from the Care Inbox):', ...skipped.map((s) => `- ${s}`)] : []),
+    ...(skipped.length
+      ? [
+          '',
+          'Documents not included (download them one by one from the Care Inbox):',
+          ...skipped.map((s) => `- ${s}`),
+        ]
+      : []),
     '',
     'Counts',
     ...Object.entries(manifest.tables).map(([t, n]) => `- ${t}: ${n}`),

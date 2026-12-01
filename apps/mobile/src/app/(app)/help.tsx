@@ -1,4 +1,6 @@
-import { SUPPORT_TYPES, supportRequestSchema } from '@pawpilot/shared';
+import { HELP_ARTICLES, SUPPORT_TYPES, supportRequestSchema } from '@pawpilot/shared';
+import { router } from 'expo-router';
+import { LinkCard } from '@/components/money-ui';
 import * as Application from 'expo-constants';
 import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
@@ -46,6 +48,20 @@ export default function Help() {
     <Screen edges="none">
       <Text tone="muted">
         For a pet emergency, contact your veterinarian or an emergency animal hospital right away.
+      </Text>
+      <Text variant="h3" accessibilityRole="header">
+        Help articles
+      </Text>
+      {HELP_ARTICLES.map((a) => (
+        <LinkCard
+          key={a.slug}
+          title={a.title}
+          sub={a.summary}
+          onPress={() => router.push({ pathname: '/help-article', params: { slug: a.slug } })}
+        />
+      ))}
+      <Text variant="h3" accessibilityRole="header">
+        Contact support
       </Text>
       <Card>
         {f.formError ? <Alert tone="danger" message={f.formError} /> : null}

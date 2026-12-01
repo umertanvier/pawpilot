@@ -41,6 +41,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <Link className="text-ink hover:text-primary-strong" href="/pricing">
               Pricing
             </Link>
+            <Link className="text-ink hover:text-primary-strong" href="/help">
+              Help center
+            </Link>
             <Link className="text-ink hover:text-primary-strong" href="/support">
               Contact support
             </Link>

@@ -11,7 +11,7 @@ import {
 import { router, useFocusEffect } from 'expo-router';
 import { Bell, PawPrint } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ItemRow, openItem } from '@/components/calendar-ui';
 import { OnboardingList } from '@/components/onboarding-list';
@@ -181,6 +181,37 @@ export default function Home() {
         </View>
       ) : null}
       {dash.data && dash.data.pets.length > 0 ? (
+        <Card style={{ gap: 8, borderWidth: 2, borderColor: c.danger }}>
+          <Text variant="h3" accessibilityRole="header" style={{ color: c.danger }}>
+            In an emergency
+          </Text>
+          {dash.data.pets.map((p) => (
+            <View key={p.id} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <View style={{ flexGrow: 1 }}>
+                <Button
+                  title={`${p.name}’s emergency card`}
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({ pathname: '/pet/[id]/emergency-card', params: { id: p.id } })
+                  }
+                />
+              </View>
+              {p.emergencyVet?.phone ? (
+                <View style={{ flexGrow: 1 }}>
+                  <Button
+                    title={`Call ${p.emergencyVet.name}`}
+                    variant="danger"
+                    onPress={() =>
+                      void Linking.openURL(`tel:${p.emergencyVet!.phone!.replace(/[^\d+]/g, '')}`)
+                    }
+                  />
+                </View>
+              ) : null}
+            </View>
+          ))}
+        </Card>
+      ) : null}
+      {dash.data && dash.data.pets.length > 0 ? (
         <Card style={{ gap: 4 }}>
           <View
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
@@ -227,6 +258,7 @@ export default function Home() {
           />
         </View>
       </View>
+      <Button title="Search" variant="ghost" onPress={() => router.push('/search')} />
       <View style={{ gap: 12 }}>
         <View
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}

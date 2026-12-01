@@ -12,6 +12,9 @@ import {
   Users,
   Wallet,
   HandCoins,
+  Phone,
+  Search,
+  Siren,
 } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -146,6 +149,9 @@ export default async function DashboardPage({
           <ButtonLink href="/assistant" size="sm" variant="secondary">
             <Sparkles className="size-4" aria-hidden /> Ask the assistant
           </ButtonLink>
+          <ButtonLink href="/search" size="sm" variant="secondary">
+            <Search className="size-4" aria-hidden /> Search
+          </ButtonLink>
           <ButtonLink href="/contacts" size="sm" variant="secondary">
             <Stethoscope className="size-4" aria-hidden /> Vets and contacts
           </ButtonLink>
@@ -159,6 +165,34 @@ export default async function DashboardPage({
         <Alert tone="success">You’ve joined {household.name}. Welcome aboard.</Alert>
       )}
       <PendingInvitations invitations={invitations} />
+
+      {dash.pets.length > 0 && (
+        <section
+          aria-labelledby="emergency-title"
+          className="flex flex-col gap-3 rounded-xl border-2 border-danger/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <h2 id="emergency-title" className="flex items-center gap-2 font-bold text-danger">
+            <Siren className="size-5" aria-hidden /> In an emergency
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {dash.pets.map((p) => (
+              <span key={p.id} className="flex flex-wrap gap-2">
+                <ButtonLink href={`/pets/${p.id}/emergency-card`} size="sm" variant="secondary">
+                  {p.name}’s emergency card
+                </ButtonLink>
+                {p.emergencyVet?.phone && (
+                  <a
+                    href={`tel:${p.emergencyVet.phone.replace(/[^\d+]/g, '')}`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-danger px-3.5 text-sm font-semibold text-white hover:opacity-90"
+                  >
+                    <Phone className="size-4" aria-hidden /> Call {p.emergencyVet.name}
+                  </a>
+                )}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       <OnboardingCard state={me.onboarding} />
       {dash.documentsToReview > 0 && (

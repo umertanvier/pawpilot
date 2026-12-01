@@ -113,6 +113,14 @@ export default function AppLayout() {
       <Stack.Screen name="applications" options={{ title: 'Applications for help' }} />
       <Stack.Screen name="application/[id]" options={{ title: '' }} />
       <Stack.Screen name="costs" options={{ title: 'What you’ll pay' }} />
+      <Stack.Screen name="pet/[id]/emergency-card" options={{ title: 'Emergency card' }} />
+      <Stack.Screen name="pet/[id]/passport" options={{ title: 'Health Passport' }} />
+      <Stack.Screen name="pet/[id]/vet-visit" options={{ title: 'Vet Visit Prep' }} />
+      <Stack.Screen name="pet/[id]/lost-pet" options={{ title: 'If lost' }} />
+      <Stack.Screen name="pet/[id]/checklists" options={{ title: 'Checklists' }} />
+      <Stack.Screen name="prep/[id]" options={{ title: '' }} />
+      <Stack.Screen name="search" options={{ title: 'Search' }} />
+      <Stack.Screen name="help-article" options={{ title: '' }} />
     </Stack>
   );
 }

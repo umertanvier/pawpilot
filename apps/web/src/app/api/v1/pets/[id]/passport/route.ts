@@ -5,7 +5,10 @@ import { getPassport, passportContent, updatePassport } from '@/server/services/
 /** The Pet Health Passport (M14): its settings plus the passport as it reads now. */
 export const GET = apiRoute({ auth: 'required' }, async ({ auth, params }) => {
   const id = parseId(params.id);
-  const [passport, content] = await Promise.all([getPassport(auth!, id), passportContent(auth!, id)]);
+  const [passport, content] = await Promise.all([
+    getPassport(auth!, id),
+    passportContent(auth!, id),
+  ]);
   return { ...passport, content };
 });
 
