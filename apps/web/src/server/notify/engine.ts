@@ -257,6 +257,8 @@ function deepLinkFor(
       return r.source_id ? `/wallet/insurance?policy=${r.source_id}` : '/wallet/insurance';
     case 'assistance_followup':
       return r.source_id ? `/vet-bills/applications/${r.source_id}` : '/vet-bills/applications';
+    case 'checklist_item':
+      return r.pet_id ? `/pets/${r.pet_id}/checklists` : '/pets';
     default:
       return `/calendar?date=${localParts(at, r.timezone).date}`;
   }
@@ -312,6 +314,8 @@ export function composeMessage(
       return { title: r.title, body: [`Renews ${when}.`, body].filter(Boolean).join(' ') };
     case 'assistance_followup':
       return { title: r.title, body: [`Planned for ${when}.`, body].filter(Boolean).join(' ') };
+    case 'checklist_item':
+      return { title: `Checklist: ${r.title}`, body: [`Planned for ${when}.`, body].filter(Boolean).join(' ') };
     case 'care_task':
       return upcoming
         ? { title: `Coming up: ${r.title}`, body: [`Due ${when}.`, body].filter(Boolean).join(' ') }

@@ -24,7 +24,11 @@ const nextConfig: NextConfig = {
   // …and ship pdf.js's standard font files with the server functions that read PDFs.
   // …and the US ZIP code table used by the Assistance Finder.
   outputFileTracingIncludes: {
-    '/api/**': ['./node_modules/pdfjs-dist/standard_fonts/**', './src/server/data/us-zips.tsv'],
+    '/api/**': [
+      './node_modules/pdfjs-dist/standard_fonts/**',
+      './src/server/data/us-zips.tsv',
+      './src/server/data/fonts/**',
+    ],
     '/vet-bills/**': ['./src/server/data/us-zips.tsv'],
   },
   poweredByHeader: false,

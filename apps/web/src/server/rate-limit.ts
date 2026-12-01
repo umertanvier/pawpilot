@@ -24,6 +24,8 @@ export const LIMITS = {
   assistant: { limit: 20, windowSec: 600 },
   invite: { limit: 20, windowSec: 3600 },
   share: { limit: 60, windowSec: 3600 },
+  search: { limit: 60, windowSec: 60 },
+  dataExport: { limit: 5, windowSec: 3600 },
   general: { limit: 300, windowSec: 60 },
 } as const;
 

@@ -50,6 +50,8 @@ export interface ReportContent {
   title: string;
   subtitle: string | null;
   generatedAt: string;
+  /** The household's time zone, for showing the dates above. */
+  timezone?: string;
   /** For the emergency card: when its information last changed. */
   lastUpdated: string | null;
   /** A small JPEG of the pet as a data URL, so a frozen copy never depends on private storage. */
@@ -511,10 +513,10 @@ const DOC_WORDS: [RegExp, string, string][] = [
   [/\b(invoices?|bills?|receipts?)\b/, 'vet_invoice', 'invoices'],
   [/\bestimates?\b/, 'vet_estimate', 'estimates'],
   [/\b(lab|blood ?work|blood tests?)\b/, 'lab_report', 'lab reports'],
-  [/\b(vaccine|vaccination|rabies) (certificates?|records?)\b/, 'vaccination_record', 'vaccination records'],
+  [/\b(vaccine|vaccination|rabies) (certificates?|records?)\b/, 'vaccination_certificate', 'vaccination certificates'],
   [/\bprescriptions?\b/, 'prescription', 'prescriptions'],
   [/\bdischarge\b/, 'discharge_summary', 'discharge summaries'],
-  [/\binsurance\b/, 'insurance', 'insurance documents'],
+  [/\binsurance\b/, 'insurance_policy_document', 'insurance documents'],
 ];
 const TYPE_WORDS: [RegExp, SearchType, string][] = [
   [/\b(documents?|papers?|files?|uploads?|uploaded)\b/, 'document', 'documents'],

@@ -1107,7 +1107,7 @@ describe('Handover report', () => {
     ).toBe('Spare key under the blue pot.');
     const accesses = await db()<
       { outcome: string; ip_prefix: string }[]
-    >`select outcome, ip_prefix from public.share_link_accesses order by id`;
+    >`select outcome, ip_prefix from public.share_link_accesses where share_link_id = ${share.json.id} order by id`;
     expect(accesses.map((a) => a.outcome)).toEqual(['bad_passcode', 'ok', 'ok']);
     expect(accesses[0]!.ip_prefix).toBe('203.0.113.0');
     // Expired (the clock moves on): gone, and the owner sees it as expired.

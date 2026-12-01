@@ -16,6 +16,7 @@ import {
   type HouseholdRole,
   type MatrixRowDto,
   type ResponsibilityMatrixDto,
+  type ReportContent,
   type ShareLinkDto,
 } from '@pawpilot/shared';
 import type { z } from 'zod';
@@ -489,7 +490,7 @@ type LinkRow = {
   subject_id: string;
   token_hash: string;
   passcode_hash: string | null;
-  snapshot: HandoverContent;
+  snapshot: HandoverContent | ReportContent;
   allow_downloads: boolean;
   expires_at: Date;
   revoked_at: Date | null;
@@ -498,8 +499,8 @@ type LinkRow = {
   created_at: Date;
   created_by: string | null;
 };
-const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
-function hashPasscode(p: string): string {
+export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
+export function hashPasscode(p: string): string {
   const salt = randomBytes(16).toString('hex');
   return `${salt}:${scryptSync(p.normalize('NFKC'), salt, 32).toString('hex')}`;
 }
@@ -586,7 +587,15 @@ export async function revokeShareLink(ctx: AuthContext, id: string): Promise<voi
 }
 
 export type ShareView =
-  | { state: 'ok'; content: HandoverContent; allowDownloads: boolean; expiresAt: string }
+  | {
+      state: 'ok';
+      kind: string;
+      content: HandoverContent | ReportContent;
+      allowDownloads: boolean;
+      expiresAt: string;
+      /** Server use only (document downloads); stripped before the response. */
+      linkId: string;
+    }
   | { state: 'passcode'; wrong: boolean }
   | { state: 'gone' };
 
@@ -630,7 +639,11 @@ export async function viewShareLink(
   await log(l.id, 'ok');
   return {
     state: 'ok',
-    content: l.snapshot,
+    kind: l.kind,
+    linkId: l.id,
+    content: l.allow_downloads
+      ? l.snapshot
+      : ({ ...l.snapshot, documents: [] } as typeof l.snapshot),
     allowDownloads: l.allow_downloads,
     expiresAt: new Date(l.expires_at).toISOString(),
   };

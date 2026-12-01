@@ -26,7 +26,8 @@ export type ReminderSource =
   | 'custom'
   | 'care_task'
   | 'insurance_renewal'
-  | 'assistance_followup';
+  | 'assistance_followup'
+  | 'checklist_item';
 
 export interface ReminderSpec {
   householdId: string;
