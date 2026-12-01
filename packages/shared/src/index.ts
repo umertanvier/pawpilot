@@ -13,3 +13,4 @@ export * from './health';
 export * from './household';
 export * from './money';
 export * from './vet-bills';
+export * from './reports';
