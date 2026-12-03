@@ -1365,7 +1365,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | PH-01…PH-11 | Each phase: implement → test → milestone report (9-point) → owner approval before next | Phase 1–5 milestone reports delivered — owner asked for Phase 6 next; Phase 6 report delivered |
 | PH-12 | Verify store & payment policies before launch | Not started |
 | PH-13 | Fix all critical & high-priority issues (Phase 10) | Not started |
-| PH-14 | Phase 11 launch prep items (prod DB, env vars, web deploy, domain, builds, icons, splash, screenshots, store descriptions, privacy policy, terms, support info, App Store prep, Google Play prep, monitoring, backups, incident response) | Not started |
+| PH-14 | Phase 11 launch prep items (prod DB, env vars, web deploy, domain, builds, icons, splash, screenshots, store descriptions, privacy policy, terms, support info, App Store prep, Google Play prep, monitoring, backups, incident response) | In progress — free test deployment ready: `docs/DEPLOY.md`, manual "Deploy database" and "Build Android test app" workflows, in-database scheduler (pg_cron/Vault), health check reports schema + jobs. Production (paid plans, domain, store builds, monitoring, backups) not started. |
 | PH-15 | Never claim an app is published until live after store review | — |
 
 ## RULE — Working rules (§30) — standing commitments

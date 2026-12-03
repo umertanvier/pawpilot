@@ -14,6 +14,7 @@ import * as plans from '@/app/api/v1/plans/route';
 import * as health from '@/app/api/v1/health/route';
 import { mapDbError, withUser } from '@/server/db';
 import { call, createUser, db, installFakeAuth, uniqueEmail } from './helpers';
+import { env } from '@/server/env';
 
 beforeAll(() => {
   db();
@@ -339,5 +340,18 @@ describe('public endpoints', () => {
     expect(r.status).toBe(200);
     expect(r.json.ok).toBe(true);
     expect(JSON.stringify(r.json)).not.toMatch(/key|secret|password/i);
+    expect(['configured', 'not_configured']).toContain(r.json.jobs);
+    // With a database connected (the test one has every migration), the schema reads as current.
+    const e = env as unknown as Record<string, unknown>;
+    const before = e.databaseUrl;
+    e.databaseUrl = 'postgres://test-database';
+    try {
+      db();
+      const c = await call(health.GET);
+      expect(c.json.database).toBe('ok');
+      expect(c.json.schema).toBe('ok');
+    } finally {
+      e.databaseUrl = before;
+    }
   });
 });

@@ -13,5 +13,5 @@ Read in this order:
 9. **API_SPEC.md** — every API endpoint and background job.
 10. **FEATURE_CHECKLIST.md** — every requirement with phase, traceability and status.
 
-Status: Phases 1–6 built — see milestones/PHASE_1_REPORT.md … PHASE_6_REPORT.md.
-11. **milestones/** — one 9-point progress report per phase (Phase 1 foundation · 2 pets · 3 documents & AI · 4 health & care · 5 household & caregivers · 6 money: Pet Wallet, forecast, Vet Bill Rescue).
+Status: Phases 1–8 built — see milestones/PHASE_1_REPORT.md … PHASE_8_REPORT.md. Setup guides: **BILLING_SETUP.md** (subscriptions) and **DEPLOY.md** (putting it online on free plans).
+11. **milestones/** — one 9-point progress report per phase (Phase 1 foundation · 2 pets · 3 documents & AI · 4 health & care · 5 household & caregivers · 6 money: Pet Wallet, forecast, Vet Bill Rescue · 7 reports, Vet Visit Prep, emergency card · 8 subscriptions).

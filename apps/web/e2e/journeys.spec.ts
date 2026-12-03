@@ -5,7 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { PASSWORD, lastEmail, newEmail, signIn, signOut, signUpAndSetUp } from './support';
+import { MOCK, PASSWORD, lastEmail, newEmail, signIn, signOut, signUpAndSetUp } from './support';
 
 async function noSeriousA11yIssues(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
@@ -50,6 +50,47 @@ test.describe('accounts', () => {
     await expect(page.getByText('Please verify your email address first')).toBeVisible();
     await page.goto('/auth/confirm?token_hash=not-a-real-token&type=email&next=/welcome');
     await expect(page.getByText('That link has expired or was already used')).toBeVisible();
+  });
+
+  test('Supabase standard email links (no custom templates) still verify and reset', async ({
+    page,
+  }) => {
+    const email = newEmail('stdlink');
+    await page.goto('/sign-up');
+    await page.getByLabel('Your name').fill('Rae Kim');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByLabel('I’m 18 or older.').check();
+    await page.getByRole('checkbox', { name: /I agree to the Terms/ }).check();
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    const origin = new URL(page.url()).origin;
+    const viaSupabase = (token: string, type: string, next: string) =>
+      `${MOCK}/auth/v1/verify?token=${token}&type=${type}&redirect_to=${encodeURIComponent(
+        `${origin}/auth/confirm?next=${next}`,
+      )}`;
+    const mail = await lastEmail(page, email, 'signup');
+    await page.goto(viaSupabase(mail.tokenHash, 'signup', '/welcome'));
+    await expect(page.getByRole('heading', { name: /Let’s set up your household/ })).toBeVisible();
+    expect(page.url()).not.toContain('access_token');
+    await page.getByRole('button', { name: 'Create household' }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    // A used link shows a clear message instead of a blank page.
+    await page.goto(viaSupabase(mail.tokenHash, 'signup', '/welcome'));
+    await expect(page.getByRole('heading', { name: 'That link didn’t work' })).toBeVisible();
+    await expect(page.getByText('That link has expired or was already used')).toBeVisible();
+    // Password reset through the standard template lands on the reset form, signed in.
+    await page.context().clearCookies();
+    await page.goto('/forgot-password');
+    await page.getByLabel('Email').fill(email);
+    await page.getByRole('button', { name: 'Email me a reset link' }).click();
+    await expect(page.getByText('Check your email')).toBeVisible();
+    const reset = await lastEmail(page, email, 'recovery');
+    await page.goto(viaSupabase(reset.tokenHash, 'recovery', '/reset-password'));
+    await page.getByLabel('New password', { exact: true }).fill('Std-Link-Password-9');
+    await page.getByLabel('Confirm new password').fill('Std-Link-Password-9');
+    await page.getByRole('button', { name: 'Save new password' }).click();
+    await expect(page.getByText('Your password was updated.')).toBeVisible();
   });
 
   test('forgot password → emailed link → new password works', async ({ page }) => {

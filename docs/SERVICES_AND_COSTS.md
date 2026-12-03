@@ -157,7 +157,7 @@ Do this only after you're happy with the budget. Nothing in PawPilot calls OpenA
 ### Step 5 — Background-work scheduler (at deployment, Phase 11; optional before)
 Work normally starts right after each upload. A once-a-minute "safety net" call makes sure nothing is ever stuck:
 - Make a long random secret and save it as `CRON_SECRET` (server environment only).
-- In Supabase: **Database → Extensions** → enable `pg_cron` and `pg_net`, then create a cron job (I'll give the exact clicks at deployment time, as Supabase's menus change): every minute, HTTP POST to `https://<your-site>/api/internal/jobs` with header `Authorization: Bearer <CRON_SECRET>`. (Vercel Cron also works, but per-minute schedules need a paid Vercel plan.)
+- The schedule itself is created by a migration (pg_cron + pg_net inside Supabase). You only store the site address and `CRON_SECRET` in Supabase Vault: **`docs/DEPLOY.md` Part 5** has the clicks. (Vercel Cron also works, but per-minute schedules need a paid Vercel plan.)
 - Free on Supabase's free tier.
 
 ### Step 6 — Phone notifications (needed to receive reminders on a real phone)

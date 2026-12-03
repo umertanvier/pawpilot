@@ -170,6 +170,35 @@ createServer(async (req, res) => {
       }
       return authError(res, 400, 'unsupported_grant_type', 'unsupported');
     }
+    // Supabase's standard email templates link here; it verifies and redirects back with the
+    // session after "#" (implicit flow), or with an error after "#".
+    if (p === '/auth/v1/verify' && req.method === 'GET') {
+      const to = url.searchParams.get('redirect_to') ?? '';
+      const hash = url.searchParams.get('token') ?? '';
+      const rec = tokenHashes.get(hash);
+      if (!rec) {
+        res.writeHead(303, {
+          location: `${to}#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired`,
+        });
+        return res.end();
+      }
+      tokenHashes.delete(hash);
+      let u = await findUser(rec.email);
+      if (rec.type === 'signup')
+        [u] =
+          await sql`update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = ${u.id} returning *`;
+      const s = session(u, 'otp');
+      const frag = new URLSearchParams({
+        access_token: s.access_token,
+        refresh_token: s.refresh_token,
+        expires_in: String(s.expires_in),
+        expires_at: String(s.expires_at),
+        token_type: 'bearer',
+        type: rec.type,
+      });
+      res.writeHead(303, { location: `${to}#${frag}` });
+      return res.end();
+    }
     if (p === '/auth/v1/verify' && req.method === 'POST') {
       const b = JSON.parse((await readBody(req)).toString());
       let rec = b.token_hash ? tokenHashes.get(b.token_hash) : null;

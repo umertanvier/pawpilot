@@ -1,0 +1,39 @@
+name: Build Android test app
+
+# Makes an installable Android test app (.apk) on Expo's build servers (free plan: up to
+# 15 Android builds a month). It never runs on its own:
+# GitHub → Actions → "Build Android test app" → Run workflow.
+# Needs (Settings → Secrets and variables → Actions):
+#   secret   EXPO_TOKEN       (expo.dev → Account settings → Access tokens)
+#   variable EAS_PROJECT_ID   (expo.dev → your project → Project ID; not a secret)
+# The app's public settings (EXPO_PUBLIC_…) come from expo.dev → project → Environment
+# variables → "preview". See docs/DEPLOY.md, part 4.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - name: Check the settings are present
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::Repository secret EXPO_TOKEN is missing (docs/DEPLOY.md, part 4)"; exit 1; }
+          [ -n "$EAS_PROJECT_ID" ] || { echo "::error::Repository variable EAS_PROJECT_ID is missing (docs/DEPLOY.md, part 4)"; exit 1; }
+      - run: pnpm install --frozen-lockfile
+      - name: Link the Expo project
+        working-directory: apps/mobile
+        run: npx --yes eas-cli@latest init --id "$EAS_PROJECT_ID" --non-interactive --force
+      - name: Start the build (the download link appears on expo.dev when it finishes)
+        working-directory: apps/mobile
+        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --no-wait
