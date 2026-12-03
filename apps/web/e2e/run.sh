@@ -40,6 +40,8 @@ export RESEND_BASE_URL="$E2E_NOTIFY_URL"
 export RESEND_API_KEY="re_e2e_key"
 export EMAIL_FROM="PawPilot <reminders@example.com>"
 export CRON_SECRET="e2e-cron-secret"
+# Subscriptions: webhooks only (no RevenueCat keys, so no real store or checkout is contacted).
+export REVENUECAT_WEBHOOK_AUTH="e2e-webhook-secret-123"
 
 cd "$HERE/.."
 node e2e/mock-supabase.mjs > "$DIR/mock.log" 2>&1 &

@@ -16,6 +16,7 @@
     "@napi-rs/canvas": "1.1.1",
     "@pawpilot/design-tokens": "workspace:*",
     "@pawpilot/shared": "workspace:*",
+    "@revenuecat/purchases-js": "1.76.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",
     "@upstash/ratelimit": "2.2.0",

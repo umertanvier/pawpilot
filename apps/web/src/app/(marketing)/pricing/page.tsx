@@ -56,6 +56,11 @@ export default function PricingPage() {
                 </span>
                 <span className="ml-1 opacity-75">/ month</span>
               </p>
+              {plan.proposedAnnualPriceCents > 0 && (
+                <p className="mt-1 text-[15px] opacity-80">
+                  or {price(plan.proposedAnnualPriceCents)} / year · 7-day free trial
+                </p>
+              )}
               <ul className="mt-5 space-y-2 text-[15px]">
                 <li>{plan.limits.maxPets === 1 ? '1 pet' : `Up to ${plan.limits.maxPets} pets`}</li>
                 <li>
