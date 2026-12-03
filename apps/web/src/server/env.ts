@@ -32,10 +32,26 @@ export const env = {
   resendApiKey: process.env.RESEND_API_KEY ?? '',
   resendBaseUrl: (process.env.RESEND_BASE_URL || 'https://api.resend.com').replace(/\/$/, ''),
   emailFrom: process.env.EMAIL_FROM ?? '',
+  // Subscriptions (Phase 8) — RevenueCat in front of the App Store, Google Play and Paddle.
+  revenuecatWebhookAuth: process.env.REVENUECAT_WEBHOOK_AUTH ?? '',
+  revenuecatSecretKey: process.env.REVENUECAT_SECRET_API_KEY ?? '',
+  revenuecatApiBase: (process.env.REVENUECAT_API_BASE || 'https://api.revenuecat.com').replace(
+    /\/$/,
+    '',
+  ),
+  revenuecatWebApiKey: process.env.NEXT_PUBLIC_REVENUECAT_WEB_API_KEY ?? '',
+  revenuecatAllowSandbox: process.env.REVENUECAT_ALLOW_SANDBOX
+    ? process.env.REVENUECAT_ALLOW_SANDBOX === 'true'
+    : process.env.NODE_ENV !== 'production',
 } as const;
 
 export function emailConfigured(): boolean {
   return Boolean(env.resendApiKey && env.emailFrom);
+}
+
+/** Webhooks can be received (RevenueCat → server). */
+export function billingWebhookConfigured(): boolean {
+  return Boolean(env.revenuecatWebhookAuth);
 }
 
 export function aiConfigured(): boolean {

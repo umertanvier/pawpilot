@@ -6,7 +6,8 @@
  * server reads the table at runtime, so limits can be changed without an app release.
  * A unit test checks this file and the migration seed stay identical.
  *
- * Prices are proposals awaiting owner decision D-007.
+ * Prices are proposals (D-007; Phase 8 assumed $2.99/$24.99 Plus and $5.99/$49.99 Family with a
+ * 7-day trial). What people pay is set in App Store Connect, Google Play and Paddle.
  */
 
 export const PLAN_CODES = ['free', 'plus', 'family'] as const;
@@ -43,6 +44,8 @@ export interface PlanDefinition {
   name: string;
   /** Proposed display price in USD cents per month (0 = free). Final prices come from the stores. */
   proposedMonthlyPriceCents: number;
+  /** Proposed yearly price in USD cents (0 = free) — D-007, assumed in Phase 8. */
+  proposedAnnualPriceCents: number;
   limits: PlanLimits;
   features: PlanFeatures;
 }
@@ -55,6 +58,7 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
     code: 'free',
     name: 'Free',
     proposedMonthlyPriceCents: 0,
+    proposedAnnualPriceCents: 0,
     limits: {
       maxPets: 1,
       maxMembers: 1,
@@ -82,7 +86,8 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
   plus: {
     code: 'plus',
     name: 'Plus',
-    proposedMonthlyPriceCents: 250,
+    proposedMonthlyPriceCents: 299,
+    proposedAnnualPriceCents: 2499,
     limits: {
       maxPets: 3,
       maxMembers: 2,
@@ -111,6 +116,7 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
     code: 'family',
     name: 'Family',
     proposedMonthlyPriceCents: 599,
+    proposedAnnualPriceCents: 4999,
     limits: {
       maxPets: 10,
       maxMembers: 8,
