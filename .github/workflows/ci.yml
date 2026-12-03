@@ -40,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 3.5.0 } # pinned: "latest" asks GitHub's API, which rate-limits
       - name: Start Supabase database (applies all migrations)
         run: supabase db start
       - name: Run pgTAP tests against Supabase Postgres
