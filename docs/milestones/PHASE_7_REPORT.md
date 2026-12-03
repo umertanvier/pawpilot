@@ -116,3 +116,9 @@ Never paste secret keys into this chat. I'll say exactly which file and line the
 - Decide which features become Plus-only (D-062, D-082).
 
 **Phase 8 needs accounts from you** (App Store Connect agreements with tax and banking, Google Play payments profile, RevenueCat, and a web payment provider). I'll send click-by-click guides before we start, and I won't create anything paid without your approval.
+
+---
+
+## Follow-up (2026-12-03): Phase 7 leftovers done
+- **Single lines in Vet Visit Prep can now be removed on the phone** (tap a line to remove it, tap again to put it back), the same as on the website.
+- **Fixed the Phase 6 known bug:** a link that opens the app while it's still starting (or while signed out) now lands on its screen instead of Home. Verified by reloading the phone app's browser build on a deep screen.

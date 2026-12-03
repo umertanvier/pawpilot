@@ -188,6 +188,19 @@ describe('RevenueCat webhook', () => {
       ).status,
     ).toBe(200);
 
+    // The owner was told about the changes that matter (category "Subscription").
+    const notes = await db()<{ title: string; category: string; deep_link: string }[]>`
+      select title, category::text, deep_link from public.notifications where user_id = ${h.owner} order by created_at, id`;
+    expect(notes.map((x) => x.title)).toEqual([
+      'Welcome to PawPilot Plus',
+      'Your Plus plan won’t renew',
+      'There’s a problem with your PawPilot payment',
+      'Your Plus plan has ended',
+    ]);
+    expect(new Set(notes.map((x) => `${x.category} ${x.deep_link}`))).toEqual(
+      new Set(['subscription /settings/subscription']),
+    );
+
     // Every change is in the history.
     const logs = await db()<{ details: { from_plan: string; to_plan: string; status: string } }[]>`
       select details from public.audit_logs where household_id = ${h.householdId} and action = 'subscription.changed' order by id`;

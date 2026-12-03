@@ -78,5 +78,6 @@ describe('notification links open the right app screen', () => {
       params: { id: 'c1' },
     });
     expect(appPathFor('/search')).toBe('/search');
+    expect(appPathFor('/settings/subscription')).toBe('/plan');
   });
 });

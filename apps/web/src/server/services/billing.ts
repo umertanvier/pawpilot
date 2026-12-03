@@ -23,6 +23,7 @@ import type { AuthContext } from '../auth';
 import { now } from '../clock';
 import { withService, withUser, type Tx } from '../db';
 import { env } from '../env';
+import { notifyUser } from '../notify/engine';
 import { audit } from './audit';
 
 /**
@@ -111,7 +112,13 @@ async function applyState(
   householdId: string,
   s: SubscriptionState,
   source: { eventId: string | null; via: 'webhook' | 'sync' },
-): Promise<{ from: PlanCode; to: PlanCode }> {
+): Promise<{
+  from: PlanCode;
+  to: PlanCode;
+  fromStatus: SubStatus | null;
+  status: SubStatus;
+  owner: string | null;
+}> {
   const [prev] = await tx<
     SubRow[]
   >`select * from public.subscriptions where household_id = ${householdId} for update`;
@@ -159,7 +166,75 @@ async function applyState(
       store: s.store,
       via: source.via,
     });
-  return { from, to: s.plan };
+  const [o] = await tx<
+    { owner_id: string }[]
+  >`select owner_id from public.households where id = ${householdId}`;
+  return {
+    from,
+    to: s.plan,
+    fromStatus: prev?.status ?? null,
+    status: row.status as SubStatus,
+    owner: o?.owner_id ?? null,
+  };
+}
+
+/** Tell the owner about changes they need to know about (category "Subscription"). */
+async function notifyChange(
+  householdId: string,
+  r: {
+    from: PlanCode;
+    to: PlanCode;
+    fromStatus: SubStatus | null;
+    status: SubStatus;
+    owner: string | null;
+  },
+  s: SubscriptionState,
+  eventId: string,
+) {
+  if (!r.owner || (r.fromStatus === r.status && r.from === r.to)) return;
+  const day = (iso: string | null) =>
+    iso
+      ? new Date(iso).toLocaleDateString('en-US', {
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        })
+      : null;
+  let n: { title: string; body: string; urgent?: boolean } | null = null;
+  if (r.status === 'in_grace_period' || r.status === 'in_billing_retry')
+    n = {
+      title: 'There’s a problem with your PawPilot payment',
+      body: `${s.graceEndsAt ? `You keep ${PLANS[r.to].name} until ${day(s.graceEndsAt)}. ` : ''}Update your payment method${s.store ? ` in ${STORE_LABEL[s.store]}` : ''} to keep your plan.`,
+      urgent: true,
+    };
+  else if (r.status === 'cancelled_active')
+    n = {
+      title: `Your ${PLANS[r.to].name} plan won’t renew`,
+      body: `You keep it${s.periodEnd ? ` until ${day(s.periodEnd)}` : ''}. Nothing is deleted when it ends.`,
+    };
+  else if (r.from !== 'free' && r.to === 'free')
+    n = {
+      title: `Your ${PLANS[r.from].name} plan has ended`,
+      body: 'Everything is kept. Plus features you used are now read-only, and you can upgrade again any time.',
+    };
+  else if (r.from === 'free' && r.to !== 'free')
+    n = {
+      title: `Welcome to PawPilot ${PLANS[r.to].name}`,
+      body: 'Your plan works on every device and for everyone in your household.',
+    };
+  if (!n) return;
+  await notifyUser(r.owner, {
+    householdId,
+    category: 'subscription',
+    title: n.title,
+    body: n.body,
+    deepLink: '/settings/subscription',
+    entityType: 'subscription',
+    dedupeKey: `subscription:${eventId}`,
+    urgent: n.urgent,
+  }).catch((e) =>
+    console.error('[billing] notification failed:', e instanceof Error ? e.message : 'unknown'),
+  );
 }
 
 // ───────────────────────────── webhook ─────────────────────────────
@@ -225,11 +300,13 @@ export async function handleRevenueCatEvent(e: RcWebhookEvent): Promise<WebhookO
     for (const h of known) {
       if (env.revenuecatSecretKey) {
         const rc = await fetchSubscriber(h);
-        await withService((tx) =>
-          applyState(tx, h, stateFromSubscriber(rc, now()), { eventId: e.id, via: 'webhook' }),
+        const state = stateFromSubscriber(rc, now());
+        const r = await withService((tx) =>
+          applyState(tx, h, state, { eventId: e.id, via: 'webhook' }),
         );
+        await notifyChange(h, r, state, `${e.id}:${h}`);
       } else {
-        await withService(async (tx) => {
+        const done = await withService(async (tx) => {
           const [prev] = await tx<
             SubRow[]
           >`select * from public.subscriptions where household_id = ${h}`;
@@ -240,7 +317,7 @@ export async function handleRevenueCatEvent(e: RcWebhookEvent): Promise<WebhookO
             e.event_timestamp_ms < new Date(prev.last_synced_at).getTime() - 60_000 &&
             e.type !== 'TRANSFER'
           )
-            return;
+            return null;
           // A transfer takes the purchase from one household and gives it to another.
           const next =
             e.type === 'TRANSFER'
@@ -248,8 +325,9 @@ export async function handleRevenueCatEvent(e: RcWebhookEvent): Promise<WebhookO
                 ? FREE_STATE
                 : stateFromEvent({ ...e, type: 'INITIAL_PURCHASE' }, rowToState(prev), now())
               : stateFromEvent(e, rowToState(prev), now());
-          await applyState(tx, h, next, { eventId: e.id, via: 'webhook' });
+          return { r: await applyState(tx, h, next, { eventId: e.id, via: 'webhook' }), next };
         });
+        if (done) await notifyChange(h, done.r, done.next, `${e.id}:${h}`);
       }
     }
     await finish(null);

@@ -58,9 +58,14 @@ export default function Home() {
   const [readyCount, setReadyCount] = useState(0);
   const [readyPet, setReadyPet] = useState<string | null>(null);
   const [invites, setInvites] = useState(0);
+  const [billingIssue, setBillingIssue] = useState<string | null>(null);
   const tz = me?.households[0]?.timezone ?? me?.timezone ?? 'America/New_York';
   const loadToday = useCallback(async () => {
     const day = todayIn(tz);
+    if (me?.households[0]?.role === 'owner')
+      void api<{ billingIssue: boolean; summary: string }>('/subscription')
+        .then((sub) => setBillingIssue(sub.billingIssue ? sub.summary : null))
+        .catch(() => {});
     const [items, n, ready, inv] = await Promise.all([
       healthApi
         .calendar({
@@ -80,7 +85,7 @@ export default function Home() {
     setUnread(n);
     setReadyCount(ready.length);
     setReadyPet(ready[0]?.petId ?? null);
-  }, [tz]);
+  }, [tz, me]);
   useFocusEffect(
     useCallback(() => {
       void refreshMe();
@@ -179,6 +184,15 @@ export default function Home() {
           />
           <Button title="Review now" variant="secondary" onPress={() => router.push('/inbox')} />
         </View>
+      ) : null}
+      {billingIssue ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/plan')}>
+          <Alert
+            tone="warning"
+            title="Payment problem"
+            message={`${billingIssue} Tap to fix it.`}
+          />
+        </Pressable>
       ) : null}
       {dash.data && dash.data.pets.length > 0 ? (
         <Card style={{ gap: 8, borderWidth: 2, borderColor: c.danger }}>

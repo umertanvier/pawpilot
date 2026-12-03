@@ -281,17 +281,17 @@ Every report is assembled on request from live data the caller may see, as one `
 |---|---|
 | `GET /search?q=&petId=&types=&from=&to=&documentType=&natural=&limit=` [rate limit: search] | Runs every query with the caller’s own database permissions. Types: pet, document (title, file name, tags, kind, text inside), health_record, medication, vaccination, appointment, expense, claim, task, note. Results `{type, id, title, snippet, petId, petName, date, link}` newest first. `natural=true` [Plus/Family] returns `interpreted {keywords, petIds, types, documentType, from, to, latestOnly, explanation[]}` — understood without AI; adds meaning search inside documents only when AI reading is on and the household has indexed documents |
 
-## 19. Subscriptions & usage (M26, §20 of master command)
+## 19. Subscriptions & usage (M26, §20 of master command) — **as built in Phase 8**
+Purchases happen in the App Store, Google Play or the website checkout (Paddle, through RevenueCat Web); the server never takes a payment. The household id is the RevenueCat customer id (D-091).
+
 | Method & path | Purpose |
 |---|---|
-| `GET /plans` [public] | Plan definitions (prices from store/provider, limits, features) |
-| `GET /households/:hid/subscription` | Current plan, status, renewal, entitlements, store, management URL |
-| `GET /households/:hid/usage` | Pets, members, storage, AI extractions/messages used vs limits, reset date |
-| `POST /billing/web/checkout` | Create web checkout session (provider per D-006) — owner only |
-| `POST /billing/web/portal` | Manage/cancel/update payment method (web) |
-| `POST /billing/sync` | Mobile after purchase/restore: server fetches RevenueCat customer info and updates entitlements (never trusts client claims) |
-| `POST /webhooks/revenuecat` (Edge Function) | Verified by Authorization header secret; idempotent by event id |
-| `POST /webhooks/billing` (Edge Function) | Paddle/Stripe signature verification (if web billing not routed through RevenueCat) |
+| `GET /plans` [public] | Plan definitions (limits, features, proposed prices) |
+| `GET /subscription` | The caller's household: `plan`, `status`, `summary` (plain words), `store`, `storeLabel`, `billingPeriod`, `periodEnd`, `trialEndsAt`, `graceEndsAt`, `cancelAtPeriodEnd`, `billingIssue`, `manageUrl` (store page or Paddle portal), `usage[]` (pets, members, storage, AI reads, assistant questions — used/limit/over), `readOnly[]` (Plus data kept read-only), `isOwner`, `billing {web, sync}` |
+| `POST /subscription/sync` [owner] | After buying or "Restore purchases": the server asks RevenueCat (secret key) and updates the plan; 503 when not set up or RevenueCat is unreachable [audit:subscription.changed] |
+| `POST /webhooks/revenuecat` [public; `Authorization: Bearer <REVENUECAT_WEBHOOK_AUTH>`] | One event per change. Idempotent by event id (`billing_events`), sandbox ignored in production, unknown customers ignored, out-of-order events skipped, transfers move the plan. With the secret key, re-reads the customer from RevenueCat. 200 `{ok, outcome: processed|duplicate|ignored}`; 401 wrong password; 503 not set up; 500 → RevenueCat retries [audit:subscription.changed; notification category `subscription`] |
+
+Website checkout and the "Change or cancel" portal are handled by RevenueCat Web/Paddle in the browser (`@revenuecat/purchases-js`), so there are no `/billing/web/*` routes. After a paid plan ends, Plus/Family data answers **402** with "read-only" on any change (D-094).
 
 ## 20. Support & public (M26, website)
 | `POST /support/requests` [public or auth] | Contact, bug report, feedback (optional screenshot) |

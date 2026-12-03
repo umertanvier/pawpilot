@@ -19,6 +19,7 @@ export function appPathFor(link: string | null | undefined): AppRoute | null {
   m = path!.match(/^\/pets\/([0-9a-f-]{36})$/);
   if (m) return { pathname: '/pet/[id]', params: { id: m[1]! } };
   if (path === '/search') return '/search';
+  if (path === '/settings/subscription') return '/plan';
   m = path!.match(/^\/inbox\/([^/]+)\/review$/);
   if (m) return { pathname: '/document/[id]/review', params: { id: m[1]! } };
   m = path!.match(/^\/inbox\/([^/]+)$/);

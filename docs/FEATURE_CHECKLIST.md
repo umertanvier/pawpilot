@@ -1,6 +1,6 @@
 # PawPilot — Feature Checklist & Traceability Matrix
 
-> **Status:** updated after Phase 7 · **Date:** 2026-12-01 · Maintained every milestone.
+> **Status:** updated after Phase 8 · **Date:** 2026-12-03 · Maintained every milestone.
 > This file lists **every feature and sub-feature in the master command**, each with an ID, the build phase, where it is implemented (traceability), and its status.
 
 **Status values:** `Not started` · `In progress` · `Implemented` · `Tested` · `Verified complete` · `Blocked`
@@ -23,6 +23,8 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 **After Phase 5 (2026-11-16):** Family & caregiver management (M09), Sitter Mode (M10), the responsibility matrix (M16), handover reports with share links (M18), the audit trail for household events (M22), household settings (M26-07…11) and the matching plan gates (SUB-20/21) moved to Tested, with 7 more database tables (household_invitations, care_tasks, task_assignments, task_completions, sitter_instructions, care_handover_reports, share_links). Invitation email was tested against the local Resend stand-in. The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
 
 **After Phase 6 (2026-11-30):** Pet Wallet (M12 — expenses, categories, totals, reports, insurance, claims, Claim Pack), the cost forecast (M19) and Vet Bill Rescue (M24 — bills explained, estimate vs invoice, comparisons, questions for the vet, Assistance Finder, applications, out-of-pocket) moved to Tested, with 13 more database tables plus 6 supporting ones (insurance_policy_documents, vet_question_lists, program_issue_reports, vet_cost_cases, cost_forecast_items, and the expense permission flags). D-010 resolved with option (a), a human-verified directory: **43 candidate listings are researched but hidden until someone verifies them** (see the Phase 6 report). AI bill explanations were tested against a stand-in; real-model wording needs your OpenAI key. The phone screens were type-checked and bundled for iOS and Android but **not run on a phone or simulator here**.
+
+**After Phase 8 (2026-12-03):** subscriptions are built end to end in code — RevenueCat for the App Store, Google Play and the website (Paddle), webhooks with server-side checks, grace periods, read-only data after a downgrade, the Plan page on web and phone, and owner notifications. Selling needs your store and Paddle accounts (docs/BILLING_SETUP.md); real purchases were **not** tested.
 
 **After Phase 7 (2026-12-01):** Vet Visit Prep (M13), the Pet Health Passport with share links (M14), the Emergency Pet Card with PDF, image and an offline copy on the phone (M15), life-stage checklists (M20), smart search (M21), the Lost Pet pack (M23), Download my data and shared-link management (M26-25/28), the public help center (M26-30) and the dashboard emergency shortcut (M03-17) moved to Tested, with 6 more database tables (vet_visit_preps, health_passports, emergency_cards, lost_pet_packs, life_stage_checklists, checklist_items). The phone screens were type-checked, bundled for iOS and Android, and opened in a phone-size browser from the app’s web build; **they were not run on a real phone or simulator**.
 
@@ -108,7 +110,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | PL-I06 | Push notifications (iOS) | 4, 9 | expo-notifications, APNs | Not started |
 | PL-I07 | Secure authentication (iOS) | 1 | SecureStore | Implemented |
 | PL-I08 | Deep links / universal links (iOS) | 5, 9 | associated domains | Not started |
-| PL-I09 | Subscription integration (iOS) | 8 | RevenueCat | Not started |
+| PL-I09 | Subscription integration (iOS) | 8 | RevenueCat | Implemented — RevenueCat SDK, Plan screen, buy/restore/manage; iOS bundle builds; needs App Store sandbox test (BILLING_SETUP §3, §8) |
 | PL-I10 | Offline access to selected emergency info (iOS) | 7, 9 | encrypted cache | Implemented — the card is kept in the app’s private storage; check on a real iPhone in Phase 9 |
 | PL-I11 | App lifecycle & permissions handling (iOS) | 9 | — | Not started |
 | PL-I12 | App Store-ready structure (icons, splash, privacy manifest, usage strings) | 9, 11 | app.config | In progress |
@@ -119,7 +121,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | PL-A05 | Push notifications (Android, FCM, channels) | 4, 9 | — | Not started |
 | PL-A06 | Secure authentication (Android Keystore) | 1 | — | Implemented |
 | PL-A07 | Deep links / App Links (Android) | 5, 9 | assetlinks.json | Not started |
-| PL-A08 | Subscription integration (Android) | 8 | RevenueCat / Play Billing | Not started |
+| PL-A08 | Subscription integration (Android) | 8 | RevenueCat / Play Billing | Implemented — RevenueCat SDK with plan switch (replaces the old subscription); Android bundle builds; needs Play test (BILLING_SETUP §4, §8) |
 | PL-A09 | Offline emergency info (Android) | 7, 9 | — | Implemented — the card is kept in the app’s private storage; check on a real Android phone in Phase 9 |
 | PL-A10 | Google Play-ready structure (target SDK, data safety, icons) | 9, 11 | — | In progress |
 | PL-S01 | One account across all three platforms | 1 | Supabase Auth | Implemented — needs live Supabase to test |
@@ -158,10 +160,10 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | ST-22 | In-app notification center | 4 | Tested (API + web E2E) |
 | ST-23 | Email notifications where appropriate | 4 | Tested with a Resend stand-in — live sending needs your Resend key + domain |
 | ST-24 | User-configurable notification preferences | 4 | Tested (API + web E2E) |
-| ST-25 | RevenueCat for iOS/Android subscriptions | 8 | Not started |
-| ST-26 | Separate web billing integration if supported for business jurisdiction | 8 | **Blocked — needs decision D-006** |
-| ST-27 | Server-side subscription verification | 8 | Not started |
-| ST-28 | Entitlement sync across platforms | 8 | Not started |
+| ST-25 | RevenueCat for iOS/Android subscriptions | 8 | Implemented — RevenueCat in the app and on the server (D-091) |
+| ST-26 | Separate web billing integration if supported for business jurisdiction | 8 | Implemented — Paddle through RevenueCat Web (D-006 answered); switched on by one setting (D-096) |
+| ST-27 | Server-side subscription verification | 8 | Tested — webhook with shared password, re-read from RevenueCat with the secret key (D-092) |
+| ST-28 | Entitlement sync across platforms | 8 | Tested — one RevenueCat customer per household across all stores; transfers handled |
 | ST-29 | Git & GitHub | 1 | In progress — local git repo; GitHub not yet connected |
 | ST-30 | Environment variables | 1 | Implemented |
 | ST-31 | `.env.example` | 1 | Implemented |
@@ -178,7 +180,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | ST-42 | Separation: AI processing | 3 | Not started |
 | ST-43 | Separation: file processing | 3 | Not started |
 | ST-44 | Separation: notifications | 4 | Implemented (server/notify: engine, push, email — separate from features) |
-| ST-45 | Separation: subscription verification | 8 | Not started |
+| ST-45 | Separation: subscription verification | 8 | Tested — only the server writes plans; users can’t change subscriptions or read billing events (pgTAP) |
 | ST-46 | Avoid unnecessary complexity without compromising security/maintainability | all | Implemented |
 
 ---
@@ -202,7 +204,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M01-13 | Account security settings (password, sessions, sign out everywhere, MFA later) | 1, 10 | API §2 | In progress (password, email, sign-out-everywhere done; MFA in Phase 10) |
 | M01-14 | Notification preferences | 4 | DB user_notification_preferences | Tested (API + web E2E) · mobile Implemented |
 | M01-15 | Privacy preferences (AI consent, marketing, analytics) | 1 | profiles.privacy_prefs | Tested |
-| M01-16 | Subscription information in account | 8 | API §19 | Not started |
+| M01-16 | Subscription information in account | 8 | API §19 | Tested — Settings → Plan (web and phone) |
 | M01-17 | Data export | 7 | POST /me/export · T: I | Tested — see M26-25 |
 | M01-18 | Account deletion (in-app, both stores) | 1 (flow), 10 (purge tests) | DATABASE_DESIGN §6 · T: I,R | In progress (request/cancel/deactivate tested; purge function tested; daily purge job not built) |
 | M01-19 | Re-authentication for sensitive actions | 1 | POST /auth/reauth · T: I | Tested (enforcement); re-auth check itself needs live Supabase |
@@ -1020,7 +1022,7 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M25-08 | Category: sitter access notifications | 5 | Tested (engine + API integration) |
 | M25-09 | Category: document processing updates | 3 | Implemented — “Ready to review” / “We couldn’t read …” notification when reading finishes |
 | M25-10 | Category: important account alerts | 1/4 | In progress — category and settings exist; first alerts arrive with later security features |
-| M25-11 | Category: subscription alerts | 8 | Not started |
+| M25-11 | Category: subscription alerts | 8 | Tested — welcome, won’t renew, payment problem (urgent), plan ended |
 | M25-12 | Push notifications | 4 | Tested with an Expo stand-in (send, receipts, uninstalled-app cleanup) — real phones need your Expo/EAS project |
 | M25-13 | In-app notifications | 4 | Tested (API + web E2E) · mobile Implemented |
 | M25-14 | Email notifications where appropriate | 4 | Tested with a Resend stand-in — live sending needs your Resend key + domain |
@@ -1055,14 +1057,14 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | M26-14 | Notifications: quiet hours | 4 | Tested (API + web E2E) |
 | M26-15 | Notifications: timezone | 4 | Implemented (uses your profile time zone) |
 | M26-16 | Notifications: reminder settings | 4 | Tested (API + web E2E) |
-| M26-17 | Subscription: current plan | 8 | Implemented (read-only plan view) |
-| M26-18 | Subscription: billing info where available | 8 | Not started |
-| M26-19 | Subscription: entitlements | 8 | Implemented (read-only) |
-| M26-20 | Subscription: renewal details | 8 | Not started |
-| M26-21 | Subscription: upgrade | 8 | Not started |
-| M26-22 | Subscription: downgrade | 8 | Not started |
-| M26-23 | Subscription: cancellation | 8 | Not started |
-| M26-24 | Subscription: restore purchases on mobile | 8 | Not started |
+| M26-17 | Subscription: current plan | 8 | Tested — plan and status in plain words |
+| M26-18 | Subscription: billing info where available | 8 | Tested — where it was bought and a link to change or cancel there |
+| M26-19 | Subscription: entitlements | 8 | Tested — entitlements stored per household and shown as the plan |
+| M26-20 | Subscription: renewal details | 8 | Tested — renews/ends/trial/grace dates in words |
+| M26-21 | Subscription: upgrade | 8 | Implemented — buy in the app or on the website (when switched on); needs sandbox test |
+| M26-22 | Subscription: downgrade | 8 | Tested — downgrade/expiry keeps data, Plus data read-only (D-094) |
+| M26-23 | Subscription: cancellation | 8 | Tested — cancellation shows “You keep your plan until…”; cancel in the store or Paddle portal |
+| M26-24 | Subscription: restore purchases on mobile | 8 | Implemented — “Restore purchases” on the phone + “Check again” on the website |
 | M26-25 | Data & privacy: export data | 7 | Tested — ZIP with JSON + CSV per kind of record, documents and photos; password first; completeness test |
 | M26-26 | Data & privacy: delete account | 1 | Tested |
 | M26-27 | Data & privacy: privacy controls | 1 | Tested |
@@ -1080,14 +1082,14 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| SUB-01 | Flexible subscription system | 8 | Not started |
+| SUB-01 | Flexible subscription system | 8 | Tested — plans in one config, entitlements from RevenueCat |
 | SUB-02 | Free: one pet | 8 (limits enforced from Phase 2 via config) | Tested (DB-enforced) |
 | SUB-03 | Free: basic pet profile | 2 | Not started |
 | SUB-04 | Free: basic manual health records | 4 | Implemented (available on every plan today) |
 | SUB-05 | Free: basic reminders | 4 | Implemented (available on every plan today) |
 | SUB-06 | Free: limited document storage | 3 | Not started |
 | SUB-07 | Free: basic care management | 4 | Implemented (available on every plan today) |
-| SUB-08 | Plus: proposed $2.50/month | 8 | Blocked — price point check (D-007) |
+| SUB-08 | Plus: proposed $2.50/month | 8 | Assumed $2.99/month or $24.99/year (D-007) — set in the stores |
 | SUB-09 | Plus: AI extraction allowance | 3/8 | Not started |
 | SUB-10 | Plus: AI assistant allowance | 3/8 | Not started |
 | SUB-11 | Plus: searchable document management | 3 | Not started |
@@ -1096,31 +1098,31 @@ A feature is **Verified complete** only when its UI, backend, database, permissi
 | SUB-14 | Plus: vet visit preparation | 7 | Tested — Vet Visit Prep needs Plus or Family (DB trigger + 402) |
 | SUB-15 | Plus: downloadable pet reports | 7 | Tested — passport PDF and links need Plus or Family; Emergency card and Lost Pet pack stay free |
 | SUB-16 | Plus: additional smart features | 7 | Tested — searching in everyday words needs Plus or Family; keyword search is free |
-| SUB-17 | Family: proposed $5.99/month | 8 | Not started |
-| SUB-18 | Family: multiple pets up to configurable limit | 8 | Not started |
-| SUB-19 | Family: additional household members | 8 | Not started |
+| SUB-17 | Family: proposed $5.99/month | 8 | Assumed $5.99/month or $49.99/year (D-007) |
+| SUB-18 | Family: multiple pets up to configurable limit | 8 | Tested — Family limits from the plan config |
+| SUB-19 | Family: additional household members | 8 | Tested — Family limits from the plan config |
 | SUB-20 | Family: advanced caregiver coordination | 5 | Tested — task assignment and sitter windows are refused below the Family plan (DB trigger + 402) |
 | SUB-21 | Family: temporary sitter mode | 5 | Tested — Sitter Mode needs the Family plan (DB trigger + 402) |
 | SUB-22 | Family: insurance organization | 6 | Tested — insurance and Claim Pack need the Family plan (DB trigger + 402) |
-| SUB-23 | Family: higher AI allowance | 8 | Not started |
+| SUB-23 | Family: higher AI allowance | 8 | Tested — Family limits from the plan config |
 | SUB-24 | Family: advanced reports | 7 | Implemented — Family has every Plus report; no Family-only report yet (to decide with Phase 8) |
-| SUB-25 | Family: more document storage | 8 | Not started |
+| SUB-25 | Family: more document storage | 8 | Tested — Family limits from the plan config |
 | SUB-26 | All limits in central configuration | 1 | Tested |
 | SUB-27 | No hard-coded limits across app | 1+ | Tested |
-| SUB-28 | Monthly billing | 8 | Not started |
-| SUB-29 | Annual billing when configured | 8 | Not started |
-| SUB-30 | Trial support if enabled | 8 | Not started |
-| SUB-31 | Entitlement management | 8 | Not started |
-| SUB-32 | Upgrade | 8 | Not started |
-| SUB-33 | Downgrade | 8 | Not started |
-| SUB-34 | Cancellation | 8 | Not started |
-| SUB-35 | Restore purchases | 8 | Not started |
-| SUB-36 | Payment failure handling | 8 | Not started |
-| SUB-37 | Expiration handling | 8 | Not started |
-| SUB-38 | Server-side verification | 8 | In progress (plan resolved server-side; store verification Phase 8) |
-| SUB-39 | Cross-platform entitlement sync | 8 | Not started |
-| SUB-40 | Don't bypass Apple/Google billing requirements | 8 | Not started |
-| SUB-41 | Verify store policies & payment-provider eligibility before implementation | 8 | Not started (initial research in LAUNCH_RISKS) |
+| SUB-28 | Monthly billing | 8 | Tested (API + web E2E; webhooks simulated) · store/Paddle sandbox needs your accounts |
+| SUB-29 | Annual billing when configured | 8 | Tested (API + web E2E; webhooks simulated) · store/Paddle sandbox needs your accounts |
+| SUB-30 | Trial support if enabled | 8 | Tested — trials shown from the store’s offer; “Free trial until …” |
+| SUB-31 | Entitlement management | 8 | Tested (API + web E2E; webhooks simulated) · store/Paddle sandbox needs your accounts |
+| SUB-32 | Upgrade | 8 | Implemented — needs store/Paddle sandbox test |
+| SUB-33 | Downgrade | 8 | Tested — read-only after downgrade, enforced in the database |
+| SUB-34 | Cancellation | 8 | Tested (API + web E2E; webhooks simulated) · store/Paddle sandbox needs your accounts |
+| SUB-35 | Restore purchases | 8 | Implemented — phone “Restore purchases”; server sync tested |
+| SUB-36 | Payment failure handling | 8 | Tested — grace period keeps the plan; banner + notification |
+| SUB-37 | Expiration handling | 8 | Tested — expiry returns to Free, data kept |
+| SUB-38 | Server-side verification | 8 | Tested — webhook + re-read from RevenueCat; sandbox ignored in production |
+| SUB-39 | Cross-platform entitlement sync | 8 | Tested — one customer per household; transfers |
+| SUB-40 | Don't bypass Apple/Google billing requirements | 8 | Implemented — app purchases use Apple/Google billing; the website sells on the web only; no in-app links to web checkout |
+| SUB-41 | Verify store policies & payment-provider eligibility before implementation | 8 | Done — Paddle/Stripe Canada eligibility, RevenueCat Paddle support, Apple US link-out rules checked 2026-12-03 (BILLING_SETUP) |
 | SUB-42 | Per-plan AI limits | 3 | Not started |
 | SUB-43 | Document-processing limits | 3 | Not started |
 | SUB-44 | AI request tracking | 3 | Not started |
@@ -1350,7 +1352,7 @@ Items SEC-01 … SEC-28 correspond one-to-one with SECURITY_PLAN §12 (RLS; hous
 | T-HH-01…08 | Invite · Accept · Revoke invite · Change role · Remove member · Pet-specific permissions · Expired sitter access · Immediate revocation | 5 | Tested (API integration T-HH-01…08, 44 pgTAP incl. before/during/after/revoked sitter window, 6 web E2E journeys) |
 | T-FIN-01…08 | Add expense · Update expense · Category totals · Insurance info · Claim pack generation · Vet estimate extraction · Estimate comparison · Assistance application tracking | 6 | Tested (12 API integration tests incl. T-FIN-01…08, 50 pgTAP checks, 3 web E2E journeys on desktop + phone). Bill-explanation safety tested with an AI stand-in returning unsafe wording |
 | T-EXP-01…07 | Vet Visit Prep PDF · Passport PDF · Emergency card · Handover report · Lost Pet pack · Share-link expiration · Share-link revocation | 5–7 | #4 (handover PDF), #6 and #7 (share-link expiry, revocation, passcode) Tested in Phase 5; others in their phases |
-| T-SUB-01…09 | Free plan · Upgrade · Downgrade · Cancellation · Expiration · Restore purchase · Failed payment · Usage limit · Server-side entitlement validation | 8 | Not started |
+| T-SUB-01…09 | Free plan · Upgrade · Downgrade · Cancellation · Expiration · Restore purchase · Failed payment · Usage limit · Server-side entitlement validation | 8 | Tested (API: webhooks, sync, grace, expiry, read-only, usage; pgTAP; web E2E) · purchase/restore in real stores need sandbox accounts |
 | T-SEC-01…08 | Can't access another user's pet · another household's documents · sitter restricted info · expired invite · expired share link · revoked share link · frontend manipulation bypass · subscription limit bypass | 1–10 | All eight Tested (#4 expired invite, #5/#6 share links added in Phase 5) |
 | T-GEN-01 | Automated tests wherever practical; manual tests documented | all | In progress |
 | T-GEN-02 | Feature not complete just because page renders | all | Implemented |

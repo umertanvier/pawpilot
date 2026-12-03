@@ -2,7 +2,7 @@
 
 Your pet's entire care life, under control. Website (Next.js), iPhone and Android apps (Expo), one Supabase backend.
 
-> Planning documents live in [`docs/`](docs/README.md). Progress per requirement: [`docs/FEATURE_CHECKLIST.md`](docs/FEATURE_CHECKLIST.md). Latest milestone: [`docs/milestones/PHASE_7_REPORT.md`](docs/milestones/PHASE_7_REPORT.md).
+> Planning documents live in [`docs/`](docs/README.md). Progress per requirement: [`docs/FEATURE_CHECKLIST.md`](docs/FEATURE_CHECKLIST.md). Latest milestone: [`docs/milestones/PHASE_8_REPORT.md`](docs/milestones/PHASE_8_REPORT.md). Selling subscriptions: [`docs/BILLING_SETUP.md`](docs/BILLING_SETUP.md).
 
 ## Repository layout
 

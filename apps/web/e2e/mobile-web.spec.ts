@@ -340,6 +340,9 @@ test('phone app: every Phase 7 screen opens without errors; the emergency card o
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.getByText(/^Pets · Mochi/).first()).toBeVisible();
   await visit(page, '/privacy', 'Download my data', errors, 'privacy', p);
+  await visit(page, '/plan', 'Your plan: Plus', errors, 'plan', p);
+  await expect(page.getByText('Purchases aren’t available in this version')).toBeVisible();
+  await expect(page.getByText(/^Pets: 1 of 3$/)).toBeVisible();
   await visit(page, '/help', 'Help articles', errors, 'help', p);
   await visit(page, '/help-article?slug=lost-pet', 'No tracking', errors, 'help-article', p);
   expect(errors).toEqual([]);
