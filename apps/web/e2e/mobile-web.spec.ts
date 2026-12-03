@@ -81,7 +81,7 @@ async function sql<T>(fn: (s: postgres.Sql) => Promise<T>): Promise<T> {
 }
 
 /** Opens a screen of the app and fails on crashes, uncaught errors and error banners. */
-/** In-app navigation (a full reload would start the app over at Home while it signs in). */
+/** In-app navigation (faster than a full reload, which also works since Phase 7). */
 async function go(page: Page, route: string) {
   await page.evaluate((r) => {
     window.history.pushState({}, '', r);
@@ -344,7 +344,16 @@ test('phone app: every Phase 7 screen opens without errors; the emergency card o
   await visit(page, '/help-article?slug=lost-pet', 'No tracking', errors, 'help-article', p);
   expect(errors).toEqual([]);
 
+  // Opening a link while the app is starting (a full reload) lands on that screen, not Home.
+  await page.goto(`${APP}/pet/${petId}/checklists`);
+  await expect(page.getByText('Adult dog checklist')).toBeVisible({ timeout: 20_000 });
+  expect(new URL(page.url()).pathname).toBe(`/pet/${petId}/checklists`);
+
   // The card was saved on the "phone" when it opened; with no connection it still opens.
+  // (The browser build downloads each screen's code on first visit, so open it once online after
+  // the reload — the phone apps ship all screens inside the app.)
+  await go(page, `/pet/${petId}/emergency-card`);
+  await expect(page.getByText('Sam Lee (Neighbor) · 555-0101')).toBeVisible();
   await go(page, '/search');
   await context.setOffline(true);
   await go(page, `/pet/${petId}/emergency-card`);

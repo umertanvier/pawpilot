@@ -6,19 +6,38 @@ import {
   PlusJakartaSans_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
+import * as Linking from 'expo-linking';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { palette } from '@pawpilot/design-tokens';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { captureInitialRoute, rememberRoute, takePendingRoute } from '@/lib/pending-route';
 
 SplashScreen.preventAutoHideAsync();
+captureInitialRoute(() => Linking.getInitialURL());
 
 function RootNavigator() {
   const { status, me } = useAuth();
   const signedIn = status === 'signedIn';
   const hasHousehold = Boolean(me?.households.length);
+  const url = Linking.useLinkingURL();
+  const ready = signedIn && hasHousehold;
+
+  const router = useRouter();
+  const sitter = me?.households[0]?.role === 'sitter';
+
+  // A link that arrives before the app is ready would be lost to the sign-in guard; keep it,
+  // then open it once the account and household have loaded (sitters stay in sitter mode).
+  useEffect(() => {
+    if (!ready) rememberRoute(url);
+  }, [url, ready]);
+  useEffect(() => {
+    if (!ready) return;
+    const next = takePendingRoute();
+    if (next && !sitter) setTimeout(() => router.replace(next as never), 0);
+  }, [ready, sitter, router]);
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hideAsync();

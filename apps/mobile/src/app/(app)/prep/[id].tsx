@@ -1,7 +1,7 @@
 import { PREP_SECTIONS, PREP_SECTION_LABEL, type PrepSection } from '@pawpilot/shared';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert as RNAlert, View } from 'react-native';
+import { Pressable, Alert as RNAlert, View } from 'react-native';
 import { ReportView, SharePanel } from '@/components/report-ui';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -90,17 +90,64 @@ export default function PrepScreen() {
           </Card>
           <Card>
             <Text variant="h3">Sections</Text>
-            {PREP_SECTIONS.filter((k) => k !== 'observations' && k !== 'questions').map((k) => (
-              <Checkbox
-                key={k}
-                label={PREP_SECTION_LABEL[k]}
-                checked={sections[k].included}
-                onChange={(v) => toggle(k, v)}
-              />
-            ))}
             <Text variant="bodySm" tone="muted">
-              To remove single lines, use the website’s editor.
+              Untick a section to leave it out, or tap a line to remove it (tap again to put it
+              back).
             </Text>
+            {PREP_SECTIONS.filter((k) => k !== 'observations' && k !== 'questions').map((k) => {
+              const items = k === 'documents' ? [] : (p.candidates[k] ?? []);
+              const removed = sections[k].removed;
+              return (
+                <View key={k} style={{ gap: 4 }}>
+                  <Checkbox
+                    label={PREP_SECTION_LABEL[k]}
+                    checked={sections[k].included}
+                    onChange={(v) => toggle(k, v)}
+                  />
+                  {sections[k].included
+                    ? items.map((it) => {
+                        const off = removed.includes(it);
+                        return (
+                          <Pressable
+                            key={it}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${off ? 'Put back' : 'Remove'}: ${it}`}
+                            onPress={() =>
+                              setSections({
+                                ...sections,
+                                [k]: {
+                                  ...sections[k],
+                                  removed: off ? removed.filter((x) => x !== it) : [...removed, it],
+                                },
+                              })
+                            }
+                            style={{
+                              marginLeft: 36,
+                              paddingVertical: 6,
+                              flexDirection: 'row',
+                              gap: 8,
+                            }}
+                          >
+                            <Text
+                              variant="bodySm"
+                              tone={off ? 'muted' : 'default'}
+                              style={[
+                                { flex: 1 },
+                                off ? { textDecorationLine: 'line-through' } : null,
+                              ]}
+                            >
+                              {it}
+                            </Text>
+                            <Text variant="bodySm" weight="semibold" tone="primary">
+                              {off ? 'Put back' : 'Remove'}
+                            </Text>
+                          </Pressable>
+                        );
+                      })
+                    : null}
+                </View>
+              );
+            })}
           </Card>
           <Button
             title="Save and update preview"
